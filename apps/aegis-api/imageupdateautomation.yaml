@@ -34,6 +34,8 @@ spec:
   policySelector:
     matchLabels:
       app.kubernetes.io/name: aegis-api
+  # Controller behavior only; the writer PAT has repository-level Contents
+  # authorization, not GitHub-enforced path authorization (ADR 0012).
   update:
     path: ./apps/aegis-api
     strategy: Setters

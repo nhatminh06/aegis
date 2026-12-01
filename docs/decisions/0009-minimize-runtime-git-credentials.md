@@ -44,6 +44,11 @@ Distinguish **bootstrap credential** from **runtime credential**:
 
 ## Verification (not assumed)
 
+The command below preserves the repository name used in the historical test.
+The current canonical repository is `https://github.com/nhatminh06/aegis`;
+M1 verified public access to that name separately. This is not a new live
+reconciliation qualification.
+
 - **Anonymous read, outside the cluster**: `git ls-remote
   https://github.com/nhatminh06/aeigs.git` with `credential.helper`
   explicitly cleared and `GIT_TERMINAL_PROMPT=0` succeeded, returning the

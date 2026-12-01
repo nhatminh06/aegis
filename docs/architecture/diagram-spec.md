@@ -11,11 +11,17 @@ below. This document is kept as the original design rationale — the
 — for whoever revises the diagram next; it is not a gap to fill.
 `architecture.png` itself is not touched by this specification.
 
+M1 inspection: no old repository URL was legible in the raster. The image
+does contain historical Flux 2.9.4, blanket signed-image language, an
+automated-revert label, and outdated recovery-key redundancy claims. The
+text architecture and M1 audit supersede those labels. The image is retained
+as historical material; no raster redesign or new experiment is implied.
+
 ## Layout
 
 ```
 TOP
-  GitHub (github.com/nhatminh06/aeigs)  --  GHCR (ghcr.io/nhatminh06/aegis-api)
+  GitHub (github.com/nhatminh06/aegis)  --  GHCR (ghcr.io/nhatminh06/aegis-api)
 
 LEFT                                    RIGHT
   dev-kind                                home-k3s

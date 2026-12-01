@@ -18,7 +18,7 @@ spec:
   # docs/decisions/0009-minimize-runtime-git-credentials.md. home-k3s is
   # a Git *consumer* only; it has no write credential of any kind (see
   # docs/decisions/0013-home-k3s-persistent-environment.md).
-  url: https://github.com/nhatminh06/aeigs.git
+  url: https://github.com/nhatminh06/aegis.git
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization

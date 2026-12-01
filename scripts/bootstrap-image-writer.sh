@@ -42,7 +42,7 @@ fi
 if [ ! -f "${TOKEN_FILE}" ]; then
   echo "error: no token found at ${TOKEN_FILE}" >&2
   echo "       create a fine-grained PAT at https://github.com/settings/tokens" >&2
-  echo "       scoped to ONLY nhatminh06/aeigs, with Contents: Read and write" >&2
+  echo "       scoped to ONLY nhatminh06/aegis, with Contents: Read and write" >&2
   echo "       and nothing else, then save it to that path with:" >&2
   echo "         mkdir -p \"\$(dirname \"${TOKEN_FILE}\")\" && chmod 700 \"\$(dirname \"${TOKEN_FILE}\")\"" >&2
   echo "         umask 077; cat > \"${TOKEN_FILE}\"   # paste token, then Ctrl-D" >&2
@@ -76,5 +76,7 @@ echo "can now authenticate; ImageUpdateAutomation/aegis-api can push commits"
 echo "once resumed. The token itself is never printed by this script."
 echo
 echo "This credential is repository-scoped and grants nothing beyond"
-echo "Contents: Read and write on nhatminh06/aeigs — not repository admin,"
-echo "not other repositories, not organization-level access."
+echo "Contents: Read and write on nhatminh06/aegis — not repository admin,"
+echo "not other repositories, not organization-level access by design."
+echo "The update path is controller configuration, not token authorization."
+echo "Repository writes can affect both clusters and admission policy; see ADR 0012."

@@ -1,7 +1,7 @@
 # Runbook: dependency upgrade validation
 
 Use this before merging a dependency upgrade. The objective is to show that
-the candidate still satisfies the controls and behavior AEIGS relies on, not
+the candidate still satisfies the controls and behavior Aegis relies on, not
 merely that a version string changed cleanly.
 
 Renovate opens proposals but never automerges them. A merged manifest change
@@ -11,7 +11,7 @@ as the change reaches each affected environment.
 
 ## Classify by risk, not only by version shape
 
-These are AEIGS operational categories; they do not assume every upstream
+These are Aegis operational categories; they do not assume every upstream
 project follows strict SemVer.
 
 | Class | Example | Minimum handling |
@@ -39,7 +39,7 @@ Renovate PR -> release notes -> risk classification -> affected environments
 - [ ] Identify breaking, deprecated, migration, configuration, and CRD/schema
       changes. Check project-specific versioning policy rather than assuming
       SemVer behavior.
-- [ ] Identify every affected AEIGS component and environment. Shared bases
+- [ ] Identify every affected Aegis component and environment. Shared bases
       can affect both `dev-kind` and `home-k3s`.
 - [ ] Decide whether persistent data, identity, trust, admission, networking,
       or the GitOps control plane is in the failure path.

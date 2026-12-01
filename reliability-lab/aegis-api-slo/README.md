@@ -4,7 +4,7 @@
 
 Aegis's supply chain already proves "was this artifact produced by the
 trusted pipeline?" (Cosign keyless signing, Kyverno `verifyImages`, Flux
-Image Automation only ever selecting a signed digest). It does not prove
+Image Automation selecting compatible versions, independently of signing). It does not prove
 "is this artifact actually good?" — a correctly signed release can still
 be a functional regression. This lab proves that gap is closed by
 Prometheus, not by anything in the trust chain, and that recovery goes
@@ -26,10 +26,14 @@ Read directly from `~/aegis-api/internal/api/api.go`, not assumed:
   Prometheus `DefBuckets` (0.005s .. 10s)
 - `aegis_api_work_requests_total` — Counter
 
-`/healthz`, `/readyz`, and `/metrics` are instrumented by the same
+`/healthz` and `/readyz` are instrumented by the same
 middleware and appear under their own `path` label in the first two
 series above. Every SLI query below is scoped to `path=~"/api/v1/.*"` so
 health-probe and scrape traffic never dilutes the user-facing ratio.
+
+Correction: the release source registers `/metrics` directly with promhttp,
+outside this middleware. API-path filtering excludes health traffic and
+limits the measured request population; it is not a client-side HTTPS SLI.
 
 ## Lab SLIs and objectives
 
@@ -64,8 +68,10 @@ Discovery confirmed live via Prometheus's own `/api/v1/rules` (not just
 ## Load pattern
 
 `load.sh` in this directory: a fixed-rate, bounded, repeatable request
-mix against `/api/v1/info` and `/api/v1/work`, run identically before and
-after the regression so results are comparable.
+mix against `/api/v1/info` and `/api/v1/work`. Rate targets, duration, and
+paths were the same; work input differed, as recorded below. The script
+is duration-bounded but does not cap concurrent in-flight curl processes
+or set a curl timeout; it is not a concurrency-bounded load generator.
 
 ```
 BASE_URL=https://api.aegis.test RATE_HZ=10 DURATION_SEC=180 WORK_VALUE=<N> ./load.sh
@@ -96,6 +102,15 @@ restarts       : 0
 readiness      : True throughout
 ```
 
+M1 qualification: these are recorded Prometheus histogram estimates;
+raw bucket/query responses were not found. `DefBuckets` starts at 5ms:
+4.75ms can result from interpolation when all observations occupy that
+first bucket; it does not establish precise sub-5ms latency. The rule
+aggregates both API paths over five-minute bucket rates. The notes name
+a 210s request-count window but do not retain the exact latency query
+evaluation times/windows, so method equivalence cannot be independently
+confirmed from raw evidence.
+
 ## Regression, detection, rollback, recovery
 
 Full incident timeline, detection/recovery timing, and the emergency
@@ -113,6 +128,12 @@ the known-good `v0.1.3` digest; no `kubectl` mutation.
 
 `v0.1.4`'s tag, image, and signature remain untouched as incident
 evidence.
+
+The reported ratio is `237 / 4.75 = 49.8947`, approximately 50. Baseline
+input was 10, regression input 34, and achieved regression throughput was
+not retained. This is not a same-input release-only slowdown benchmark.
+The [runbook](../../docs/runbooks/aegis-api-bad-release.md#measurement-qualification-m1-original-timestamps-above-preserved)
+defines all six incident intervals and their evidence limitations.
 
 Root cause fixed as `v0.1.5`: reverted `fibonacci` to its iterative
 form and added `TestFibonacciStaysLinear`, a regression guard bounding

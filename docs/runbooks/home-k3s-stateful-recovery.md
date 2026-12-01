@@ -69,7 +69,7 @@ something to assume away in future scale-testing.
 | K3s service restart | **Safe** | Observed live. |
 | Full host reboot | **Safe** | Observed live — same `persistence_proof` rows, same PVC UID, before and after a real reboot of the host. |
 | PVC deletion | **Recoverable from backup** | Deliberately tested: the PVC/PV/backing directory were destroyed for real, and the exact data was restored from an independent, encrypted, off-host `pg_dump` backup — see `docs/runbooks/stateful-lab-postgresql-backup-restore.md`. |
-| Host disk loss | **Database recoverable, full host rebuild unproven** | If the whole disk were lost: a new K3s environment + Git + the SOPS age key would let Flux rebuild every Kubernetes object, and the off-host backup + its own dedicated age key would restore the database rows — but this exact combined scenario (both at once, from a truly wiped host) has not been tested end-to-end. |
+| Host disk loss | **Historically proven on a replacement Lima VM** | The later 2026-08-18 empty-host reconstruction restored the exact database fingerprint; see `docs/runbooks/home-k3s-recovery.md` and `docs/runbooks/stateful-lab-postgresql-backup-restore.md`. This did not wipe the primary host and does not requalify recovery with the replacement 2026-09-28 credentials. |
 
 ## GitOps recreates objects, not data
 

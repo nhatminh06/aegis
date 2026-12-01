@@ -10,14 +10,14 @@ reboot, a Kubernetes version change — each proven with real commands and
 real output, not asserted from configuration alone.
 
 <p align="center">
-  <a href="https://nhatminh06.github.io/aeigs/"><strong>Live showcase</strong></a>
+  <a href="https://nhatminh06.github.io/aegis/"><strong>Live showcase</strong></a>
   ·
   <a href="docs/demo.md">5–10 minute demo</a>
   ·
   <a href="docs/portfolio.md">Interview stories</a>
 </p>
 
-> **At a glance:** 2 Kubernetes environments · 20/20 Kyverno policy tests · signed-but-bad release detected in ~1m59s · Git-managed recovery in ~3m45s · destructive PostgreSQL/identity recovery proven.
+> **At a glance:** 2 Kubernetes environments · 20/20 Kyverno policy tests · signed-but-bad release detected in ~1m59s · rollback push → replacement pod Ready ~22s; alert firing → inactive ~7m15s (one lab incident) · destructive PostgreSQL/identity recovery proven.
 
 ## Why Aegis
 
@@ -35,12 +35,14 @@ below.
 
 ![Aegis architecture: application supply chain, GitOps control plane, policy/secrets/trust, the intentional dev-kind/home-k3s divergence, threat/control/evidence, recovery responsibility model, and feature-freeze/accepted limitations](docs/architecture/architecture.png)
 
-The diagram above is the current, maintained 1:1 architecture reference.
+The diagram above is a historical architecture overview; current control
+boundaries and recovery-root status are qualified in the text and M1 audit.
+Its raster labels have not been rewritten as part of M1.
 The ASCII summary below and the [two-environment table](#two-environments)
 cover the same ground in text form, for anywhere images don't render.
 
 ```
-                         GitHub (github.com/nhatminh06/aeigs)
+                         GitHub (github.com/nhatminh06/aegis)
                        /                              \
                  aegis (this repo)                 aegis-api
                        |                                |
@@ -73,7 +75,7 @@ share a control plane. See below for exactly how and why they diverge.
 | TLS | cert-manager + Aegis development CA | cert-manager + same shared development CA | One trust root, two ingress mechanisms |
 | Identity | Authentik (bundled/ephemeral PostgreSQL) | Authentik (standalone, persistent PostgreSQL) | home-k3s's identity state must survive restarts; dev-kind's doesn't need to |
 | Observability | Prometheus + Grafana, SLO rules | Prometheus + Grafana, SLO rules | Same stack, independently deployed |
-| Release promotion | Automatic (Flux Image Automation selects signed digests) | Manual (a human commits the digest) | Persistent environment intentionally has no Git write credential — smaller blast radius, see [ADR 0013](docs/decisions/0013-home-k3s-persistent-environment.md) |
+| Release promotion | Automatic (Flux selects compatible versions; Kyverno independently verifies matching images) | Manual (a human commits the digest) | Persistent environment intentionally has no Git write credential — smaller blast radius, see [ADR 0013](docs/decisions/0013-home-k3s-persistent-environment.md) |
 | Persistence | Cluster lifecycle only — rebuild is cheap | Host-backed K3s state + `local-path` PVCs | — |
 | Backups | None (nothing worth backing up — disposable) | Scheduled, encrypted, verified (stateful-lab + Authentik) | — |
 | Recovery proven | N/A | Pod loss, K3s restart, host reboot, PVC/PV destruction, replacement-host reconstruction, destructive identity restore, K3s patch rollback | See [Failure & recovery evidence](#failure--recovery-evidence) |
@@ -83,8 +85,8 @@ share a control plane. See below for exactly how and why they diverge.
 
 | Area | Implementation | Evidence |
 |---|---|---|
-| GitOps | Flux v2.9.5, anonymous Git read, no runtime Git token | Manual drift (`kubectl scale`) reconciled automatically within ~1 poll interval |
-| Secrets | SOPS + age, no plaintext credential ever committed | Fresh-cluster decryption tested during every rebuild |
+| GitOps | Flux v2.9.5, anonymous desired-state reads; separate dev-kind image writer | Manual drift (`kubectl scale`) reconciled automatically within ~1 poll interval |
+| Secrets | SOPS + age, Git-managed Secret values encrypted | Historical fresh-cluster decryption qualifications; M1 runs redacted static scanning |
 | Admission | Kyverno (`disallow-privileged-containers`, `disallow-latest-tag`, `verify-aegis-api-image`) | 20/20 static tests pass; live signed-allow / unsigned-deny / wrong-signer-deny |
 | Networking | Cilium + Kubernetes NetworkPolicy | Lateral movement to Authentik's PostgreSQL flipped from `ALLOWED` to `DENIED`, verified via Hubble |
 | TLS | cert-manager + a development CA | Trusted HTTPS on every hostname in both environments |
@@ -103,7 +105,7 @@ a real cluster, with the actual result — not the intended one.
 | Unsigned container image | Deployed a real, unsigned aegis-api digest | [`security-lab/unsigned-image/`](security-lab/unsigned-image/) | Denied: `.attestors[0].entries[0].keyless: no signatures found` |
 | Wrong signer | Attached a signature from an unrelated GitHub workflow | [`security-lab/unsigned-image/`](security-lab/unsigned-image/) | Denied with a **distinct** error: `subject mismatch: expected .../release.yml@refs/tags/v..., received .../wrong-signer-test.yml@refs/heads/main` |
 | Lateral DB movement | `busybox` probes from an unrelated namespace to Authentik's PostgreSQL/server/worker | [`security-lab/network-lateral-movement/`](security-lab/network-lateral-movement/) | Before: Hubble `policy-verdict:L4-Only INGRESS ALLOWED`. After: `INGRESS DENIED / DROPPED` on every probed port, legitimate flows (Grafana→Authentik) still `ALLOWED` |
-| Signed-but-bad release | `v0.1.4`: real O(2^n) latency regression, passed every supply-chain gate | [`reliability-lab/aegis-api-slo/`](reliability-lab/aegis-api-slo/), [runbook](docs/runbooks/aegis-api-bad-release.md) | p95 4.75ms → 237ms against a 100ms objective; detected in ~1m59s; Git-owned rollback in ~3m; full recovery ~3m45s — see the [highlighted story](#the-signed-but-bad-release-story) below |
+| Signed-but-bad release | `v0.1.4`: real O(2^n) latency regression, passed every supply-chain gate | [`reliability-lab/aegis-api-slo/`](reliability-lab/aegis-api-slo/), [runbook](docs/runbooks/aegis-api-bad-release.md) | reported histogram p95 ~4.75ms → 237ms (different work inputs); load → firing ~1m59s; firing → rollback commit ~3m08s; push → replacement Ready ~22s; firing → inactive ~7m15s — see the [highlighted story](#the-signed-but-bad-release-story) below |
 | PostgreSQL PVC/PV destruction | Deliberately deleted the PVC backing stateful-lab's PostgreSQL | [runbook](docs/runbooks/stateful-lab-postgresql-backup-restore.md) | Flux rebuilt an empty database (confirmed, not assumed); `pg_restore` from an off-host encrypted backup brought back the exact original rows |
 | Replacement-host recovery | Reconstructed home-k3s on a disposable Lima VM that had never run K3s | [runbook](docs/runbooks/home-k3s-recovery.md) | Same exact data fingerprint on a machine with none of `cachyos`'s disk state |
 | Cilium Gateway datapath failure | Compared Gateway ingress against an ordinary nginx proxy on the same host | [ADR 0014 addendum](docs/decisions/0014-home-k3s-gateway-blocked-by-cilium-ingress-identity-bug.md) | Gateway: 503 on every request, handshake never completes. Control path: **20/20** success, **20/20** correct 404s — see the [highlighted story](#the-cilium-gateway-story) below |
@@ -114,21 +116,33 @@ a real cluster, with the actual result — not the intended one.
 
 **Provenance is not correctness.** `v0.1.4` was built by trusted CI,
 scanned by Trivy, SBOM-attested, Cosign-signed, and admitted by Kyverno —
-every supply-chain gate passed, because every gate checks *who built it*,
-not *whether it works*. It carried a real algorithmic regression (recursive
+the configured gates passed. Tests check selected behavior, Trivy scans known
+vulnerabilities, Syft describes contents, and Cosign/Kyverno verify signing
+identity; none established performance correctness for this workload. It
+carried an intentionally introduced algorithmic regression (recursive
 instead of iterative Fibonacci) and was auto-deployed by Flux Image
 Automation exactly as designed.
 
 Kubernetes, Kyverno, and Hubble all reported the workload healthy the
 entire time — availability stayed 100%, 5xx stayed 0%. Only Prometheus,
 evaluating p95 latency against a 100ms objective, caught it: measured
-latency was 237ms. Detection took about two minutes (matching the alert's
-`for: 2m` window). Recovery went through Git, not `kubectl` — one commit
+histogram p95 was 237ms. The healthy estimate was ~4.75ms, but work input
+changed from 10 to 34; this is not a controlled same-input 50× benchmark.
+Detection took ~1m59s from generated traffic start, not deployment. The
+alert has a `for: 2m` hold; approximate pending/firing timestamps do not
+establish exact evaluation timing. Recovery went through Git, not `kubectl` — one commit
 suspended image automation and rolled the digest back to the known-good
 `v0.1.3`. The root cause was fixed, a regression guard (`TestFibonacciStaysLinear`)
 was added, and `v0.1.5` went through the full supply chain again before
 automation resumed. `v0.1.4`'s tag and signature remain published,
-untouched, as incident evidence. Full timeline:
+untouched, as documented incident evidence. In this one incident, firing →
+rollback commit was ~3m08s; documented push → replacement pod Ready was
+~22s with forced Flux reconciliation; Ready → alert inactive was ~3m45s.
+Firing → inactive was ~7m15s and traffic start → inactive ~9m14s. The
+3m45s interval excludes detection and remediation. Pod readiness alone
+does not establish application latency recovery; raw runtime query/event
+artifacts were not found in M1. These are historical lab observations,
+not generalized MTTR, a production SLA, or guaranteed recovery times. Full timeline:
 [`docs/runbooks/aegis-api-bad-release.md`](docs/runbooks/aegis-api-bad-release.md).
 
 ### The identity recovery story
@@ -184,12 +198,15 @@ independently decides whether the selected digest is *trusted* — proven
 distinct controls, not just designed that way (a narrowed `ImagePolicy`
 happily selected a real unsigned digest; Kyverno denied it anyway).
 
-**Secrets**: SOPS + age for every Git-managed Secret; no plaintext
-credential ever committed; Flux holds no runtime Git write token by
-default (dev-kind's Image Automation writer is scoped to one path via its
-own dedicated credential, [ADR 0012](docs/decisions/0012-image-automation-git-write-credential.md)).
+**Secrets**: SOPS + age encrypts values in Git-managed Secret manifests. Runtime roots (SOPS, CA,
+backup keys, writer PAT) are separately provisioned. Desired-state reads
+are anonymous; dev-kind holds a repository-write PAT. Flux `update.path`
+limits normal edits, not token authorization. A stolen writer can affect
+both clusters through their shared repository, including policy configuration
+(subject to actual GitHub permissions and branch enforcement; [ADR 0012](docs/decisions/0012-image-automation-git-write-credential.md)).
 
-**Network**: Cilium as CNI, `networking.k8s.io/v1` NetworkPolicy for every
+**Network**: selected workload ingress boundaries, not comprehensive network
+isolation or egress control. Cilium as CNI, `networking.k8s.io/v1` NetworkPolicy for every
 portable peer relationship, one `CiliumNetworkPolicy` only where
 dev-kind's Gateway backend traffic carries Cilium's `reserved:ingress`
 identity (a case a portable selector genuinely cannot express).
@@ -200,6 +217,13 @@ local admin login stays available as a fallback in each.
 **Ingress/TLS**: cert-manager issues from a shared Aegis development CA
 in both environments — Cilium Gateway API in dev-kind, nginx in home-k3s
 (see the [Cilium Gateway story](#the-cilium-gateway-story)).
+
+Image verification matches Pods in namespace `aegis-api` with label
+`app: aegis-api`, and image references matching
+`ghcr.io/nhatminh06/aegis-api*`. It does not universally require signatures
+for other images or workloads. SBOM generation/attestation is not
+admission-time SBOM enforcement. Historical Trivy results do not establish
+current vulnerability status. See the [M1 scope assessment](docs/audits/m1-hardening-report.md).
 
 This is a development-security posture, evidence-backed at every layer
 described above — not a zero-trust platform, and not described as one.
@@ -234,13 +258,13 @@ behaves correctly. No layer trusts the one before it.
 **dev-kind** wires this up fully automatically: `ImageRepository` scans
 GHCR, `ImagePolicy` selects the highest compatible semver tag,
 `ImageUpdateAutomation` commits the selected digest into
-`apps/aegis-api/deployment.yaml` through its own scoped writer credential.
-Git remains the record of desired state; Kyverno remains the final trust
-gate regardless of what automation selected.
+`apps/aegis-api/deployment.yaml` through its own repository-scoped writer credential. Its update path is controller configuration, not path-level authorization.
+Git remains the record of desired state; Kyverno verifies matching workload images while its policy remains intact;
+repository write access can also tamper with that policy. See ADR 0012.
 
 **home-k3s** deliberately has none of this — release promotion is a human
 Git commit, by design (see the environment table above). See
-["Owned workloads"](#supply-chain-in-detail) below for the full flow diagram.
+["Software supply chain"](#software-supply-chain) for the release flow.
 
 ## Failure & recovery evidence
 
@@ -307,18 +331,22 @@ Run the same static verification logic used by CI:
 
 The verifier checks Shell scripts, Kyverno fixtures, dev and home Kustomize
 renders, strict Kubernetes/Flux schemas, committed secrets, Renovate config,
-and Git whitespace. It does not contact a cluster or decrypt SOPS files.
+Git whitespace, actionlint workflow syntax/expressions, canonical URLs,
+Flux sources, checkout controls, and local Markdown/HTML link targets.
+Correctness negative controls run with the Python standard library. It
+does not contact a cluster or decrypt SOPS files.
 
 Local prerequisites are `shellcheck`, `kubectl` 1.36.5, `kubeconform` 0.8.0,
 Kyverno CLI 1.19.1, Gitleaks 8.30.1, Docker, and the official Flux 2.9.5
-schemas with `FLUX_SCHEMA_DIR` set to their extracted directory. Trivy runs
+schemas with `FLUX_SCHEMA_DIR` set to their extracted directory, Python 3,
+and actionlint 1.7.7 (`ACTIONLINT_BIN` override supported). Trivy runs
 locally when its binary is installed; the pinned Trivy action remains a
 required CI-only check otherwise. Binary path overrides such as
 `KUBECTL_BIN`, `KUBECONFORM_BIN`, `KYVERNO_BIN`, and `GITLEAKS_BIN` are
 available for CI and local tool directories.
 
 This is repository verification, not runtime evidence. See the
-[read-only demo](docs/demo.md),
+[demo with optional live checks](docs/demo.md),
 [dependency-upgrade runbook](docs/runbooks/dependency-upgrade.md), and
 [live admission procedures](security/policies/tests/README.md) for checks
 that require a real cluster.
@@ -368,8 +396,8 @@ PostgreSQL:               17-alpine
 
 ## Demo
 
-A deterministic, read-only 5–10 minute walkthrough — no destructive
-steps, no secrets shown — is in [`docs/demo.md`](docs/demo.md).
+A 5–10 minute walkthrough separates read-only inspection from optional
+live admission and temporary-pod checks in [`docs/demo.md`](docs/demo.md).
 
 ## Limitations
 

@@ -5,8 +5,8 @@
 # mean putting a write-capable credential on the exact object every
 # Kustomization already reads through, undoing the anonymous-read
 # property docs/decisions/0009-minimize-runtime-git-credentials.md
-# established. This object exists so that credential lives nowhere near
-# the read path.
+# established. This separates ordinary consumers, not a compromised
+# controller with Secret access in this namespace; both clusters trust Git.
 #
 # Lives here rather than next to ImageUpdateAutomation (apps/aegis-api/)
 # because ImageUpdateAutomation.spec.sourceRef supports an explicit
@@ -27,7 +27,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 5m
-  url: https://github.com/nhatminh06/aeigs.git
+  url: https://github.com/nhatminh06/aegis.git
   ref:
     branch: main
   secretRef:

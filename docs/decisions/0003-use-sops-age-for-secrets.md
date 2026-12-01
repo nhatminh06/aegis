@@ -4,6 +4,13 @@
 
 Accepted
 
+Current scope note (M1): the original dev-only decision below is historical.
+Git-managed Secret values now span both environments; runtime trust roots
+are separately provisioned. The original identity/ciphertext were abandoned
+on 2026-09-28; the replacement identity has a protected second copy. See
+`docs/runbooks/sops-key-recovery.md` for current status, not the original
+key-redundancy and dev-only limitations below.
+
 ## Context
 
 Kubernetes `Secret` manifests need to live in Git alongside everything
