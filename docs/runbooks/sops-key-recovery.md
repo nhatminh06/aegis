@@ -18,10 +18,13 @@ later recovered.
 
 Local decryption and Flux SOPS decryption succeeded. A fresh dev-kind cluster
 reached healthy Cilium, Grafana, Authentik, and bundled PostgreSQL, and the
-replacement OIDC application/provider applied. Complete gateway and interactive
-Grafana OIDC validation remain blocked because the separate development CA is not
-available at its documented off-repository location. Do not create a replacement
-CA implicitly; restore it or explicitly authorize a separate trust-root reset.
+replacement OIDC application/provider applied. Gateway and interactive OIDC
+validation were initially blocked by the lost development CA. The later
+Phase 5E reset below supersedes that blocker: a replacement CA was explicitly
+authorized, protected backup confirmed, and dev-kind HTTPS/OIDC validated.
+This does not requalify historical home-k3s database recovery against fresh
+credentials or establish home-k3s trust in the replacement CA. Do not reset
+trust roots implicitly.
 
 ## Safe original-key recovery
 

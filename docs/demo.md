@@ -1,8 +1,10 @@
 # Demo: a 5–10 minute walkthrough
 
-A deterministic, **read-only** walkthrough of the live home-k3s
-environment. Nothing here mutates cluster state, deletes anything, prints
-a secret, or requires a long wait. For the deeper destructive-recovery
+A 5–10 minute walkthrough of home-k3s. Sections 1–4, 7, and 8 are
+read-only inspection. Section 5 contacts admission via server-side dry run;
+section 6 creates and deletes a temporary Pod and is not read-only. Run
+those optional sections only with explicit operator authorization. Do not
+run backup-status or live checks during a repository-only audit. For the deeper destructive-recovery
 proofs (PVC/PV destruction, host reboot, K3s rollback), read the linked
 runbooks instead of re-running them live — those are one-way experiments,
 not demo material.
@@ -72,7 +74,7 @@ currently-running signed digest is admitted. To show a denial instead,
 substitute any digest under the same image path that was never signed —
 Kyverno's error names the exact Sigstore verification failure.
 
-## 6. NetworkPolicy attacker test
+## 6. Optional mutating NetworkPolicy attacker test
 
 ```
 kubectl -n aegis-api run demo-attacker -i --rm --restart=Never \
@@ -108,8 +110,10 @@ Point to, rather than re-run:
 
 ## Notes for whoever is watching
 
-- Every step above is safe to re-run; nothing here is destroyed or
-  rebuilt.
+- Section 6 creates/deletes a temporary workload; section 5 contacts the
+  live admission path. Neither is part of a read-only repository review.
+- Recovery and identity observations below refer to historical qualification;
+  the 2026-09-28 secret/CA reset requires fresh authorized home-k3s validation.
 - If asked "what happens if you actually destroy the database" — that's
   the [identity recovery story](../README.md#the-identity-recovery-story)
   in the README, proven once, deliberately not repeated live in a demo.

@@ -423,7 +423,7 @@ scheduled. Specifically still true after this milestone:
 - Single backup destination (this Mac); itself has no independent backup
   of its own.
 - The backup age key has no second, independent copy — see "Key
-  redundancy" below. Same true of the SOPS age key.
+  redundancy" below. The replacement SOPS key has a protected second copy (see current status below).
 - Single-node K3s; `local-path` storage remains node-local, no HA.
 - Restore verification uses the current source PostgreSQL instance for
   its scratch database — it is not an independent verification engine.
@@ -451,24 +451,18 @@ storage if it handles small binary/text files appropriately) — this is
 a manual step, not something this tooling can do on the user's behalf
 safely.
 
-**SOPS age key** (`~/.config/sops/age/keys.txt`): the expected original
-identity is currently unavailable and no second protected copy has been
-verified. Existing Git-managed Secrets therefore cannot be decrypted during
-fresh reconstruction. Do not replace it casually: follow
-`docs/runbooks/sops-key-recovery.md` to recover the original identity or prove
-that every encrypted value can be recreated before adopting a new recipient.
-The SOPS and backup identities remain separate trust purposes and must not be
-collapsed into one key.
+**SOPS age key**: the original identity and ciphertext were intentionally
+abandoned on 2026-09-28. All 11 Git-managed manifests now use a replacement
+identity with an independently protected copy. Historical database passwords
+and state were abandoned; old recovery proofs remain historical and do not
+establish compatibility with the replacement credentials. See
+`docs/runbooks/sops-key-recovery.md` before reconstruction or restore.
 
-**Development CA key** (`~/.config/aegis/pki/`): home-k3s's nginx
-ingress now serves TLS from this same shared development CA
-(`docs/decisions/0015-home-k3s-nginx-ingress.md`), so it *is* relevant to
-home-k3s (not just dev-kind) — losing it would require a new trust root
-and re-issuing every certificate in both environments, but would not by
-itself block database/identity recovery, which depends on the backup and
-SOPS keys above, not the CA key. Its own redundancy is still out of
-scope for *this* runbook's milestone — same deferred, disclosed status
-as the backup and SOPS keys above.
+**Development CA key**: the original was lost and deliberately replaced on
+2026-09-28; a protected second copy and dev-kind trusted HTTPS/OIDC validation
+are recorded in that runbook. Do not infer home-k3s trust migration from this.
+The backup identity remains a separate purpose; its redundancy is not solved
+by replacing the SOPS or CA identity.
 
 A structural weakness worth stating plainly: currently the Mac holds
 both the backup ciphertext *and* the only copy of the key that decrypts

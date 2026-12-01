@@ -5,13 +5,13 @@ describes `dev-kind`, the disposable engineering environment where every
 control here was built and tested; `home-k3s`, the newer persistent
 environment, is covered in its own section below rather than duplicated
 throughout. `architecture.png` (embedded in the top-level README) is now
-the current, maintained 1:1 diagram; this file is the detailed text/ASCII
+the historical overview (see the M1 scope qualifications); this file is the detailed text/ASCII
 companion — keep both updated together as the platform changes.
 
 ## Runtime
 
 ```
-  operator                          github.com/nhatminh06/aeigs (public)
+  operator                          github.com/nhatminh06/aegis (public)
      |                                          ^
      | scripts/cluster-up.sh                    | anonymous HTTPS, read-only
      v                                          | (no credential in cluster)
@@ -42,7 +42,8 @@ companion — keep both updated together as the platform changes.
   Kubernetes API  <---- admission control ------+          Grafana OIDC
 ```
 
-Kyverno enforces admission on everything Flux applies; Authentik is the
+Kyverno applies its configured rules to matching resources, with documented
+namespace exclusions and workload-specific image verification; Authentik is the
 OIDC provider Grafana authenticates against.
 
 ## Network observability
@@ -121,7 +122,8 @@ policy. Hubble UI and Hubble Prometheus metrics are not enabled.
 
 ## Secrets
 
-The age private key is the one input that cannot be rebuilt from Git.
+The SOPS age private key is one of several inputs that cannot be rebuilt
+from Git; CA, backup, and writer credentials are separate trust roots.
 
 ```
   age private key (off-cluster backup)
@@ -243,7 +245,8 @@ github.com/nhatminh06/aegis-api release.yml (tag push only)
    ImageUpdateAutomation/aegis-api  (Setters marker in
         |                            apps/aegis-api/deployment.yaml)
         v
-   commit to this repo's main, path apps/aegis-api only —
+   commit to this repo's main, configured update.path apps/aegis-api —
+   not GitHub-enforced path authorization; stolen PAT can affect both clusters
    via GitRepository/aegis-api-image-writer, NOT GitRepository/flux-system
         |
         v
@@ -263,8 +266,9 @@ affected, and this does not claim the image is vulnerability-free, that
 the source is trustworthy under every compromise scenario, or that a
 compromised GitHub account could not produce a validly-signed image.
 Verification depends on live connectivity to GHCR and Sigstore's
-Fulcio/Rekor — both at admission time and during Kyverno's background
-re-scan.
+Fulcio/Rekor. `background: true` is configured, but it does not establish
+periodic registry/Sigstore re-verification of existing images; background
+reporting is distinct from admission enforcement. M1 did not qualify it live.
 
 `ImagePolicy` and Kyverno are independent controls answering different
 questions — "which release should Git select" versus "is the selected
@@ -342,7 +346,7 @@ TLS, observability, identity, persistent PostgreSQL, scheduled backups)
 except image automation, which is intentionally dev-kind-only:
 
 ```
-                       Aegis Git (github.com/nhatminh06/aeigs)
+                       Aegis Git (github.com/nhatminh06/aegis)
                                      |
                      +---------------+---------------+
                      |                               |
@@ -609,8 +613,8 @@ it's lost:
 | PostgreSQL backup artifacts | Off-host (Mac, `~/.local/share/aegis/backups/{stateful-lab,authentik}/`) | Database schema + rows (two separate families — stateful-lab and Authentik never share an artifact) | Blocking for data recovery — infrastructure still rebuilds, database stays empty |
 | PostgreSQL backup age key | Off-host (`~/.config/aegis/backup/age/`) | Decrypting both backup artifact families (same key, one trust purpose) | Blocking — the backup files alone are useless without it |
 | GHCR | External registry | `aegis-api` container image | Application reconstruction impacted; Kubernetes/database recovery unaffected |
-| Development CA key | Off-host (`~/.config/aegis/pki/`) | TLS on dev-kind AND home-k3s (one shared root, ADR 0015) | Blocking for both — `scripts/bootstrap-pki.sh` (dev-kind) / `scripts/bootstrap-pki-home-k3s.sh` (home-k3s) both restore from this same file |
-| Image-writer PAT | dev-kind only | Flux Image Automation writes | **Not required for home-k3s** — no writer credential exists there at all |
+| Development CA key | Off-host; independent protected replacement copy confirmed | Local TLS trust root | Original lost; intentionally replaced 2026-09-28. Dev-kind HTTPS/OIDC passed; home-k3s requalification against the replacement root is not established here. Loss requires restore or an explicitly authorized reset. |
+| Image-writer PAT | dev-kind only; external provisioning copy | Flux Image Automation writes | Not needed for home-k3s reads, but compromise can alter its shared Git desired state; see ADR 0012 |
 
 Failure-domain view (which physical machine, if lost, takes what with
 it):
@@ -618,7 +622,7 @@ it):
 | Machine lost | Consequence |
 |---|---|
 | CachyOS (K3s host) | Recoverable — proven live on a replacement host, given Git + the SOPS key + the off-host backup + backup key |
-| Operator workstation | The replacement SOPS identity has an independently protected copy, so Git-managed Secrets are reconstructible. Backup and CA recovery roots remain separate dependencies; the development CA is currently unavailable. See `docs/runbooks/sops-key-recovery.md`. |
+| Operator workstation | The replacement SOPS identity has an independently protected copy, so Git-managed Secrets are reconstructible. Backup and CA recovery roots remain separate dependencies; the original development CA was lost and intentionally replaced on 2026-09-28, with a protected second copy and dev-kind HTTPS/OIDC validation recorded. M1 has not revalidated home-k3s against the replacement root. See `docs/runbooks/sops-key-recovery.md`. |
 | GitHub (Aegis Git) | Blocking for reconstruction until available again or a local mirror exists |
 | GHCR | Blocks pulling a new `aegis-api` image; already-running Pods and Kubernetes/database recovery are unaffected |
 

@@ -173,12 +173,42 @@ was idle and the recording rules evaluate to no data, so a regression
 with no traffic against it cannot be detected by these SLIs alone — a
 real, current limitation, not a false negative.
 
-**Remediation latency** (firing → commit pushed): ~3m. **Rollout
+**Remediation latency** (firing → commit pushed): ~3m08s. **Rollout
 latency** (commit pushed → known-good pod ready): ~22s (fast because
 `flux reconcile` was forced rather than waiting for the default interval).
-**Full recovery** (known-good pod ready → alert inactive): ~3m45s,
+**Post-readiness verification** (known-good pod ready → alert inactive): ~3m45s,
 mostly bounded by the deliberately-chosen 3-minute verification load
 run, not an inherent system limit.
+
+### Measurement qualification (M1; original timestamps above preserved)
+
+These are historical qualification notes for one intentionally defective
+release in single-replica dev-kind, not generalized MTTR, a production SLA,
+or guaranteed recovery time. Raw Prometheus responses, alert transitions,
+Kubernetes events, and forced-reconciliation output were not found in M1.
+The rollback Git commit is primary evidence for the desired-state change;
+its timestamp alone does not prove when GitHub received the push.
+
+| Interval | Approximate elapsed time |
+|---|---|
+| Load start → alert firing | 1m59s |
+| Alert firing → remediation commit / documented push | 3m08s |
+| Documented push → known-good replacement pod Ready | 22s |
+| Replacement pod Ready → alert inactive | 3m45s |
+| Alert firing → alert inactive | 7m15s |
+| Load start → alert inactive | 9m14s |
+
+The 3m45s interval excludes detection and operator remediation. Detection
+requires relevant generated traffic; it is not deployment-to-detection.
+Rollout used forced Flux reconciliation. The bad-release pod was already
+Ready; replacement readiness does not identify when application latency
+returned below its objective. Alert inactivity is a later verification
+endpoint, not proof of every aspect of complete incident recovery.
+
+Pending (~13:56:20) → firing (~13:58:15) is only 115s in the approximate
+table, shorter than the configured 120s hold. Without raw rule transitions,
+the discrepancy cannot be resolved; do not present second-level detection
+precision or infer exact evaluation phases from these rounded entries.
 
 ## Known secondary finding: CPU-limit interaction (not part of the intended lab)
 

@@ -1,7 +1,7 @@
 # Portfolio materials
 
-Supporting copy for résumés, interviews, and a portfolio site. Every
-number here is traced to a real experiment documented elsewhere in this
+Supporting copy for résumés, interviews, and a portfolio site. Historical
+measurements here are traced to recorded experiments documented elsewhere in this
 repository — see the linked evidence, not this file, as the source of
 truth.
 
@@ -53,7 +53,8 @@ release actually *works*. No layer defers trust to the one before it —
 proven by feeding `ImagePolicy` a real unsigned digest and watching
 Kyverno deny it anyway.
 
-**5. Security boundaries.** SOPS+age for every secret, Cilium +
+**5. Security boundaries.** SOPS+age for Git-managed Secret values;
+runtime trust roots are provisioned separately. Selected ingress policies, Cilium +
 NetworkPolicy for lateral movement (proven with a real before/after
 Hubble capture), cert-manager TLS from a shared development CA, Authentik
 OIDC for identity in both environments.
@@ -110,8 +111,8 @@ and, where possible, already falsified and fixed once.
 
 ### C. The signed-but-bad release
 
-- **Situation**: Flux Image Automation auto-deploys any signed release
-  that passes the full supply chain.
+- **Situation**: Flux selects compatible release versions and writes their
+  digests to Git; Kyverno independently verifies matching images at admission.
 - **Problem**: proving that "signed and admitted" doesn't mean
   "correct."
 - **Action**: shipped a real algorithmic regression (recursive instead
@@ -121,8 +122,14 @@ and, where possible, already falsified and fixed once.
 - **Evidence**: p95 latency went from a 4.75ms baseline to 237ms against
   a 100ms objective, detected in about two minutes by Prometheus alone
   — Kubernetes, Kyverno, and Hubble all reported the workload healthy
-  throughout. Recovery was one Git commit, ~3 minutes to firing→commit,
-  ~22 seconds rollout.
+  throughout. These are documented histogram estimates, with work input
+  10 for baseline and 34 for regression, not a same-input 50× benchmark.
+  Traffic start → firing was ~1m59s; firing → rollback commit ~3m08s;
+  documented push → replacement pod Ready ~22s with forced Flux reconcile;
+  Ready → alert inactive ~3m45s; firing → inactive ~7m15s; traffic start →
+  inactive ~9m14s. This one incident does not establish generalized MTTR,
+  a production SLA, or guaranteed recovery; raw query/event output was not
+  found in M1. Readiness alone does not prove latency recovery.
 - **Lesson**: security admission and application correctness are
   different failure domains that need different detection mechanisms —
   neither substitutes for the other.
@@ -157,10 +164,11 @@ and, where possible, already falsified and fixed once.
 - **Action**: removed the `GitRepository`'s `secretRef` entirely after
   bootstrap and verified anonymous HTTPS reconciliation still works;
   later, when Image Automation needed genuine write access, gave it its
-  own dedicated, path-scoped, fine-grained PAT instead of reusing or
+  own dedicated, repository-scoped, fine-grained PAT instead of reusing or
   widening the original one.
 - **Evidence**: live-verified reconciliation with no credential present;
-  a separate ADR (0012) records the scoped-credential design for the one
+  a separate ADR (0012) records repository-level authorization, the configured update path,
+  shared-repository risk to home-k3s, and the unprotected main assessment for the one
   place a write credential is actually needed.
 - **Lesson**: a bootstrap credential and a runtime credential are
   different concerns with different lifetimes — don't let the
@@ -181,7 +189,7 @@ and, where possible, already falsified and fixed once.
 **C. Systems / Infrastructure Engineering**
 - Diagnosed a Cilium Gateway API datapath defect down to the TCP handshake level using live eBPF-based packet tracing (`cilium-dbg`), isolated it with a controlled experiment (20/20 reproducible pass/fail split), and re-architected ingress around the evidence.
 - Operated a persistent single-node K3s host through service restarts, a full reboot, and a real K3s binary version change/rollback, verifying application, identity, networking, and TLS state at every step.
-- Built a Prometheus SLO pipeline that caught a real latency regression in a fully signed, policy-admitted release within ~2 minutes, when every security/orchestration signal reported the workload healthy.
+- Built a Prometheus SLO pipeline that caught a real latency regression in a fully signed, policy-admitted release about 2 minutes after generated traffic began in one controlled incident, when every security/orchestration signal reported the workload healthy.
 
 ## Website copy
 
@@ -205,8 +213,9 @@ application with a complete signed-release pipeline (Trivy scan, SBOM
 attestation, Cosign keyless signing, independent Kyverno admission).
 
 What sets the project apart is its evidence discipline: every major
-claim is backed by a deliberate failure experiment with real command
-output, not just working configuration. A signed, fully-admitted release
+claim links to recorded experiments. Some retain command output; the
+bad-release timing and latency results are qualification summaries without
+retained raw runtime artifacts. A signed, fully-admitted release
 with a genuine latency regression was caught only by Prometheus SLOs,
 not by any security control. A PostgreSQL volume backing an identity
 provider was destroyed on purpose to prove Git alone can't rebuild
@@ -218,4 +227,4 @@ evidence, the architecture changed, not the evidence.
 evidence.
 
 **GitHub CTA**: See the full platform, evidence, and recovery
-experiments: [github.com/nhatminh06/aeigs](https://github.com/nhatminh06/aeigs)
+experiments: [github.com/nhatminh06/aegis](https://github.com/nhatminh06/aegis)

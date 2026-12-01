@@ -1,12 +1,12 @@
 # Requires a valid Cosign keyless signature from this project's own
 # aegis-api release workflow before an aegis-api image is admitted.
 #
-# Trust statement, precisely: Aegis accepts aegis-api images only when the
+# Trust statement for matching Pods/images only: the
 # referenced digest carries a Sigstore/Cosign signature whose certificate
 # was issued by GitHub Actions' OIDC issuer for the specific identity
 # nhatminh06/aegis-api's release.yml workflow, triggered by a semver tag.
-# It does not claim the image is vulnerability-free (that is Trivy's job,
-# upstream in the release pipeline, not this policy's), that the source is
+# It does not claim the image is vulnerability-free (Trivy scans known
+# vulnerabilities upstream; historical scans do not prove current status), that the source is
 # trustworthy under every compromise scenario, or that a compromised
 # GitHub account or the release workflow itself couldn't produce a
 # validly-signed image — keyless signing proves which workflow signed it,
@@ -27,8 +27,8 @@ spec:
   # This rule matches on Pod labels/namespace only — no AdmissionReview-only
   # fields like request.userInfo or Roles/Subjects — so background scanning
   # is supported and left on, matching this repo's other policies. It also
-  # means Kyverno periodically re-verifies the live Pod's signature against
-  # Sigstore, not only at admission time.
+  # does not prove periodic registry/Sigstore re-verification of live
+  # images. Background reporting is distinct from admission enforcement.
   background: true
   webhookTimeoutSeconds: 30
   rules:

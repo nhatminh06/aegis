@@ -9,8 +9,8 @@
   <meta property="og:title" content="Aegis — a Kubernetes security lab">
   <meta property="og:description" content="What I built, what I broke, and what the evidence taught me.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://nhatminh06.github.io/aeigs/">
-  <meta property="og:image" content="https://raw.githubusercontent.com/nhatminh06/aeigs/main/docs/architecture/architecture.png">
+  <meta property="og:url" content="https://nhatminh06.github.io/aegis/">
+  <meta property="og:image" content="https://raw.githubusercontent.com/nhatminh06/aegis/main/docs/architecture/architecture.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -26,7 +26,7 @@
         <a href="#proof">Proof</a>
         <a href="#architecture">Architecture</a>
         <a href="#demo">Demo</a>
-        <a href="https://github.com/nhatminh06/aeigs">GitHub</a>
+        <a href="https://github.com/nhatminh06/aegis">GitHub</a>
       </nav>
     </div>
   </header>
@@ -40,13 +40,14 @@
           <p class="lede">Aegis is my hands-on lab for GitOps, security, observability, identity, and recovery. I built it to answer questions that a successful install cannot.</p>
           <div class="hero-actions">
             <a class="button primary" href="#proof">Read the case study</a>
-            <a class="button secondary" href="https://github.com/nhatminh06/aeigs/blob/main/docs/demo.md">5–10 min demo</a>
+            <a class="button secondary" href="https://github.com/nhatminh06/aegis/blob/main/docs/demo.md">5–10 min demo</a>
           </div>
           <p class="loop">Build <b>→</b> Secure <b>→</b> Observe <b>→</b> Break <b>→</b> Recover <b>→</b> Prove</p>
         </div>
 
         <aside class="hero-panel" aria-label="Project highlights">
           <div class="terminal-head"><span></span><span></span><span></span><em>evidence.log</em></div>
+          <p>Historical qualification excerpts; not a live status feed. Runtime timing summaries lack retained raw query/event artifacts.</p>
           <pre><code>$ flux get kustomizations
 READY  True
 
@@ -56,7 +57,8 @@ Test Summary: 20 passed, 0 failed
 $ signed-bad-release
 p95: 4.75ms → 237ms
 DETECTED: ~1m59s
-RECOVERED: ~3m45s
+PUSH → POD READY: ~22s
+FIRING → INACTIVE: ~7m15s
 
 $ restore identity
 UUID: preserved
@@ -69,8 +71,8 @@ STATUS: PROVEN</code></pre>
       <div class="shell metric-grid">
         <article><strong>2</strong><span>Kubernetes environments</span></article>
         <article><strong>20/20</strong><span>Kyverno policy tests</span></article>
-        <article><strong>~1m59s</strong><span>bad-release detection</span></article>
-        <article><strong>~3m45s</strong><span>Git-managed recovery</span></article>
+        <article><strong>~1m59s</strong><span>test traffic → alert firing</span></article>
+        <article><strong>~7m15s</strong><span>alert firing → inactive (lab)</span></article>
       </div>
     </section>
 
@@ -87,28 +89,28 @@ STATUS: PROVEN</code></pre>
             <div class="card-index">01</div>
             <h3>Unsigned image denied</h3>
             <p>A real unsigned application digest was selected and rejected by Kyverno signature verification at admission.</p>
-            <a href="https://github.com/nhatminh06/aeigs/tree/main/security-lab/unsigned-image">Inspect the lab →</a>
+            <a href="https://github.com/nhatminh06/aegis/tree/main/security-lab/unsigned-image">Inspect the lab →</a>
           </article>
 
           <article class="proof-card">
             <div class="card-index">02</div>
             <h3>Lateral movement blocked</h3>
             <p>Hubble showed traffic flip from allowed to denied after NetworkPolicy isolated Authentik's PostgreSQL path.</p>
-            <a href="https://github.com/nhatminh06/aeigs/tree/main/security-lab/network-lateral-movement">Inspect the lab →</a>
+            <a href="https://github.com/nhatminh06/aegis/tree/main/security-lab/network-lateral-movement">Inspect the lab →</a>
           </article>
 
           <article class="proof-card accent">
             <div class="card-index">03</div>
             <h3>Trusted release, bad behavior</h3>
-            <p>A signed and admitted release carried a real latency regression. Prometheus caught what provenance controls correctly could not.</p>
-            <a href="https://github.com/nhatminh06/aeigs/blob/main/docs/runbooks/aegis-api-bad-release.md">Read the incident →</a>
+            <p>I deliberately released a latency regression. Recorded histogram p95 rose from ~4.75ms to 237ms with different work inputs (10 → 34). Traffic → firing: ~1m59s; firing → rollback commit: ~3m08s; push → replacement pod Ready: ~22s with forced Flux reconcile; Ready → inactive: ~3m45s; firing → inactive: ~7m15s; traffic → inactive: ~9m14s. One lab incident, not MTTR or a recovery guarantee; readiness alone does not prove latency recovery.</p>
+            <a href="https://github.com/nhatminh06/aegis/blob/main/docs/runbooks/aegis-api-bad-release.md">Read the incident →</a>
           </article>
 
           <article class="proof-card">
             <div class="card-index">04</div>
             <h3>Database destroyed, identity restored</h3>
             <p>After deleting Authentik's backing PVC/PV, Git rebuilt infrastructure and an encrypted backup restored the same test identity UUID.</p>
-            <a href="https://github.com/nhatminh06/aeigs/blob/main/docs/runbooks/home-k3s-authentik.md#destructive-identity-recovery">Read the recovery →</a>
+            <a href="https://github.com/nhatminh06/aegis/blob/main/docs/runbooks/home-k3s-authentik.md#destructive-identity-recovery">Read the recovery →</a>
           </article>
         </div>
       </div>
@@ -127,6 +129,7 @@ STATUS: PROVEN</code></pre>
         <div class="architecture-frame">
           <img src="architecture.png" alt="Aegis architecture diagram showing GitOps, supply chain, security, identity, observability, and two Kubernetes environments">
         </div>
+        <p>Historical diagram: its Flux version, blanket signature wording, automated-revert label, and recovery-key redundancy labels are superseded by the current architecture notes and M1 audit. Image verification is workload-specific; rollback is manual; replacement SOPS and development CA identities have protected second copies. Home-cluster validation after the reset remains separate.</p>
 
         <div class="stack-strip" aria-label="Technology stack">
           <span>Flux 2.9.5</span>
@@ -148,8 +151,8 @@ STATUS: PROVEN</code></pre>
         <div class="section-heading sticky-heading">
           <p class="eyebrow">Interview demo</p>
           <h2>Show the system in five minutes.</h2>
-          <p>The live cluster stays private. The public site shows the evidence; the interview walkthrough demonstrates the controls read-only.</p>
-          <a class="text-link" href="https://github.com/nhatminh06/aeigs/blob/main/docs/demo.md">Open the full demo guide →</a>
+          <p>The live cluster stays private. The public site shows the evidence; the guide separates read-only inspection from optional, operator-authorized live admission and temporary-pod checks.</p>
+          <a class="text-link" href="https://github.com/nhatminh06/aegis/blob/main/docs/demo.md">Open the full demo guide →</a>
         </div>
 
         <ol class="timeline">
@@ -183,8 +186,8 @@ STATUS: PROVEN</code></pre>
         <h2>Trust is not health.<br>Recovery needs identity.<br>Evidence changes design.</h2>
         <p>This project is my attempt to prove those lessons with real systems and reproducible evidence.</p>
         <div class="hero-actions">
-          <a class="button primary" href="https://github.com/nhatminh06/aeigs">View the repository</a>
-          <a class="button secondary" href="https://github.com/nhatminh06/aeigs/blob/main/docs/portfolio.md">Interview stories</a>
+          <a class="button primary" href="https://github.com/nhatminh06/aegis">View the repository</a>
+          <a class="button secondary" href="https://github.com/nhatminh06/aegis/blob/main/docs/portfolio.md">Interview stories</a>
         </div>
       </div>
     </section>

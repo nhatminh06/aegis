@@ -12,7 +12,7 @@ reads this public repository anonymously, and every controller that
 reconciles cluster state only ever reads.
 
 Flux Image Automation breaks that property by necessity. `ImageUpdateAutomation`
-selects a trusted aegis-api release and commits the chosen digest back into
+records the version selected by ImagePolicy and commits the chosen digest back into
 this repository — an operation anonymous HTTPS cannot perform. Some Git
 write capability has to exist somewhere in the cluster for that to happen
 at all.
@@ -35,7 +35,7 @@ untouched — still no `secretRef`, still read anonymously, still what every
 Kustomization uses.
 
 The credential is a **fine-grained GitHub personal access token**, scoped
-to only `nhatminh06/aeigs`, with exactly one permission: **Contents: Read
+to only `nhatminh06/aegis`, with exactly one permission: **Contents: Read
 and write**. Not repository admin, not other repositories, not
 organization-level access, not the classic account-wide PAT scope ADR
 0009 already flagged as a problem once.
@@ -97,23 +97,59 @@ this repository.
 **Before this decision**: no Git write credential existed anywhere in the
 cluster.
 
-**After**: one exists, scoped to `Contents: Read and write` on exactly
-`nhatminh06/aeigs`, held only in `Secret/aegis-api-image-writer`
-(`flux-system` namespace), consumed only by
-`GitRepository/aegis-api-image-writer` and, through it,
-`ImageUpdateAutomation/aegis-api`. If that Secret is exfiltrated, the
-blast radius is: commits to this one repository's `main` branch, on the
-path `apps/aegis-api`, in the shape `ImageUpdateAutomation` produces. It
-cannot reach any other repository, cannot modify GitHub Actions
-(`workflow` scope was deliberately not granted), and cannot escalate
-repository settings or collaborators.
+**After**: dev-kind holds a fine-grained PAT configured for Contents: Read
+and write on `nhatminh06/aegis`. Its live grants, expiry, and revocation
+state were not inspected in M1. The dedicated Secret and GitRepository
+separate normal consumers; they do not isolate a compromised controller
+with access to Secrets in the same namespace.
 
-This is not zero trust, and the automated commits it produces are not
-independently verified as *correct* — only Kyverno's signature check,
-downstream in the cluster, decides whether a digest that lands in Git this
-way is ever actually admitted. Compromise of this credential could still
-select and commit a real, validly-signed-but-unwanted release; it cannot
-bypass the signature requirement itself.
+Four distinct boundaries apply:
+
+1. **GitHub authorization:** the token is repository-scoped, not file- or
+   path-scoped. A stolen token may modify other repository content and
+   branches within its actual grants. No Workflows or administration grant
+   is intended; those restrictions do not protect policy YAML or scripts
+   writable with Contents permission.
+2. **Flux configuration:** `update.path: ./apps/aegis-api`, the policy
+   selector, and Setters determine ordinary controller edits. They are not
+   cryptographic or GitHub-enforced path authorization. The controller
+   checks out and pushes main directly in the current design.
+3. **Branch enforcement:** public GitHub metadata inspected on 2026-12-01
+   reports main unprotected, required checks off, and no listed rulesets.
+   CI runs and Renovate's `automerge: false` are not mandatory review or
+   required-check enforcement for arbitrary direct pushes. Private account
+   permissions and organization settings were not inspected.
+4. **Admission:** Kyverno verifies images matching the configured namespace,
+   labels, image pattern, digest, and signing identity while its policy is
+   intact. Repository write access can modify or remove policy definitions,
+   Flux sources, or workload labels, so admission is not an independent
+   defense against compromise of the repository that manages it.
+
+**home-k3s also trusts this repository.** It has no writer PAT or image
+automation, reducing local credential exposure and accidental promotion;
+it is not isolated from a stolen dev-kind writer. Such a writer can
+potentially change home-k3s desired state, shared admission policies, or
+other configuration consumed by its anonymous reader.
+
+### Future enforcement recommendations (not implemented in M1)
+
+Protect main with required reviews and status checks, restrict bypass and
+direct pushes, and test those rules against both human and automation
+identities. The current direct-to-main automation would need a reviewed
+promotion branch/PR design; simply enabling required PRs can break it.
+Protect policy and workflow ownership with review rules where supported,
+and avoid giving the writer a bypass that defeats the review boundary.
+
+A repository-limited GitHub App installation token offers short lifetimes
+and distinct identity, but still no file-path authorization. Its token
+issuer and private key create operational responsibilities. Compare that
+with a short-expiry fine-grained PAT and documented renewal/revocation.
+Revocation stops future authenticated writes; it does not undo malicious
+commits already pushed or reconciled. Inspect repository and cluster state
+under separate incident authorization after suspected compromise.
+
+M1 changes documentation only: no credentials, branch settings, or promotion
+architecture are changed. Live reconciliation remains UNVERIFIED.
 
 ## Alternatives considered
 

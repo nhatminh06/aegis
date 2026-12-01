@@ -14,6 +14,7 @@ KYVERNO_BIN="${KYVERNO_BIN:-kyverno}"
 GITLEAKS_BIN="${GITLEAKS_BIN:-gitleaks}"
 TRIVY_BIN="${TRIVY_BIN:-trivy}"
 DOCKER_BIN="${DOCKER_BIN:-docker}"
+ACTIONLINT_BIN="${ACTIONLINT_BIN:-actionlint}"
 
 KUBERNETES_SCHEMA_COMMIT="${KUBERNETES_SCHEMA_COMMIT:-a6f9a32d2ccb64b6e4f5b41419b9c2e8ee0cce18}"
 FLUX_SCHEMA_DIR="${FLUX_SCHEMA_DIR:-}"
@@ -34,6 +35,7 @@ usage: scripts/verify-repo.sh [stage]
 With no stage, run the complete static repository verification suite.
 CI may select one canonical stage to retain separate, diagnosable jobs:
   shellcheck | kyverno | manifests | gitleaks | trivy | renovate | hygiene
+  correctness | workflows
 EOF
 }
 
@@ -76,6 +78,8 @@ verify_prerequisites() {
   require_tool gitleaks "${GITLEAKS_BIN}"
   require_tool docker "${DOCKER_BIN}"
   require_tool git git
+  require_tool python3 python3
+  require_tool actionlint "${ACTIONLINT_BIN}"
   if [ -z "${FLUX_SCHEMA_DIR}" ]; then
     echo "error: FLUX_SCHEMA_DIR must point to extracted official Flux CRD schemas" >&2
     exit 1
@@ -166,6 +170,19 @@ verify_hygiene() {
   fi
 }
 
+verify_correctness() {
+  require_tool python3 python3
+  PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/tests -v
+  PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify-correctness.py
+}
+
+verify_workflows() {
+  require_tool actionlint "${ACTIONLINT_BIN}"
+  # Shell scripts have a separate ShellCheck gate. Keep this syntax/expression
+  # gate independent of optional shellcheck/pyflakes discovery on the runner.
+  "${ACTIONLINT_BIN}" -shellcheck='' -pyflakes='' .github/workflows/*.yml
+}
+
 run_full() {
   stage "Prerequisites" verify_prerequisites
   stage "ShellCheck" verify_shellcheck
@@ -175,6 +192,8 @@ run_full() {
   verify_trivy_optional
   stage "Renovate configuration" verify_renovate
   stage "Git diff hygiene" verify_hygiene
+  stage "Repository correctness" verify_correctness
+  stage "Workflow syntax and expressions" verify_workflows
 }
 
 if [ "$#" -gt 1 ]; then
@@ -191,6 +210,8 @@ case "${1:-all}" in
   trivy) stage "Trivy configuration scan" verify_trivy_required ;;
   renovate) stage "Renovate configuration" verify_renovate ;;
   hygiene) stage "Git diff hygiene" verify_hygiene ;;
+  correctness) stage "Repository correctness" verify_correctness ;;
+  workflows) stage "Workflow syntax and expressions" verify_workflows ;;
   -h|--help) usage ;;
   *)
     echo "error: unknown verification stage '$1'" >&2

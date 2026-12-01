@@ -24,7 +24,7 @@ spec:
   # needed — see docs/decisions/0009-minimize-runtime-git-credentials.md.
   # (`flux bootstrap` would regenerate this field, which is one reason
   # reconstruction does not run it.)
-  url: https://github.com/nhatminh06/aeigs.git
+  url: https://github.com/nhatminh06/aegis.git
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization

@@ -9,11 +9,8 @@ on:
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
-permissions:
-  contents: read
-  actions: read
-  pages: write
-  id-token: write
+# Jobs grant only the permissions each Pages phase needs.
+permissions: {}
 
 concurrency:
   group: pages
@@ -21,9 +18,15 @@ concurrency:
 
 jobs:
   build:
+    permissions:
+      contents: read
+      pages: read # configure-pages reads existing site metadata; enablement is off
+    timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Prepare static site
         run: |
@@ -38,6 +41,11 @@ jobs:
           path: site
 
   deploy:
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

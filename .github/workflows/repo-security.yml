@@ -5,9 +5,17 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: repo-security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   gitleaks:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       # Renovate updates the version only. The unchanged checksum makes CI
       # fail until a reviewer verifies and records the new published SHA-256.
@@ -17,6 +25,7 @@ jobs:
       # moved; a SHA can't.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Install gitleaks
         run: |
@@ -29,8 +38,11 @@ jobs:
 
   trivy-config:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Scan Kubernetes manifests for misconfigurations
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -40,12 +52,15 @@ jobs:
 
   kyverno-policy-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       # Renovate updates the version only. The unchanged checksum makes CI
       # fail until a reviewer verifies and records the new published SHA-256.
       KYVERNO_CLI_VERSION: 1.19.1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install kyverno CLI
         run: |
           curl -sSL -o kyverno-cli.tar.gz \
@@ -62,6 +77,7 @@ jobs:
 
   kustomize-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       # Renovate updates CLI versions only. Their unchanged checksums make CI
       # fail until a reviewer verifies and records each new published SHA-256.
@@ -70,6 +86,8 @@ jobs:
       FLUX_VERSION: 2.9.5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Pinned + checksum-verified rather than using the runner's
       # preinstalled kubectl, whose version isn't ours to control —
       # matching what this repo already does for the gitleaks and kyverno
@@ -105,8 +123,11 @@ jobs:
 
   shellcheck:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # shellcheck ships preinstalled on ubuntu-latest runners — no
       # separate install/pin step needed. Several of these scripts are
       # destructive-capable (backup/restore/prune) and load-bearing for
@@ -117,8 +138,11 @@ jobs:
 
   renovate-config:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # A malformed renovate.json doesn't fail loudly — Renovate just stops
       # picking up updates, so the pins quietly go stale with no signal.
       # Pinned by digest as well as version: the validator's own accepted
@@ -131,9 +155,41 @@ jobs:
 
   git-hygiene:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Check whitespace errors
-        run: VERIFY_DIFF_BASE=origin/${{ github.base_ref || 'main' }} ./scripts/verify-repo.sh hygiene
+        env:
+          BASE_REF: ${{ github.base_ref || 'main' }}
+        run: VERIFY_DIFF_BASE="origin/${BASE_REF}" ./scripts/verify-repo.sh hygiene
+
+  repository-correctness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check repository references and regression tests
+        run: ./scripts/verify-repo.sh correctness
+
+  workflows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ACTIONLINT_VERSION: 1.7.7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install checksum-verified actionlint
+        run: |
+          curl --fail -sSL -o actionlint.tar.gz \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757  actionlint.tar.gz" | sha256sum -c -
+          tar -xzf actionlint.tar.gz actionlint
+      - name: Validate GitHub Actions workflows
+        run: ACTIONLINT_BIN=./actionlint ./scripts/verify-repo.sh workflows
