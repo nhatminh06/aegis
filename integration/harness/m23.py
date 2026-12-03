@@ -55,7 +55,11 @@ def validate_image_archive(path, config_digest):
         c.require(all(not m.issym() and not m.islnk() and not Path(m.name).is_absolute() and
                       '..' not in Path(m.name).parts for m in listed),
                   'unsafe image archive member')
-        pending=json.loads(archive.extractfile('index.json').read())['manifests']
+        index=json.loads(archive.extractfile('index.json').read())
+        platform=[x for x in index['manifests'] if x.get('platform',{}).get('os')=='linux' and
+                  x.get('platform',{}).get('architecture')=='amd64']
+        c.require(len(platform)==1,'single amd64 image manifest required')
+        pending=index['manifests'][:]
         visited=set()
         while pending:
             item=pending.pop();digest=item['digest']
@@ -80,7 +84,7 @@ def validate_image_archive(path, config_digest):
                 pending.extend(obj.get('layers',[]))
         c.require(len(visited)>2 and config_digest in visited,
                   'pinned config outside image archive OCI closure')
-    return True
+    return platform[0]['digest']
 
 
 def sha256_file(path):
@@ -309,10 +313,13 @@ class ApplicationBackend(l.Backend):
                         '--output',str(archive),image,timeout=180)
             c.require(archive.is_file() and 0<archive.stat().st_size<self.config['resources']['max_incremental_disk_bytes'],
                       'image archive size invalid')
-            validate_image_archive(archive,config_digest)
+            manifest_digest=validate_image_archive(archive,config_digest)
+            c.require(manifest_digest==entry['platform_digest'],
+                      'archive platform manifest differs from pinned receipt')
             self.data['m23_dependencies'].append(dict(name=name,digest=entry['digest'],
                                                       platform_digest=entry['platform_digest'],
                                                       image_id=facts['id'],archive_sha256=sha256_file(archive),
+                                                      archive_manifest_digest=manifest_digest,
                                                       verified=True))
             self.save()
 
@@ -430,10 +437,13 @@ class ApplicationBackend(l.Backend):
                 raise c.Invalid('M2.3 kind image load failed ('+name+'): '+line)
             imported=self.docker('m23-import-identity','exec',node_id,'ctr','--namespace=k8s.io',
                                  'images','ls','-q',timeout=10).decode().splitlines()
-            allowed={pinned_image(entries[name]),IMAGES[name]+'@'+entries[name]['platform_digest']}
+            allowed={pinned_image(entries[name]),IMAGES[name]+'@'+entries[name]['platform_digest'],
+                     receipt['archive_manifest_digest']}
             self.data['application']['imported_images'][name]=[x for x in imported if x in allowed]
             c.require(self.data['application']['imported_images'][name],
-                      'kind image import identity missing: '+name)
+                      'kind image import identity missing: '+name+'; observed '+
+                      ','.join(x[:90] for x in imported if x.startswith(IMAGES[name]) or
+                               x==receipt['archive_manifest_digest'])[:100])
             self.save()
             archive.unlink()
         values=c.ROOT/'composition/cilium-values.yaml'

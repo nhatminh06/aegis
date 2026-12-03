@@ -112,7 +112,8 @@ class M23GuardTest(unittest.TestCase):
             manifest=json.dumps({'config':descriptors[0],'layers':[descriptors[1]]}).encode()
             manifest_digest='sha256:'+hashlib.sha256(manifest).hexdigest()
             index=json.dumps({'manifests':[{'digest':manifest_digest,
-                'mediaType':'application/vnd.oci.image.manifest.v1+json'}]}).encode()
+                'mediaType':'application/vnd.oci.image.manifest.v1+json',
+                'platform':{'os':'linux','architecture':'amd64'}}]}).encode()
             with tarfile.open(path,'w') as archive:
                 for name,data in [('index.json',index),
                     ('blobs/sha256/'+manifest_digest.split(':')[1],manifest),
@@ -120,7 +121,7 @@ class M23GuardTest(unittest.TestCase):
                     ('blobs/sha256/'+descriptors[1]['digest'].split(':')[1],layer)]:
                     item=tarfile.TarInfo(name);item.size=len(data)
                     archive.addfile(item,io.BytesIO(data))
-            self.assertTrue(m23.validate_image_archive(path,descriptors[0]['digest']))
+            self.assertEqual(m23.validate_image_archive(path,descriptors[0]['digest']),manifest_digest)
             with tarfile.open(path,'w') as archive:
                 for name,data in [('index.json',index),
                     ('blobs/sha256/'+manifest_digest.split(':')[1],manifest),
