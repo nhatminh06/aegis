@@ -97,9 +97,13 @@ The test namespace permissions cannot manage cluster resources or operational
 namespaces. Cilium 1.20.5, existing Aegis API and synthetic-client behavior are
 preserved. No Helm controller, Git-writing automation, operational deployment or
 M2.5 work is introduced. Hosted Gitleaks initially flagged the public SHA-256 for the reconciler
-ServiceAccount manifest in the committed composition inventory. Its bytes were
-verified against the manifest; `.gitleaksignore` identifies only that exact commit,
-file, rule and line. The canonical Gitleaks stage then passed with no runtime
+ServiceAccount inventory entry; its multiline match extracts the adjacent
+application Namespace manifest digest in the committed composition inventory. Its bytes were
+verified against the manifest. The original commit-specific exception stopped
+matching after squash merge. `.gitleaks.toml` extends all default rules and exempts
+only `generic-api-key` findings where both the exact inventory path and exact
+public digest match. This remains stable across squash merges and does not exempt
+other values or paths. The canonical Gitleaks stage passed with no runtime
 implementation change.
 
 Hosted CI and mergeability are checked on the published
