@@ -21,7 +21,6 @@
       "dependency": "flux-helm",
       "image": "ghcr.io/fluxcd/helm-controller:v1.6.4",
       "profiles": [
-        "M2.4",
         "M2.5",
         "M2.6",
         "M2.8"
@@ -32,7 +31,7 @@
     },
     {
       "dependency": "flux-kustomize",
-      "image": "ghcr.io/fluxcd/kustomize-controller:v1.9.5",
+      "image": "ghcr.io/fluxcd/kustomize-controller:v1.9.5@sha256:a3a955eb2bc432c2eaa94d2d3714e3beae7fdf17586fd23aadf71ab597ac3339",
       "profiles": [
         "M2.4",
         "M2.5",
@@ -45,7 +44,7 @@
     },
     {
       "dependency": "flux-source",
-      "image": "ghcr.io/fluxcd/source-controller:v1.9.5",
+      "image": "ghcr.io/fluxcd/source-controller:v1.9.5@sha256:6f20d232d596a758c923d2861f23511718fc303b8a2e36a1434a7c736b9f4268",
       "profiles": [
         "M2.4",
         "M2.5",
@@ -179,13 +178,21 @@
       "locations": [
         "kyverno/minimal/Deployment/kyverno-admission-controller.spec.template.spec.initContainers[0].image"
       ]
+    },
+    {
+      "dependency": "git-fixture",
+      "image": "docker.io/alpine/git:2.49.1@sha256:53a6239398162098fed2f49a46512f9cbba9e3f31b9f2cea4fa90129ee069a99",
+      "profiles": [
+        "M2.4"
+      ],
+      "locations": [
+        "integration/manifests/git-source/pod.json"
+      ]
     }
   ],
   "unresolved_dynamic": {
     "M2.3": [],
-    "M2.4": [
-      "Flux source and reconciliation fixtures are not implemented or rendered for image closure."
-    ],
+    "M2.4": [],
     "M2.5": [
       "Kyverno generated admission and test workloads remain unresolved."
     ],
@@ -207,7 +214,30 @@
     "cilium-chart": "sha256:0c7592eb75179ecf46dd3ec22145916f0164c4401214ea15afb5b230b1d11a21",
     "cilium-minimal-render": "47c7d46c2d2eaf8ed0c0d792c350d6c175c9a549f251fe4501bc921083a18e64",
     "kyverno-chart": "sha256:7b7fe51a431b5b133b0ce7eb9dcb222b6a37fb967c163223cf480054ad14d752",
-    "kyverno-minimal-render": "2039782a66b00048edf974f7592e1d142660a26dc3cb1572b115b880fe9d043b"
+    "kyverno-minimal-render": "2039782a66b00048edf974f7592e1d142660a26dc3cb1572b115b880fe9d043b",
+    "integration/manifests/flux/00-namespace-flux-system.json": "72718e02bb2e2747e6b1854fbf833c5806b3790f66aa33e4f5482f49836c2749",
+    "integration/manifests/flux/01-customresourcedefinition-buckets.source.toolkit.fluxcd.io.json": "dea91dea9084e5fd2bac42769281f28d22d5d4411195bc1796b883fb1848cf85",
+    "integration/manifests/flux/02-customresourcedefinition-externalartifacts.source.toolkit.fluxcd.io.json": "2da7a19cc9333c58601afd2758c0fbcdb830adafb7a20e2e31c26448c1ce4e62",
+    "integration/manifests/flux/03-customresourcedefinition-gitrepositories.source.toolkit.fluxcd.io.json": "37f6324bbc110b04104f5a18be55f91e0d231126586460802ed2c0f726280ce1",
+    "integration/manifests/flux/04-customresourcedefinition-helmcharts.source.toolkit.fluxcd.io.json": "587160a6f151884c9d9b820f96f27dfa3a92d613530ee665398bb0e82653b7d8",
+    "integration/manifests/flux/05-customresourcedefinition-helmrepositories.source.toolkit.fluxcd.io.json": "883f59b9d2180a85e4acee10ee486507eb43195537bd1747bdc2c51e276ea4d4",
+    "integration/manifests/flux/06-customresourcedefinition-kustomizations.kustomize.toolkit.fluxcd.io.json": "6e96fc7a07ad53dc8527ea213c48adbf348a2b36781ccefb422e209c90675f4d",
+    "integration/manifests/flux/07-customresourcedefinition-ocirepositories.source.toolkit.fluxcd.io.json": "6b8b344922745b0e5c7c421e7c67bfa52cda3aac64b09aaa4f205e9d38a80091",
+    "integration/manifests/flux/08-serviceaccount-kustomize-controller.json": "a9a9efbb1c8c7a00576a0a716810aa0a7c755cfdb30e877f839d7f4a95b85829",
+    "integration/manifests/flux/09-serviceaccount-source-controller.json": "f1b472f53cf5a5b979aa8ebf968a50b1104dda4ba5f16f5a786be779ff1ebd20",
+    "integration/manifests/flux/10-service-source-controller.json": "4028732c2ef61782f2869ce34afb3ea1710371400a0fd6c86beed5e5b6990af6",
+    "integration/manifests/flux/11-deployment-kustomize-controller.json": "5a75f67ac15732676ee321ddd0130e7f3a3d19635eca92386d12c04665724363",
+    "integration/manifests/flux/12-deployment-source-controller.json": "7b84974095aceb3635511bd179bca8de0453c6798e4e77ff78faace7ed378ffc",
+    "integration/manifests/flux/13-role-controllers.json": "dd39b1e3aa79ab8db9a56b6ed9d407b2009109bfe70d9da1d0829ca63632d609",
+    "integration/manifests/flux/14-rolebinding-controllers.json": "734973e7a903997b4341163d177eee0f1c1581f841f781e43084128ad5ad4bdc",
+    "integration/manifests/flux/15-serviceaccount-aegis-reconciler.json": "dee8572e460997e33017e081c1a18add8d62dd70192f9fc6bbeb38ecdb31977d",
+    "integration/manifests/flux/16-namespace-aegis-api.json": "38901e83724e4314e23c221eaf807f1c7713b2b821244ab421dd911bc05ff881",
+    "integration/manifests/flux/17-role-aegis-reconciler.json": "72e992448d0428b4c4df9e7f56d7beb6c47c363bf0f38f6093dc587171e0097d",
+    "integration/manifests/flux/18-rolebinding-aegis-reconciler.json": "8f8625df983656b51092cccffdd639ebcc07d9c4d2c146138f53180e0c04b125",
+    "integration/manifests/flux/provenance.json": "fae7068ae6e68c25a77d6ef8d6fc7d10fee0813aad95f1fbd5d02ea92aa3db7f",
+    "integration/manifests/git-source/pod.json": "231e216302965edeb6f08f24cd053054edd25b38fd781b3459524c26e6f3affe",
+    "integration/manifests/git-source/service.json": "e10e89654694f4f5e8bbc4e6bc1ceca3c0055310009c228b471134126c009251",
+    "integration/manifests/git-source/server.pl": "f228c6ba6b91671996eb01456143fbd6724dece4903313ff14f542f37dab3a61"
   },
-  "fingerprint": "10a7df15e273b3afc0a556df2feb042d91cbc34a56789d82a89801976c1c20ac"
+  "fingerprint": "fcd69d406d7cece9ca5b4178886a9620040096d3f295c14475080825d5cc8088"
 }

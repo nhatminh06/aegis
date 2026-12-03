@@ -13,7 +13,11 @@ scan:
     # and Kustomization, kustomization.yaml) still get scanned.
     - clusters/dev-kind/flux-system/gotk-components.yaml
     - clusters/home-k3s/flux-system/gotk-components.yaml
+    # Untouched provenance receipt; selected, restricted M2.4 manifests are scanned.
+    - integration/locks/receipts/m24/install.yaml
 severity:
   - HIGH
   - CRITICAL
 exit-code: 1
+
+ignorefile: .trivyignore.yaml

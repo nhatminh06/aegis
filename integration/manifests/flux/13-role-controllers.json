@@ -1,0 +1,106 @@
+{
+  "apiVersion": "rbac.authorization.k8s.io/v1",
+  "kind": "Role",
+  "metadata": {
+    "name": "controllers",
+    "namespace": "flux-system"
+  },
+  "rules": [
+    {
+      "apiGroups": [
+        "source.toolkit.fluxcd.io",
+        "kustomize.toolkit.fluxcd.io"
+      ],
+      "resources": [
+        "buckets",
+        "buckets/status",
+        "buckets/finalizers",
+        "externalartifacts",
+        "externalartifacts/status",
+        "externalartifacts/finalizers",
+        "gitrepositories",
+        "gitrepositories/status",
+        "gitrepositories/finalizers",
+        "helmcharts",
+        "helmcharts/status",
+        "helmcharts/finalizers",
+        "helmrepositories",
+        "helmrepositories/status",
+        "helmrepositories/finalizers",
+        "ocirepositories",
+        "ocirepositories/status",
+        "ocirepositories/finalizers",
+        "kustomizations",
+        "kustomizations/status",
+        "kustomizations/finalizers"
+      ],
+      "verbs": [
+        "get",
+        "list",
+        "watch",
+        "create",
+        "update",
+        "patch",
+        "delete"
+      ]
+    },
+    {
+      "apiGroups": [
+        ""
+      ],
+      "resources": [
+        "secrets",
+        "configmaps",
+        "serviceaccounts"
+      ],
+      "verbs": [
+        "get",
+        "list",
+        "watch"
+      ]
+    },
+    {
+      "apiGroups": [
+        ""
+      ],
+      "resources": [
+        "events"
+      ],
+      "verbs": [
+        "create",
+        "patch"
+      ]
+    },
+    {
+      "apiGroups": [
+        "coordination.k8s.io"
+      ],
+      "resources": [
+        "leases"
+      ],
+      "verbs": [
+        "get",
+        "list",
+        "watch",
+        "create",
+        "update",
+        "patch",
+        "delete"
+      ]
+    },
+    {
+      "apiGroups": [
+        ""
+      ],
+      "resources": [
+        "serviceaccounts"
+      ],
+      "resourceNames": [
+        "aegis-reconciler"
+      ],
+      "verbs": [
+        "impersonate"
+      ]
+    }
+  ]
+}

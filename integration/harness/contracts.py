@@ -22,6 +22,7 @@ REQUIRED = {
     "network-probe", "composition-inventory",
 }
 SOURCES = {
+    "git-fixture": ("https://registry-1.docker.io/v2/alpine/git/",),
     "kind": ("https://github.com/kubernetes-sigs/kind/",),
     "node": ("https://registry-1.docker.io/v2/kindest/node/", "https://github.com/kubernetes-sigs/kind/"),
     "kubectl": ("https://dl.k8s.io/",),
@@ -421,9 +422,9 @@ LIFECYCLE_DEPS = {"kind", "node", "kubectl"}
 APPLICATION_DEPS = LIFECYCLE_DEPS | {"helm", "cilium-chart", "cilium-agent", "cilium-operator", "aegis-api", "network-probe", "composition-inventory"}
 FLUX_DEPS = APPLICATION_DEPS | {"flux-source", "flux-kustomize", "flux-helm"}
 ADMISSION_DEPS = FLUX_DEPS | {"kyverno-chart", "kyverno-admission", "kyverno-init", "kyverno-migration", "kyverno-readiness", "kyverno-readiness-latest"}
-PROFILE_DEPS = {"M2.2": LIFECYCLE_DEPS, "M2.3": APPLICATION_DEPS, "M2.4": FLUX_DEPS,
+PROFILE_DEPS = {"M2.2": LIFECYCLE_DEPS, "M2.3": APPLICATION_DEPS, "M2.4": (FLUX_DEPS - {"flux-helm"}) | {"git-fixture"},
                 "M2.5": ADMISSION_DEPS, "M2.6": ADMISSION_DEPS, "M2.8": ADMISSION_DEPS}
-VERSIONS = {"kind": "0.32.0", "node": "1.36.1", "kubectl": "1.36.5", "helm": "3.21.0",
+VERSIONS = {"git-fixture": "2.49.1", "kind": "0.32.0", "node": "1.36.1", "kubectl": "1.36.5", "helm": "3.21.0",
             "cilium-chart": "1.20.5", "cilium-agent": "1.20.5", "cilium-operator": "1.20.5",
             "aegis-api": "0.1.5", "network-probe": "1.37.0", "flux-source": "1.9.5",
             "flux-kustomize": "1.9.5", "flux-helm": "1.6.4", "kyverno-chart": "3.9.1",
