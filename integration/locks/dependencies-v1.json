@@ -407,7 +407,7 @@
       "os": "linux",
       "architecture": "amd64",
       "artifact_type": "inventory",
-      "digest": "sha256:10a7df15e273b3afc0a556df2feb042d91cbc34a56789d82a89801976c1c20ac",
+      "digest": "sha256:fcd69d406d7cece9ca5b4178886a9620040096d3f295c14475080825d5cc8088",
       "platform_digest": null,
       "verification_method": "repository-pin",
       "verification_source": "https://github.com/nhatminh06/aegis",
@@ -543,6 +543,29 @@
         "M2.8"
       ],
       "metadata_file": "receipts/m21a/kyverno-readiness-latest-3ad9acff5920bdb19084814d652760def95589ef2e60152915f7b9ceeef99fb9.json"
+    },
+    {
+      "name": "git-fixture",
+      "version": "2.49.1",
+      "source": "https://registry-1.docker.io/v2/alpine/git",
+      "os": "linux",
+      "architecture": "amd64",
+      "artifact_type": "image-manifest",
+      "digest": "sha256:53a6239398162098fed2f49a46512f9cbba9e3f31b9f2cea4fa90129ee069a99",
+      "platform_digest": "sha256:53a6239398162098fed2f49a46512f9cbba9e3f31b9f2cea4fa90129ee069a99",
+      "verification_method": "registry-manifest-sha256",
+      "verification_source": "https://registry-1.docker.io/v2/alpine/git/manifests/sha256:53a6239398162098fed2f49a46512f9cbba9e3f31b9f2cea4fa90129ee069a99",
+      "evidence_sha256": "53a6239398162098fed2f49a46512f9cbba9e3f31b9f2cea4fa90129ee069a99",
+      "compatibility_rationale": "Dedicated read-only smart HTTP Git fixture; host bridge ingress is blocked. Exact Linux/amd64 manifest and config verified; no SSH service or package installation.",
+      "compatible": true,
+      "status": "RESOLVED",
+      "required": true,
+      "artifact_name": "nhatminh06/aegis-api",
+      "retrieved_at": "2026-12-03T20:39:28.045056Z",
+      "required_profiles": [
+        "M2.4"
+      ],
+      "metadata_file": "receipts/m24/git-fixture-manifest.json"
     }
   ]
 }

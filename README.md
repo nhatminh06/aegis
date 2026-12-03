@@ -94,6 +94,13 @@ share a control plane. See below for exactly how and why they diverge.
 | Reliability | Prometheus SLOs over aegis-api's own metrics | A signed, policy-admitted release with a real latency regression, caught by Prometheus alone |
 | Persistence & identity | local-path PostgreSQL, standalone Authentik PostgreSQL | Pod/K3s/host-reboot recovery, PVC/PV destruction + restore, DB-only identity restored with the same UUID |
 
+The disposable M2.4 integration profile separately qualifies Flux-driven Aegis API
+deployment, exact Git revisions, service-port updates, automatic drift correction,
+and rollback with DNS/service/pod connectivity and verified cleanup. See the
+[M2.4 acceptance report](docs/audits/m2-4-acceptance-report.md) for measured timings,
+resource observations, and qualification boundaries. Its single native entrypoint
+is `fish integration/run-m24.fish` with separately gated development/formal phases.
+
 ## What I actually tested
 
 Configuration is not evidence. Every row below is a real command run against

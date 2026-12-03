@@ -1,0 +1,8 @@
+misconfigurations:
+  - id: AVD-KSV-0056
+    paths:
+      - integration/manifests/flux/17-role-aegis-reconciler.json
+    statement: >-
+      Flux must create and update the test Service to prove Git-driven port changes.
+      This Role grants access only inside the disposable aegis-api namespace;
+      it grants no endpoint, ingress, network policy or cluster-wide permissions.

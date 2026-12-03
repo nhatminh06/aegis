@@ -1,0 +1,11 @@
+{
+  "source": "https://github.com/fluxcd/flux2/releases/download/v2.9.5/install.yaml",
+  "sha256": "cc3dcd743af16215838b6937e1fce83745bf24c0dcc6c59737c59df15429caaf",
+  "suite": "2.9.5",
+  "changes": [
+    "Only source and kustomize controllers and their CRDs/service retained",
+    "Images digest-pinned; resource limits bounded",
+    "Namespace-scoped controller RBAC; impersonated workload account restricted to deployments, services and configmaps",
+    "Cross-namespace references and remote bases disabled"
+  ]
+}
