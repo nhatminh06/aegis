@@ -22,7 +22,7 @@ IMAGES = {
     'aegis-api': 'ghcr.io/nhatminh06/aegis-api',
     'network-probe': 'docker.io/library/busybox',
 }
-CAMPAIGN_LEDGER = '.m2-3-campaign-20261203.json'
+CAMPAIGN_LEDGER = '.m2-3-recovery-20261203.json'
 
 
 def pinned_image(entry):
@@ -35,63 +35,19 @@ def exact_rendered_images(render, lock):
     entries = {e['name']:e for e in lock['dependencies']}
     expected = {IMAGES[n]+':v'+entries[n]['version']+'@'+entries[n]['digest']
                 for n in ('cilium-agent','cilium-operator')}
-    images = set(re.findall(rb'^\s*image:\s*["\']?([^\s"\']+)', render, re.M))
+    images = re.findall(rb'^\s*image:\s*["\']?([^\s"\']+)', render, re.M)
     decoded = {v.decode('ascii') for v in images}
     c.require(decoded == expected, 'Cilium rendered image closure mismatch')
+    counts={v.decode('ascii'):images.count(v) for v in set(images)}
+    c.require(counts=={IMAGES['cilium-agent']+':v'+entries['cilium-agent']['version']+'@'+entries['cilium-agent']['digest']:7,
+                       IMAGES['cilium-operator']+':v'+entries['cilium-operator']['version']+'@'+entries['cilium-operator']['digest']:1},
+              'Cilium rendered main/init container inventory changed')
+    c.require(len(re.findall(rb'^\s*imagePullPolicy:\s*IfNotPresent\s*$',render,re.M))==len(images),
+              'Cilium rendered image pull policy mismatch')
     c.require(b'kind: DaemonSet\n' in render and b'kind: Deployment\n' in render,
               'Cilium workload render missing')
     return sorted(decoded)
 
-
-def validate_image_archive(path, config_digest):
-    """Reject incomplete OCI exports before a cluster creation is reserved."""
-    with tarfile.open(path,'r:') as archive:
-        listed=archive.getmembers()
-        c.require(len(listed)<=1000 and len({m.name for m in listed})==len(listed),
-                  'unsafe image archive inventory')
-        members={m.name:m for m in listed if m.isfile()}
-        c.require('index.json' in members and 'blobs/sha256/'+config_digest.split(':')[1] in members,
-                  'single-platform archive missing index or pinned config')
-        c.require(all(not m.issym() and not m.islnk() and not Path(m.name).is_absolute() and
-                      '..' not in Path(m.name).parts for m in listed),
-                  'unsafe image archive member')
-        index=json.loads(archive.extractfile('index.json').read())
-        platform=[x for x in index['manifests'] if x.get('platform',{}).get('os')=='linux' and
-                  x.get('platform',{}).get('architecture')=='amd64']
-        c.require(len(platform)==1,'single amd64 image manifest required')
-        pending=index['manifests'][:]
-        visited=set()
-        while pending:
-            item=pending.pop();digest=item['digest']
-            c.require(re.fullmatch(r'sha256:[0-9a-f]{64}',digest),'invalid image archive digest')
-            if digest in visited:continue
-            visited.add(digest)
-            name='blobs/sha256/'+digest.split(':')[1]
-            c.require(name in members,'image archive OCI closure incomplete')
-            hasher=hashlib.sha256();blob=b''
-            with archive.extractfile(name) as source:
-                while chunk:=source.read(1024*1024):
-                    hasher.update(chunk)
-                    if members[name].size<=2*1024*1024:blob+=chunk
-            c.require(hasher.hexdigest()==digest.split(':')[1],
-                      'image archive blob checksum mismatch')
-            if item.get('mediaType','').endswith(('.image.index.v1+json','.image.manifest.v1+json',
-                                                '.manifest.list.v2+json','.manifest.v2+json')):
-                c.require(len(blob)==members[name].size,'oversized image archive metadata')
-                obj=json.loads(blob)
-                pending.extend(obj.get('manifests',[]))
-                if 'config' in obj:pending.append(obj['config'])
-                pending.extend(obj.get('layers',[]))
-        c.require(len(visited)>2 and config_digest in visited,
-                  'pinned config outside image archive OCI closure')
-    return platform[0]['digest']
-
-
-def sha256_file(path):
-    digest=hashlib.sha256()
-    with open(path,'rb') as stream:
-        while chunk:=stream.read(1024*1024):digest.update(chunk)
-    return digest.hexdigest()
 
 
 class ApplicationBackend(l.Backend):
@@ -212,27 +168,30 @@ class ApplicationBackend(l.Backend):
             result['m23']['cgroup']=dict(namespace=self.data.get('application',{}).get('cgroup_namespace'),
                 mounts=[x[:180] for x in mounts.decode('utf-8','replace').splitlines()
                         if 'cgroup' in x][-8:])
-            result['m23']['image_import_observations']=self.data.get('application',{}).get('image_import_observations',{})
+            result['m23']['cri_images']=self.data.get('application',{}).get('cri_images',{})
         except Exception:
             result.setdefault('m23',{})['diagnostic_error']='owned_application_diagnostics_incomplete'
         return result
 
     def reserve_creation(self):
-        auth=json.loads(read_private(self.evidence.parent.parent/'m2-3-static/campaign-20261203.json'))
+        auth=json.loads(read_private(self.evidence.parent.parent/'m2-3-static/recovery-20261203.json'))
         old=read_private(self.root/'.m2-3-creations.json')
-        c.require(auth==dict(campaign='M2.3-20261203',authorized_attempts=3,
+        exhausted=read_private(self.root/'.m2-3-campaign-20261203.json')
+        c.require(auth==dict(campaign='M2.3-recovery-20261203',authorized_attempts=2,
                              ledger=CAMPAIGN_LEDGER,
-                             original_ledger_sha256=hashlib.sha256(old).hexdigest()),
+                             original_ledger_sha256=hashlib.sha256(old).hexdigest(),
+                             exhausted_campaign_sha256=hashlib.sha256(exhausted).hexdigest()),
                   'M2.3 campaign authorization mismatch')
         l.reserve_creation(self.root,self.config['run_id'],CAMPAIGN_LEDGER)
 
     def prior_cleanup(self):
-        for name in ('.m2-3-creations.json',CAMPAIGN_LEDGER):
+        for name in ('.m2-3-creations.json','.m2-3-campaign-20261203.json',CAMPAIGN_LEDGER):
             path=self.root/name
             if not path.exists():continue
             ledger=json.loads(read_private(path))
             c.require(ledger.get('schema_version')=='aegis.lifecycle.attempts/v1' and
-                      type(ledger.get('run_ids')) is list and len(ledger['run_ids'])<=3,
+                      type(ledger.get('run_ids')) is list and len(ledger['run_ids'])<=
+                      (2 if name==CAMPAIGN_LEDGER else 3),
                       'invalid M2.3 creation ledger')
             for run in ledger['run_ids']:
                 c.require(type(run) is str and re.fullmatch('[0-9a-f]{32}',run),
@@ -293,33 +252,30 @@ class ApplicationBackend(l.Backend):
         version=self.invoke('m23-helm-version',[str(target),'version','--short']).decode().strip()
         c.require(version.startswith('v'+entries['helm']['version']+'+'), 'Helm version mismatch')
         self.acquire_file(entries['cilium-chart'],self.run/'cilium.tgz',5_000_000)
+        render=self.invoke('m23-helm-render',[str(target),'template','cilium',str(self.run/'cilium.tgz'),
+            '--namespace','kube-system','-f',str(c.ROOT/'composition/cilium-values.yaml'),
+            '--set','image.pullPolicy=IfNotPresent','--set','operator.image.pullPolicy=IfNotPresent'],timeout=30)
+        exact_rendered_images(render,lock)
+        api=(c.ROOT.parent/'apps/aegis-api/deployment.yaml').read_bytes()
+        expected_api=IMAGES['aegis-api']+':v'+entries['aegis-api']['version']+'@'+entries['aegis-api']['digest']
+        c.require(re.findall(rb'^\s*image:\s*([^\s#]+)',api,re.M)==[expected_api.encode()],
+                  'Aegis API fixture image differs from lock')
         for name in IMAGES:
             entry=entries[name];image=pinned_image(entry)
-            self.admit(lock)
-            self.docker('m23-image-pull','pull','--platform','linux/amd64',image,timeout=180)
-            facts=self.image(image,platform='linux/amd64')
+            raw=self.invoke('m23-registry-preflight-'+name,[self.tools['docker'],'--context',
+                'aegis-m2-local','manifest','inspect',image],timeout=60)
+            manifest=json.loads(raw)
+            children=[x for x in manifest.get('manifests',[]) if
+                      x.get('platform',{}).get('os')=='linux' and
+                      x.get('platform',{}).get('architecture')=='amd64']
+            c.require(len(children)==1 and children[0]['digest']==entry['platform_digest'],
+                      'registry amd64 manifest differs from lock: '+name)
             child=json.loads(c.read_artifact(c.ROOT/'locks','receipts/m21a/'+name+'-'+
                                              entry['platform_digest'].split(':')[1]+'.json'))
             config_digest=child['config']['digest']
-            c.require(facts['os']=='linux' and facts['arch']=='amd64' and
-                      facts['id'] in {config_digest,entry['platform_digest'],entry['digest']} and
-                      any(v.endswith('@'+entry['digest']) or v.endswith('@'+entry['platform_digest'])
-                          for v in facts['digests']),
-                      'pulled image platform identity mismatch')
-            archive=self.run/(name+'.tar')
-            c.require(not archive.exists(),'image archive collision')
-            self.admit(lock)
-            self.docker('m23-image-save','image','save','--platform','linux/amd64',
-                        '--output',str(archive),image,timeout=180)
-            c.require(archive.is_file() and 0<archive.stat().st_size<self.config['resources']['max_incremental_disk_bytes'],
-                      'image archive size invalid')
-            manifest_digest=validate_image_archive(archive,config_digest)
-            c.require(manifest_digest==entry['platform_digest'],
-                      'archive platform manifest differs from pinned receipt')
             self.data['m23_dependencies'].append(dict(name=name,digest=entry['digest'],
                                                       platform_digest=entry['platform_digest'],
-                                                      image_id=facts['id'],archive_sha256=sha256_file(archive),
-                                                      archive_manifest_digest=manifest_digest,
+                                                      config_digest=config_digest,
                                                       verified=True))
             self.save()
 
@@ -413,42 +369,35 @@ class ApplicationBackend(l.Backend):
         c.require(node_ns.startswith('cgroup:[') and node_ns!=os.readlink('/proc/self/ns/cgroup'),
                   'kind node lacks private cgroup namespace')
         self.data['application']=dict(api_host=ip,cgroup_namespace=node_ns,checks=[],responses={},
-                                      image_import_observations={})
+                                      cri_images={})
         self.save()
         entries={e['name']:e for e in lock['dependencies']}
         for name in IMAGES:
             self.admit(lock)
-            c.require(self.owned_node() is not None,'owned node missing before image load')
-            archive=self.run/(name+'.tar')
-            c.require(archive.is_file(),'prevalidated image archive missing')
+            c.require(self.owned_node() is not None,'owned node missing before CRI pull')
             receipt=next(x for x in self.data['m23_dependencies'] if x['name']==name)
-            c.require(sha256_file(archive)==receipt['archive_sha256'],
-                      'prevalidated image archive changed')
-            output=self.invoke('m23-kind-load-'+name,[self.tools['kind'],'load','image-archive',
-                        str(archive),'--name',self.config['cluster_name'],
-                        '--nodes',self.config['cluster_name']+'-control-plane'],timeout=180,
-                        allow_failure=True)
-            record=next(x for x in reversed(self.executor.records) if x['operation']=='m23-kind-load-'+name)
-            if record['exit_code']!=0:
-                line=output.decode('utf-8','replace').splitlines()[-1][:100] if output else 'no command output'
-                line=line.replace(str(self.run),'<run-dir>').replace(str(self.evidence),'<evidence-dir>')
-                line=re.sub(r'(?i)(password|token|secret|authorization)[=:][^\s]+',r'\1=<redacted>',line)
-                line=re.sub(r'/home/[^\s]+','<private-path>',line)
-                raise c.Invalid('M2.3 kind image load failed ('+name+'): '+line)
-            imported=self.docker('m23-import-identity','exec',node_id,'ctr','--namespace=k8s.io',
-                                 'images','ls','-q',timeout=10).decode().splitlines()
-            allowed={pinned_image(entries[name]),IMAGES[name]+'@'+entries[name]['platform_digest'],
-                     receipt['archive_manifest_digest']}
-            self.data['application']['image_import_observations'][name]=dict(
-                kind_load_exit_code=0,expected_manifest_digest=receipt['archive_manifest_digest'],
-                exact_ref_seen=any(x in allowed for x in imported),
-                observed_refs=[x.split('?')[0][:160] for x in imported[-20:]])
+            ref=(IMAGES[name]+':v'+entries[name]['version']+'@'+entries[name]['digest']
+                 if name in {'cilium-agent','cilium-operator'} else pinned_image(entries[name]))
+            endpoint='unix:///run/containerd/containerd.sock'
+            base=('exec',node_id,'crictl','--runtime-endpoint',endpoint,
+                  '--image-endpoint',endpoint)
+            self.docker('m23-cri-pull',*base,'pull',ref,timeout=180)
+            raw=self.docker('m23-cri-inspect',*base,'inspecti','-o','json',ref,timeout=20)
+            image=json.loads(raw).get('status',{})
+            c.require(image.get('id')==receipt['config_digest'] and
+                      any(x.endswith('@'+entries[name]['digest']) or
+                          x.endswith('@'+entries[name]['platform_digest'])
+                          for x in image.get('repoDigests',[])),
+                      'CRI image configuration or digest mismatch: '+name)
+            self.data['application']['cri_images'][name]=dict(reference=ref,
+                config_digest=image['id'],platform_manifest_digest=receipt['platform_digest'])
             self.save()
-            archive.unlink()
         values=c.ROOT/'composition/cilium-values.yaml'
         helm=self.tools['helm']
         common=['--kubeconfig',self.config['kubeconfig'],'--kube-context',self.config['context']]
-        settings=['-f',str(values),'--set','k8sServiceHost='+ip,'--set','k8sServicePort=6443']
+        settings=['-f',str(values),'--set','k8sServiceHost='+ip,'--set','k8sServicePort=6443',
+                  '--set','image.pullPolicy=IfNotPresent',
+                  '--set','operator.image.pullPolicy=IfNotPresent']
         chart=str(self.run/'cilium.tgz')
         render=self.invoke('m23-helm-render',[helm,'template','cilium',chart,'--namespace','kube-system',*settings],timeout=30)
         images=exact_rendered_images(render,lock)
@@ -471,6 +420,9 @@ class ApplicationBackend(l.Backend):
         path=c.ROOT.parent/'apps/aegis-api'/name
         raw=path.read_bytes()
         c.require(len(raw)<=8192 and b'kind:' in raw,'invalid application fixture')
+        if name=='deployment.yaml':
+            c.require(raw.count(b'          image: ')==1,'unexpected API image inventory')
+            raw=raw.replace(b'          image: ',b'          imagePullPolicy: IfNotPresent\n          image: ')
         self.checked_kube('m23-apply-'+name,'apply','-f','-',stdin=raw,timeout=60)
 
     def client(self, name, script, image):
@@ -643,7 +595,7 @@ def validate_result(record,config):
               'missing application checks')
     commands=base['execution']['commands']
     operations={'m23-helm-render','m23-cilium-preflight','m23-helm-install',
-                'm23-node-cgroupns','m23-image-save',*(('m23-kind-load-'+name) for name in IMAGES),
+                'm23-node-cgroupns','m23-cri-pull','m23-cri-inspect',
                 'm23-workload-status','m23-cilium-pods','m23-apply-namespace.yaml',
                 'm23-apply-deployment.yaml','m23-apply-service.yaml',
                 'm23-app-pods','m23-service-endpoint','m23-client-create',

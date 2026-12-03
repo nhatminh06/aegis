@@ -7,7 +7,7 @@ set -l common (git rev-parse --path-format=absolute --git-common-dir); or exit 1
 set -l root "$HOME/.cache/aegis-integration-runs"
 set -l evidence "$common/m2-3-runtime-evidence"
 set -l qualified "$common/m2-3-static/qualified.json"
-set -l campaign "$common/m2-3-static/campaign-20261203.json"
+set -l campaign "$common/m2-3-static/recovery-20261203.json"
 
 function recovery_hint --argument-names config root record
     printf 'STOP: preserve this run. Independent recovery command:\n'
@@ -31,7 +31,7 @@ test -f "$campaign"; or begin
     echo 'STOP: separate M2.3 campaign authorization missing'
     exit 1
 end
-python3 -c 'import json,sys;from pathlib import Path;from integration.harness.runtime import read_private;r=Path(sys.argv[1]);a=json.loads(read_private(Path(sys.argv[2])));old=read_private(r/".m2-3-creations.json");new=r/".m2-3-campaign-20261203.json";ids=json.loads(read_private(new))["run_ids"] if new.exists() else [];assert a=={"campaign":"M2.3-20261203","authorized_attempts":3,"ledger":".m2-3-campaign-20261203.json","original_ledger_sha256":__import__("hashlib").sha256(old).hexdigest()} and len(ids)<3;print("M2.3 campaign attempts remaining:",3-len(ids))' "$root" "$campaign"; or begin
+python3 -c 'import json,sys,hashlib;from pathlib import Path;from integration.harness.runtime import read_private;r=Path(sys.argv[1]);a=json.loads(read_private(Path(sys.argv[2])));old=read_private(r/".m2-3-creations.json");prior=read_private(r/".m2-3-campaign-20261203.json");new=r/".m2-3-recovery-20261203.json";ids=json.loads(read_private(new))["run_ids"] if new.exists() else [];assert a=={"campaign":"M2.3-recovery-20261203","authorized_attempts":2,"ledger":".m2-3-recovery-20261203.json","original_ledger_sha256":hashlib.sha256(old).hexdigest(),"exhausted_campaign_sha256":hashlib.sha256(prior).hexdigest()} and len(ids)<2;print("M2.3 recovery attempts remaining:",2-len(ids))' "$root" "$campaign"; or begin
     echo 'STOP: campaign authorization invalid or attempt budget exhausted'
     exit 1
 end

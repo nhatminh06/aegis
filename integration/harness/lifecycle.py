@@ -219,10 +219,10 @@ class Backend:
                    'network-create':('network','create'), 'owned-node-remove':('rm',), 'owned-volume-absence':('volume','ls'),
                    'partial-network-discovery':('network','ls'), 'owned-network-discovery':('network','ls'),
                    'owned-network-identity':('network','inspect'), 'owned-network-remove':('network','rm'),
-                   'owned-network-absence':('network','ls'), 'm23-image-pull':('pull',),
+                   'owned-network-absence':('network','ls'),
                    'm23-node-network':('inspect',), 'm23-node-cgroupns':('exec',),
-                   'm23-image-save':('image','save'), 'm23-node-mounts':('exec',),
-                   'm23-import-identity':('exec',)}
+                   'm23-node-mounts':('exec',), 'm23-cri-pull':('exec',),
+                   'm23-cri-inspect':('exec',)}
         c.require(op in allowed and args[:len(allowed[op])]==allowed[op], 'unsupported Docker operation')
         c.require(not set(args)&{'--context','--host','-H','--config'}, 'Docker connection overrides forbidden')
         self.binding()
@@ -807,12 +807,13 @@ def bundle(directory,maximum,run_bytes=None):
 
 def reserve_creation(root,run_id,ledger='.m2-2b-creations.json'):
     c.require(ledger in {'.m2-2b-creations.json','.m2-3-creations.json',
-                         '.m2-3-campaign-20261203.json'}, 'unknown creation ledger')
+                         '.m2-3-campaign-20261203.json','.m2-3-recovery-20261203.json'}, 'unknown creation ledger')
     path=Path(root)/ledger
     value=json.loads(read_private(path)) if path.exists() else dict(schema_version='aegis.lifecycle.attempts/v1',run_ids=[])
     c.require(set(value)=={'schema_version','run_ids'} and value['schema_version']=='aegis.lifecycle.attempts/v1', 'invalid creation ledger')
     c.require(type(value['run_ids']) is list and all(re.fullmatch('[0-9a-f]{32}',v) for v in value['run_ids']), 'invalid run ledger')
-    c.require(run_id not in value['run_ids'] and len(value['run_ids']) < 3, 'three-attempt creation limit')
+    limit=2 if ledger=='.m2-3-recovery-20261203.json' else 3
+    c.require(run_id not in value['run_ids'] and len(value['run_ids']) < limit, 'creation attempt limit')
     value['run_ids'].append(run_id)
     write_private(path,value)
 
