@@ -424,7 +424,7 @@ ADMISSION_DEPS = FLUX_DEPS | {"kyverno-chart", "kyverno-admission", "kyverno-ini
 PROFILE_DEPS = {"M2.2": LIFECYCLE_DEPS, "M2.3": APPLICATION_DEPS, "M2.4": FLUX_DEPS,
                 "M2.5": ADMISSION_DEPS, "M2.6": ADMISSION_DEPS, "M2.8": ADMISSION_DEPS}
 VERSIONS = {"kind": "0.32.0", "node": "1.36.1", "kubectl": "1.36.5", "helm": "3.21.0",
-            "cilium-chart": "1.20.0", "cilium-agent": "1.20.0", "cilium-operator": "1.20.0",
+            "cilium-chart": "1.20.5", "cilium-agent": "1.20.5", "cilium-operator": "1.20.5",
             "aegis-api": "0.1.5", "network-probe": "1.37.0", "flux-source": "1.9.5",
             "flux-kustomize": "1.9.5", "flux-helm": "1.6.4", "kyverno-chart": "3.9.1",
             "kyverno-admission": "1.19.1", "kyverno-init": "1.19.1",
@@ -469,8 +469,12 @@ def validate_composition(inventory, lock, profile):
     require(set(inventory) == {"schema_version", "scope", "images", "unresolved_dynamic", "inputs", "fingerprint"}, "incomplete composition inventory")
     require(inventory["schema_version"] == "aegis.integration.composition/v1" and inventory["scope"] == "reduced-option-B", "unknown composition scope")
     require(inventory["fingerprint"] == fingerprint({k: v for k, v in inventory.items() if k != "fingerprint"}), "inventory fingerprint mismatch")
-    # Static rendering cannot establish node-internal/dynamically generated image closure.
-    require(not inventory["unresolved_dynamic"], "dynamic image closure unresolved")
+    # A milestone may admit only its own complete image closure.
+    unresolved=inventory["unresolved_dynamic"]
+    require(type(unresolved) is dict and set(unresolved)==set(PROFILE_DEPS)-{"M2.2"} and
+            all(type(v) is list and all(type(reason) is str and reason for reason in v)
+                for v in unresolved.values()), "invalid unresolved image inventory")
+    require(not unresolved[profile], "dynamic image closure unresolved")
     require(inventory["images"] and inventory["inputs"], "empty composition")
     entries = {e["name"]: e for e in lock["dependencies"]}
     required_images = {name for name in PROFILE_DEPS[profile] if name in entries and entries[name]["artifact_type"] in {"image-index", "image-manifest"}}

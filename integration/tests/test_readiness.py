@@ -55,12 +55,13 @@ class ReadinessTest(unittest.TestCase):
         self.assertIn("flux-helm", c.PROFILE_DEPS["M2.4"])
         self.assertIn("kyverno-migration", c.PROFILE_DEPS["M2.5"])
 
-    def test_lifecycle_pins_admitted_with_unresolved_future(self):
+    def test_lifecycle_and_application_pins_admitted_with_unresolved_future(self):
         self.assertEqual(c.admit_dependencies(self.lock, "M2.2")["profile"], "M2.2")
-        self.assertEqual(self.entry("composition-inventory")["status"], "UNRESOLVED")
+        self.assertEqual(c.admit_dependencies(self.lock, "M2.3")["profile"], "M2.3")
+        self.assertEqual(self.entry("composition-inventory")["status"], "RESOLVED")
 
     def test_unresolved_future_never_admits_own_milestone(self):
-        for profile in ("M2.3", "M2.4", "M2.5", "M2.6", "M2.8"):
+        for profile in ("M2.4", "M2.5", "M2.6", "M2.8"):
             with self.subTest(profile=profile):
                 self.reject_dependency(profile)
 
@@ -118,8 +119,16 @@ class ReadinessTest(unittest.TestCase):
 
     def test_incomplete_composition_inventory(self):
         inventory = c.load_json(c.ROOT / "composition/inventory-v1.json")
+        inventory['unresolved_dynamic']['M2.3']=['unresolved fixture']
+        inventory['fingerprint']=c.fingerprint({k:v for k,v in inventory.items() if k!='fingerprint'})
         with self.assertRaisesRegex(c.Invalid, "dynamic image closure"):
-            c.validate_composition(inventory, self.lock, "M2.5")
+            c.validate_composition(inventory, self.lock, "M2.3")
+
+    def test_later_dynamic_closures_remain_blocked(self):
+        inventory=c.load_json(c.ROOT/'composition/inventory-v1.json')
+        for profile in ('M2.4','M2.5','M2.6','M2.8'):
+            with self.subTest(profile=profile),self.assertRaisesRegex(c.Invalid,'dynamic image closure'):
+                c.validate_composition(inventory,self.lock,profile)
 
     def test_inventory_fingerprint_tampering(self):
         inventory = c.load_json(c.ROOT / "composition/inventory-v1.json")
@@ -129,7 +138,7 @@ class ReadinessTest(unittest.TestCase):
 
     def test_missing_image_lock_and_tag_only_inventory(self):
         inventory = c.load_json(c.ROOT / "composition/inventory-v1.json")
-        inventory["unresolved_dynamic"] = []
+        inventory["unresolved_dynamic"]["M2.3"] = []
         required = {e["name"] for e in self.lock["dependencies"] if e["name"] in c.PROFILE_DEPS["M2.3"] and e["artifact_type"] in {"image-index", "image-manifest"}}
         inventory["images"] = [dict(dependency=name, image="synthetic@" + self.entry(name)["digest"], profiles=["M2.3"], locations=["synthetic"])
                                for name in sorted(required)]

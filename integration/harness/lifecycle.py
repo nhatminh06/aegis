@@ -125,11 +125,24 @@ class Backend:
         for key in ("kubeconfig", "kind_config", "artifacts"):
             c.safe_path(self.config[key], self.run)
 
+    def cluster_configuration(self, node):
+        return kind_configuration(self.config, node)
+
+    def after_owner(self):
+        pass
+
+    def in_testing(self):
+        pass
+
+    def reserve_creation(self):
+        reserve_creation(self.root,self.config['run_id'])
+
     def initialize(self, resume=False):
         if resume:
             self.data = json.loads(read_private(self.record))
             required={'schema_version','clock_origin','config','root','state','transitions','identity','node_uid','owner_uid','provision','network','cleanup','dependencies','image_preexisting','failure'}
-            optional={'admissions','first_admission_elapsed_ms','docker_version','image_id','diagnostics'}
+            optional={'admissions','first_admission_elapsed_ms','docker_version','image_id','diagnostics',
+                      'application','m23_dependencies'}
             c.require(required <= self.data.keys() and not self.data.keys()-required-optional and self.data['schema_version']=='aegis.lifecycle.journal/v1', 'invalid lifecycle journal')
             origin=self.data['clock_origin']
             c.require(type(origin) in {int,float} and math.isfinite(origin) and 0 <= origin <= time.monotonic(), 'monotonic clock epoch changed')
@@ -206,7 +219,10 @@ class Backend:
                    'network-create':('network','create'), 'owned-node-remove':('rm',), 'owned-volume-absence':('volume','ls'),
                    'partial-network-discovery':('network','ls'), 'owned-network-discovery':('network','ls'),
                    'owned-network-identity':('network','inspect'), 'owned-network-remove':('network','rm'),
-                   'owned-network-absence':('network','ls')}
+                   'owned-network-absence':('network','ls'),
+                   'm23-node-network':('inspect',), 'm23-node-cgroupns':('exec',),
+                   'm23-node-mounts':('exec',), 'm23-cri-pull':('exec',),
+                   'm23-cri-inspect':('exec',)}
         c.require(op in allowed and args[:len(allowed[op])]==allowed[op], 'unsupported Docker operation')
         c.require(not set(args)&{'--context','--host','-H','--config'}, 'Docker connection overrides forbidden')
         self.binding()
@@ -371,13 +387,13 @@ class Backend:
         self.data["provision"] = dict(creation_attempted=False,api_port_observed=False,api_port=None,network_pre_absent=True,run_id=self.config["run_id"],pre_absent=True,pre_ids=[x["id"] for x in prior],pre_volume_hashes=[hashlib.sha256(v.encode()).hexdigest() for v in volumes],image_id=self.data["image_id"],index_id=node["digest"],config_id=json.loads(c.read_artifact(c.ROOT/"locks",'receipts/m21a/node-'+node["platform_digest"].split(':')[1]+'.json'))["config"]["digest"],started_at=utc(),node_id=None,volumes=[])
         self.save()
         self.admit(lock)
-        reserve_creation(self.root,self.config["run_id"])
+        self.reserve_creation()
         # A dedicated labeled network avoids cleanup of the shared kind network.
         network = self.docker("network-create","network","create","--label",OWNER+'='+self.config["run_id"],self.config["cluster_name"]).decode().strip()
         c.require(re.fullmatch(c.SHA256,network), "invalid network identity")
         self.data["network"] = network
         self.save()
-        write_private(self.config["kind_config"],kind_configuration(self.config,node))
+        write_private(self.config["kind_config"],self.cluster_configuration(node))
         self.admit(lock)
         self.binding()
         self.data["provision"]["creation_attempted"]=True
@@ -596,20 +612,32 @@ class Lifecycle:
             self.sampler.take('api-ready')
             self.b.establish_owner()
             self.b.transition('OWNERSHIP_VERIFIED')
+            self.b.after_owner()
             self.b.ready_node()
             self.sampler.take('node-ready')
             self.b.startup_deadline = None
             self.b.transition('READY')
             self.b.transition('TESTING')
             self.b.stable_node()
+            self.b.in_testing()
         except (Exception,KeyboardInterrupt) as exc:
             frames = traceback.extract_tb(exc.__traceback__)
-            owned = [f for f in frames if Path(f.filename).is_relative_to(c.ROOT)]
+            owned = [f for f in frames if Path(f.filename).is_relative_to(c.ROOT) and
+                     Path(f.filename).name not in {'contracts.py','runtime.py'}]
             site = owned[-1] if owned else None
             category = type(exc).__name__
+            safe_message = (str(exc) if isinstance(exc,CommandFailure) or
+                            (isinstance(exc,c.Invalid) and site and
+                             Path(site.filename).name=='m23.py' and len(str(exc))<=160)
+                            else 'details_redacted')
+            records=self.b.executor.records
+            last_command=(next((r for r in reversed(records) if r['exit_code'] not in (0,None) and
+                                r['operation'].startswith('m23-')),None) or
+                          (records[-1] if records else None))
             self.failure_detail = dict(category=category if category in {'Invalid','CommandFailure','InjectedReadinessFailure','Interrupted','KeyError','TypeError','ValueError','OSError','AssertionError'} else 'UnexpectedError',
-                                       operation=self.b.executor.records[-1]['operation'] if self.b.executor.records else 'pre-execution',
-                                       source=f"{Path(site.filename).relative_to(c.ROOT.parent)}:{site.lineno}" if site else 'external')
+                                       operation=last_command['operation'] if last_command else 'pre-execution',
+                                       source=f"{Path(site.filename).relative_to(c.ROOT.parent)}:{site.lineno}" if site else 'external',
+                                       message=safe_message,exit_code=last_command['exit_code'] if last_command else None)
             if self.experiment == 'readiness-failure' and isinstance(exc,InjectedReadinessFailure):
                 self.failure = 'injected_readiness_failure'
             if self.experiment == 'interruption' and isinstance(exc,Interrupted) and self.b.executor.interrupted:
@@ -699,7 +727,7 @@ class Lifecycle:
                         lock_sha256=config['lock_sha256'],test_matrix_version='aegis.integration.lifecycle.matrix/v1',outcome='PASS' if nominal and not self.synthetic else 'FAIL' if self.failure else 'UNVERIFIED',
                         tests=tests,artifacts=[artifact],resource_observations=admissions[:1],
                         cleanup=dict(outcome=cleanup['outcome'],attempted=True,verified_absent=cleanup['verified_absent'],observations=['observations.json'],run_id=config['run_id'],cluster_name=config['cluster_name'],started_at=cleanup['started_at'],finished_at=cleanup['finished_at'],deadline_seconds=180,residual_resources=cleanup['residual_resources'],daemon_reachable=cleanup['daemon_reachable'],node_absent=cleanup['node_absent'],api_listener_closed=cleanup['api_listener_closed'],scratch_removed=cleanup['scratch_removed']),
-                        configuration_sha256=c.fingerprint(config),cluster_config_sha256=c.fingerprint(kind_configuration(config,next(e for e in self.lock['dependencies'] if e['name']=='node'))),cluster_identity=b.data['identity'],workflow_result='UNVERIFIED',profile='M2.2',started_at=self.start,finished_at=end,reason_code=self.failure or 'local_lifecycle_complete',lifecycle_transitions=projected,resource_samples=samples,execution=execution)
+                        configuration_sha256=c.fingerprint(config),cluster_config_sha256=c.fingerprint(b.cluster_configuration(next(e for e in self.lock['dependencies'] if e['name']=='node'))),cluster_identity=b.data['identity'],workflow_result='UNVERIFIED',profile='M2.2',started_at=self.start,finished_at=end,reason_code=self.failure or 'local_lifecycle_complete',lifecycle_transitions=projected,resource_samples=samples,execution=execution)
         write_private(b.evidence/'incomplete.json',dict(evidence,outcome='UNVERIFIED'))
         try:
             validate_execution_evidence(evidence,b.evidence,config)
@@ -777,12 +805,15 @@ def bundle(directory,maximum,run_bytes=None):
     write_private(directory/'artifact-receipt.json',dict(index_sha256=hashlib.sha256((directory/'artifacts.json').read_bytes()).hexdigest(),archive_sha256=hashlib.sha256(target.read_bytes()).hexdigest(),archive_bytes=target.stat().st_size,upload_status='NOT_RUN'))
 
 
-def reserve_creation(root,run_id):
-    path=Path(root)/'.m2-2b-creations.json'
+def reserve_creation(root,run_id,ledger='.m2-2b-creations.json'):
+    c.require(ledger in {'.m2-2b-creations.json','.m2-3-creations.json',
+                         '.m2-3-campaign-20261203.json','.m2-3-recovery-20261203.json'}, 'unknown creation ledger')
+    path=Path(root)/ledger
     value=json.loads(read_private(path)) if path.exists() else dict(schema_version='aegis.lifecycle.attempts/v1',run_ids=[])
     c.require(set(value)=={'schema_version','run_ids'} and value['schema_version']=='aegis.lifecycle.attempts/v1', 'invalid creation ledger')
     c.require(type(value['run_ids']) is list and all(re.fullmatch('[0-9a-f]{32}',v) for v in value['run_ids']), 'invalid run ledger')
-    c.require(run_id not in value['run_ids'] and len(value['run_ids']) < 3, 'three-attempt creation limit')
+    limit=2 if ledger=='.m2-3-recovery-20261203.json' else 3
+    c.require(run_id not in value['run_ids'] and len(value['run_ids']) < limit, 'creation attempt limit')
     value['run_ids'].append(run_id)
     write_private(path,value)
 
