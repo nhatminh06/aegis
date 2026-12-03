@@ -32,7 +32,7 @@ class M23GuardTest(unittest.TestCase):
                 'initContainers:\n'+('image: '+images[0]+'\nimagePullPolicy: IfNotPresent\n')*6+
                 'kind: Deployment\ncontainers:\nimage: '+images[1]+'\nimagePullPolicy: IfNotPresent\n').encode()
         self.assertEqual(m23.exact_rendered_images(render,self.lock),sorted(images))
-        for changed in (render.replace(images[0].encode(),b'quay.io/cilium/cilium:v1.20.0'),
+        for changed in (render.replace(images[0].encode(),b'quay.io/cilium/cilium:v1.20.5'),
                         render+b'image: docker.io/library/alpine:latest\n'):
             with self.assertRaises(c.Invalid):m23.exact_rendered_images(changed,self.lock)
 

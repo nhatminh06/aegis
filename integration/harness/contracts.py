@@ -424,7 +424,7 @@ ADMISSION_DEPS = FLUX_DEPS | {"kyverno-chart", "kyverno-admission", "kyverno-ini
 PROFILE_DEPS = {"M2.2": LIFECYCLE_DEPS, "M2.3": APPLICATION_DEPS, "M2.4": FLUX_DEPS,
                 "M2.5": ADMISSION_DEPS, "M2.6": ADMISSION_DEPS, "M2.8": ADMISSION_DEPS}
 VERSIONS = {"kind": "0.32.0", "node": "1.36.1", "kubectl": "1.36.5", "helm": "3.21.0",
-            "cilium-chart": "1.20.0", "cilium-agent": "1.20.0", "cilium-operator": "1.20.0",
+            "cilium-chart": "1.20.5", "cilium-agent": "1.20.5", "cilium-operator": "1.20.5",
             "aegis-api": "0.1.5", "network-probe": "1.37.0", "flux-source": "1.9.5",
             "flux-kustomize": "1.9.5", "flux-helm": "1.6.4", "kyverno-chart": "3.9.1",
             "kyverno-admission": "1.19.1", "kyverno-init": "1.19.1",
