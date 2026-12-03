@@ -500,7 +500,8 @@ class ApplicationBackend(l.Backend):
         while True:
             endpoint=json.loads(self.checked_kube('m23-service-endpoint','-n','aegis-api',
                                                   'get','endpoints','aegis-api','-o','json'))
-            addresses=[a['ip'] for part in endpoint.get('subsets',[]) for a in part.get('addresses',[])]
+            addresses=[a['ip'] for part in (endpoint.get('subsets') or [])
+                       for a in (part.get('addresses') or [])]
             if addresses==[ip]:break
             c.require(time.monotonic()<deadline,'service backend readiness deadline')
             time.sleep(2)
