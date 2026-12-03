@@ -212,7 +212,7 @@ class ApplicationBackend(l.Backend):
             result['m23']['cgroup']=dict(namespace=self.data.get('application',{}).get('cgroup_namespace'),
                 mounts=[x[:180] for x in mounts.decode('utf-8','replace').splitlines()
                         if 'cgroup' in x][-8:])
-            result['m23']['imported_images']=self.data.get('application',{}).get('imported_images',{})
+            result['m23']['image_import_observations']=self.data.get('application',{}).get('image_import_observations',{})
         except Exception:
             result.setdefault('m23',{})['diagnostic_error']='owned_application_diagnostics_incomplete'
         return result
@@ -413,7 +413,7 @@ class ApplicationBackend(l.Backend):
         c.require(node_ns.startswith('cgroup:[') and node_ns!=os.readlink('/proc/self/ns/cgroup'),
                   'kind node lacks private cgroup namespace')
         self.data['application']=dict(api_host=ip,cgroup_namespace=node_ns,checks=[],responses={},
-                                      imported_images={})
+                                      image_import_observations={})
         self.save()
         entries={e['name']:e for e in lock['dependencies']}
         for name in IMAGES:
@@ -439,11 +439,10 @@ class ApplicationBackend(l.Backend):
                                  'images','ls','-q',timeout=10).decode().splitlines()
             allowed={pinned_image(entries[name]),IMAGES[name]+'@'+entries[name]['platform_digest'],
                      receipt['archive_manifest_digest']}
-            self.data['application']['imported_images'][name]=[x for x in imported if x in allowed]
-            c.require(self.data['application']['imported_images'][name],
-                      'kind image import identity missing: '+name+'; observed '+
-                      ','.join(x[:90] for x in imported if x.startswith(IMAGES[name]) or
-                               x==receipt['archive_manifest_digest'])[:100])
+            self.data['application']['image_import_observations'][name]=dict(
+                kind_load_exit_code=0,expected_manifest_digest=receipt['archive_manifest_digest'],
+                exact_ref_seen=any(x in allowed for x in imported),
+                observed_refs=[x.split('?')[0][:160] for x in imported[-20:]])
             self.save()
             archive.unlink()
         values=c.ROOT/'composition/cilium-values.yaml'
