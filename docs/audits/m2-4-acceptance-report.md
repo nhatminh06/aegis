@@ -53,7 +53,8 @@ Private evidence stays under shared Git metadata at
 `m2-4-formal/82dbb6346b9edf21f85aa0e297786e0f/`, including the run record,
 source/commit/tree receipts, responses, command records, resource samples,
 cleanup observations and bounded archive. The local candidate was frozen before
-publication; only README and this report are updated after qualification. The
+publication; README, this report and an exact scanner false-positive receipt
+are updated after qualification. The
 implementation, dependency pins and harness match the qualified snapshot.
 
 ## Transport diagnosis and development
@@ -95,5 +96,11 @@ Only source-controller and kustomize-controller are installed from the retained
 The test namespace permissions cannot manage cluster resources or operational
 namespaces. Cilium 1.20.5, existing Aegis API and synthetic-client behavior are
 preserved. No Helm controller, Git-writing automation, operational deployment or
-M2.5 work is introduced. Hosted CI and mergeability are checked on the published
+M2.5 work is introduced. Hosted Gitleaks initially flagged the public SHA-256 for the reconciler
+ServiceAccount manifest in the committed composition inventory. Its bytes were
+verified against the manifest; `.gitleaksignore` identifies only that exact commit,
+file, rule and line. The canonical Gitleaks stage then passed with no runtime
+implementation change.
+
+Hosted CI and mergeability are checked on the published
 PR head; the branch is not automatically merged.
