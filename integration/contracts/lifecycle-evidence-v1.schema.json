@@ -692,7 +692,9 @@
           "properties": {
             "category": {"type": "string", "minLength": 1},
             "operation": {"type": "string", "minLength": 1},
-            "source": {"type": "string", "minLength": 1}
+            "source": {"type": "string", "minLength": 1},
+            "message": {"type": "string", "minLength": 1},
+            "exit_code": {"type": ["integer", "null"]}
           },
           "required": ["category", "operation", "source"],
           "additionalProperties": false
