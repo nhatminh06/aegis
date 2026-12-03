@@ -126,8 +126,8 @@ profile must add and validate them before claiming full M2.0 evidence compatibil
 These are scope-limited implementation decisions, not changes to the approved runtime
 architecture.
 
-See the [qualification report](../docs/audits/m2-1-offline-foundation-report.md) for
-actual checks, preservation evidence, unresolved pins and acceptance decisions.
+The [M2.2 acceptance report](../docs/audits/m2-2-acceptance-report.md) records
+the later lifecycle qualification decision.
 
 ## M2.1A lifecycle-only contracts
 
@@ -146,10 +146,7 @@ artifact refs and positive teardown observations. Its PASS means only the declar
 lifecycle scope. Resource samples carry units in field names, method/interval,
 filesystem identity hash and CPU time. Non-success and incomplete runs are representable.
 
-See the [gap assessment](../docs/audits/m2-1a-evidence-gap-assessment.md) and
-[readiness report](../docs/audits/m2-1a-runtime-readiness-report.md) for remaining
-milestone work, preservation and actual static results. No runtime collector,
-executor or cluster lifecycle operation was added.
+M2.1A added no runtime collector, executor or cluster lifecycle operation.
 
 ## M2.1B disk-backed local scratch
 
@@ -276,7 +273,7 @@ Synthetic tests are labeled fixtures with runtime NOT_RUN and cannot produce PAS
 qualification. No runtime assertion is inferred from offline test success.
 
 For future execution, use the exact preparation/run/validate/recovery procedure in
-the [M2.2A report](../docs/audits/m2-2a-offline-lifecycle-report.md). It requires separate
+the [M2.2 acceptance report](../docs/audits/m2-2-acceptance-report.md). It requires separate
 M2.2B authorization, fresh resources, reviewed private paths and at most three sequential
 runs. Runtime CLI commands and probes are not part of `verify-repo.sh`; its integration
 stage discovers only mocked tests. All existing M1 static stages remain intact.
