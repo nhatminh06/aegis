@@ -22,6 +22,7 @@ IMAGES = {
     'aegis-api': 'ghcr.io/nhatminh06/aegis-api',
     'network-probe': 'docker.io/library/busybox',
 }
+CAMPAIGN_LEDGER = '.m2-3-campaign-20261203.json'
 
 
 def pinned_image(entry):
@@ -40,6 +41,53 @@ def exact_rendered_images(render, lock):
     c.require(b'kind: DaemonSet\n' in render and b'kind: Deployment\n' in render,
               'Cilium workload render missing')
     return sorted(decoded)
+
+
+def validate_image_archive(path, config_digest):
+    """Reject incomplete OCI exports before a cluster creation is reserved."""
+    with tarfile.open(path,'r:') as archive:
+        listed=archive.getmembers()
+        c.require(len(listed)<=1000 and len({m.name for m in listed})==len(listed),
+                  'unsafe image archive inventory')
+        members={m.name:m for m in listed if m.isfile()}
+        c.require('index.json' in members and 'blobs/sha256/'+config_digest.split(':')[1] in members,
+                  'single-platform archive missing index or pinned config')
+        c.require(all(not m.issym() and not m.islnk() and not Path(m.name).is_absolute() and
+                      '..' not in Path(m.name).parts for m in listed),
+                  'unsafe image archive member')
+        pending=json.loads(archive.extractfile('index.json').read())['manifests']
+        visited=set()
+        while pending:
+            item=pending.pop();digest=item['digest']
+            c.require(re.fullmatch(r'sha256:[0-9a-f]{64}',digest),'invalid image archive digest')
+            if digest in visited:continue
+            visited.add(digest)
+            name='blobs/sha256/'+digest.split(':')[1]
+            c.require(name in members,'image archive OCI closure incomplete')
+            hasher=hashlib.sha256();blob=b''
+            with archive.extractfile(name) as source:
+                while chunk:=source.read(1024*1024):
+                    hasher.update(chunk)
+                    if members[name].size<=2*1024*1024:blob+=chunk
+            c.require(hasher.hexdigest()==digest.split(':')[1],
+                      'image archive blob checksum mismatch')
+            if item.get('mediaType','').endswith(('.image.index.v1+json','.image.manifest.v1+json',
+                                                '.manifest.list.v2+json','.manifest.v2+json')):
+                c.require(len(blob)==members[name].size,'oversized image archive metadata')
+                obj=json.loads(blob)
+                pending.extend(obj.get('manifests',[]))
+                if 'config' in obj:pending.append(obj['config'])
+                pending.extend(obj.get('layers',[]))
+        c.require(len(visited)>2 and config_digest in visited,
+                  'pinned config outside image archive OCI closure')
+    return True
+
+
+def sha256_file(path):
+    digest=hashlib.sha256()
+    with open(path,'rb') as stream:
+        while chunk:=stream.read(1024*1024):digest.update(chunk)
+    return digest.hexdigest()
 
 
 class ApplicationBackend(l.Backend):
@@ -105,34 +153,92 @@ class ApplicationBackend(l.Backend):
                             waiting=state.get('waiting',{})
                             terminated=state.get('terminated',{})
                             containers.append(dict(name=item.get('name'),ready=item.get('ready'),
-                                reason=waiting.get('reason') or terminated.get('reason')))
+                                reason=waiting.get('reason') or terminated.get('reason'),
+                                restart_count=item.get('restartCount',0)))
                     pods.append(dict(name=name[:100],phase=status.get('phase'),
                         conditions=[dict(type=x.get('type'),status=x.get('status'),
                             reason=x.get('reason')) for x in status.get('conditions',[])],
                         containers=containers))
             result['m23']=dict(workloads=out,pods=pods[:12])
+            def brief(raw):
+                lines=raw.decode('utf-8','replace').splitlines()
+                selected=[x for x in lines if re.search(r'(?i)error|fail|warn|bpf|cgroup|not found|unready|refused',x)]
+                if not selected:selected=lines[-4:]
+                return [re.sub(r'/home/[^\s]+','<private-path>',
+                        re.sub(r'(?i)(password|token|secret|authorization)[=:][^\s]+',
+                               r'\1=<redacted>',x))[:180] for x in selected[-12:]]
+            def probe(op,*args):
+                raw=self.invoke(op,self.kube_argv(*args),timeout=3,sampled=False,
+                                allow_failure=True)
+                code=next(x for x in reversed(self.executor.records) if x['operation']==op)['exit_code']
+                return dict(exit_code=code,lines=brief(raw))
+            result['m23']['api']=probe('m23-diagnostic-api','get','--raw','/readyz')
+            events=self.invoke('m23-diagnostic-events',self.kube_argv(
+                '-n','kube-system','get','events','-o','json'),timeout=5,sampled=False,
+                allow_failure=True)
+            if next(x for x in reversed(self.executor.records) if x['operation']=='m23-diagnostic-events')['exit_code']==0:
+                result['m23']['events']=[dict(reason=x.get('reason'),message=brief(
+                    str(x.get('message','')).encode())[:2]) for x in
+                    json.loads(events).get('items',[]) if x.get('type')=='Warning'][-12:]
+            result['m23']['details']={}
+            ordered=sorted(pods,key=lambda x:0 if x['name'].startswith('cilium-') and
+                           not x['name'].startswith('cilium-operator') else
+                           1 if x['name'].startswith('cilium-operator') else 2)
+            for pod in ordered[:3]:
+                name=pod['name']
+                result['m23']['details'][name]=dict(
+                    description=probe('m23-diagnostic-describe','-n','kube-system',
+                                      'describe','pod',name),logs={})
+                selected=([x for x in pod['containers'] if x['name'] in {'cilium-agent','cilium-operator'}]
+                          +[x for x in pod['containers'] if x['name'] not in {'cilium-agent','cilium-operator'}][:3])
+                for container in selected:
+                    cname=container['name']
+                    for previous in ((False,True) if container['restart_count'] else (False,)):
+                        key=cname+('-previous' if previous else '-current')
+                        result['m23']['details'][name]['logs'][key]=probe(
+                            'm23-diagnostic-log','-n','kube-system','logs',name,
+                            '--container',cname,'--tail=50',*(['--previous'] if previous else []))
+                if name.startswith('cilium-') and not name.startswith('cilium-operator'):
+                    result['m23']['details'][name]['status']=probe(
+                        'm23-diagnostic-cilium-status','-n','kube-system','exec',name,
+                        '--container','cilium-agent','--','cilium','status','--brief')
+            node_id=self.data['provision']['node_id']
+            mounts=self.docker('m23-node-mounts','exec',node_id,'cat','/proc/self/mountinfo',
+                               timeout=5,allow_failure=True)
+            result['m23']['cgroup']=dict(namespace=self.data.get('application',{}).get('cgroup_namespace'),
+                mounts=[x[:180] for x in mounts.decode('utf-8','replace').splitlines()
+                        if 'cgroup' in x][-8:])
+            result['m23']['imported_images']=self.data.get('application',{}).get('imported_images',{})
         except Exception:
-            result['m23']=dict(available=False,reason='owned_application_diagnostics_unavailable')
+            result.setdefault('m23',{})['diagnostic_error']='owned_application_diagnostics_incomplete'
         return result
 
     def reserve_creation(self):
-        l.reserve_creation(self.root,self.config['run_id'],'.m2-3-creations.json')
+        auth=json.loads(read_private(self.evidence.parent.parent/'m2-3-static/campaign-20261203.json'))
+        old=read_private(self.root/'.m2-3-creations.json')
+        c.require(auth==dict(campaign='M2.3-20261203',authorized_attempts=3,
+                             ledger=CAMPAIGN_LEDGER,
+                             original_ledger_sha256=hashlib.sha256(old).hexdigest()),
+                  'M2.3 campaign authorization mismatch')
+        l.reserve_creation(self.root,self.config['run_id'],CAMPAIGN_LEDGER)
 
     def prior_cleanup(self):
-        path=self.root/'.m2-3-creations.json'
-        if not path.exists():return
-        ledger=json.loads(read_private(path))
-        c.require(ledger.get('schema_version')=='aegis.lifecycle.attempts/v1' and
-                  type(ledger.get('run_ids')) is list, 'invalid M2.3 creation ledger')
-        for run in ledger['run_ids']:
-            c.require(type(run) is str and re.fullmatch('[0-9a-f]{32}',run),
-                      'invalid prior M2.3 run identity')
-            if run==self.config['run_id']:continue
-            previous=json.loads(read_private(self.evidence.parent/run/'private.json'))
-            c.require(previous['root']==str(self.root) and previous['config']['run_id']==run and
-                      previous['config']['docker_daemon_id_sha256']==self.config['docker_daemon_id_sha256'] and
-                      previous['state']=='CLEANED' and previous['cleanup']['verified_absent'] is True,
-                      'prior M2.3 cleanup unverified')
+        for name in ('.m2-3-creations.json',CAMPAIGN_LEDGER):
+            path=self.root/name
+            if not path.exists():continue
+            ledger=json.loads(read_private(path))
+            c.require(ledger.get('schema_version')=='aegis.lifecycle.attempts/v1' and
+                      type(ledger.get('run_ids')) is list and len(ledger['run_ids'])<=3,
+                      'invalid M2.3 creation ledger')
+            for run in ledger['run_ids']:
+                c.require(type(run) is str and re.fullmatch('[0-9a-f]{32}',run),
+                          'invalid prior M2.3 run identity')
+                if run==self.config['run_id']:continue
+                previous=json.loads(read_private(self.evidence.parent/run/'private.json'))
+                c.require(previous['root']==str(self.root) and previous['config']['run_id']==run and
+                          previous['config']['docker_daemon_id_sha256']==self.config['docker_daemon_id_sha256'] and
+                          previous['state']=='CLEANED' and previous['cleanup']['verified_absent'] is True,
+                          'prior M2.3 cleanup unverified')
 
     def cluster_configuration(self, node):
         value = super().cluster_configuration(node)
@@ -196,9 +302,18 @@ class ApplicationBackend(l.Backend):
                       any(v.endswith('@'+entry['digest']) or v.endswith('@'+entry['platform_digest'])
                           for v in facts['digests']),
                       'pulled image platform identity mismatch')
+            archive=self.run/(name+'.tar')
+            c.require(not archive.exists(),'image archive collision')
+            self.admit(lock)
+            self.docker('m23-image-save','image','save','--platform','linux/amd64',
+                        '--output',str(archive),image,timeout=180)
+            c.require(archive.is_file() and 0<archive.stat().st_size<self.config['resources']['max_incremental_disk_bytes'],
+                      'image archive size invalid')
+            validate_image_archive(archive,config_digest)
             self.data['m23_dependencies'].append(dict(name=name,digest=entry['digest'],
                                                       platform_digest=entry['platform_digest'],
-                                                      image_id=facts['id'],verified=True))
+                                                      image_id=facts['id'],archive_sha256=sha256_file(archive),
+                                                      verified=True))
             self.save()
 
     def checked_kube(self, operation, *args, stdin=None, timeout=30):
@@ -290,25 +405,22 @@ class ApplicationBackend(l.Backend):
                             '/proc/self/ns/cgroup').decode().strip()
         c.require(node_ns.startswith('cgroup:[') and node_ns!=os.readlink('/proc/self/ns/cgroup'),
                   'kind node lacks private cgroup namespace')
-        self.data['application']=dict(api_host=ip,checks=[],responses={})
+        self.data['application']=dict(api_host=ip,cgroup_namespace=node_ns,checks=[],responses={},
+                                      imported_images={})
         self.save()
         entries={e['name']:e for e in lock['dependencies']}
         for name in IMAGES:
             self.admit(lock)
             c.require(self.owned_node() is not None,'owned node missing before image load')
             archive=self.run/(name+'.tar')
-            c.require(not archive.exists(),'image archive collision')
-            try:
-                self.docker('m23-image-save','image','save','--platform','linux/amd64',
-                            '--output',str(archive),pinned_image(entries[name]),timeout=180)
-                c.require(archive.is_file() and 0<archive.stat().st_size<self.config['resources']['max_incremental_disk_bytes'],
-                          'image archive size invalid')
-                output=self.invoke('m23-kind-load-'+name,[self.tools['kind'],'load','image-archive',
-                            str(archive),'--name',self.config['cluster_name'],
-                            '--nodes',self.config['cluster_name']+'-control-plane'],timeout=180,
-                            allow_failure=True)
-            finally:
-                archive.unlink(missing_ok=True)
+            c.require(archive.is_file(),'prevalidated image archive missing')
+            receipt=next(x for x in self.data['m23_dependencies'] if x['name']==name)
+            c.require(sha256_file(archive)==receipt['archive_sha256'],
+                      'prevalidated image archive changed')
+            output=self.invoke('m23-kind-load-'+name,[self.tools['kind'],'load','image-archive',
+                        str(archive),'--name',self.config['cluster_name'],
+                        '--nodes',self.config['cluster_name']+'-control-plane'],timeout=180,
+                        allow_failure=True)
             record=next(x for x in reversed(self.executor.records) if x['operation']=='m23-kind-load-'+name)
             if record['exit_code']!=0:
                 line=output.decode('utf-8','replace').splitlines()[-1][:100] if output else 'no command output'
@@ -316,6 +428,14 @@ class ApplicationBackend(l.Backend):
                 line=re.sub(r'(?i)(password|token|secret|authorization)[=:][^\s]+',r'\1=<redacted>',line)
                 line=re.sub(r'/home/[^\s]+','<private-path>',line)
                 raise c.Invalid('M2.3 kind image load failed ('+name+'): '+line)
+            imported=self.docker('m23-import-identity','exec',node_id,'ctr','--namespace=k8s.io',
+                                 'images','ls','-q',timeout=10).decode().splitlines()
+            allowed={pinned_image(entries[name]),IMAGES[name]+'@'+entries[name]['platform_digest']}
+            self.data['application']['imported_images'][name]=[x for x in imported if x in allowed]
+            c.require(self.data['application']['imported_images'][name],
+                      'kind image import identity missing: '+name)
+            self.save()
+            archive.unlink()
         values=c.ROOT/'composition/cilium-values.yaml'
         helm=self.tools['helm']
         common=['--kubeconfig',self.config['kubeconfig'],'--kube-context',self.config['context']]

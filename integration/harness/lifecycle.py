@@ -221,7 +221,8 @@ class Backend:
                    'owned-network-identity':('network','inspect'), 'owned-network-remove':('network','rm'),
                    'owned-network-absence':('network','ls'), 'm23-image-pull':('pull',),
                    'm23-node-network':('inspect',), 'm23-node-cgroupns':('exec',),
-                   'm23-image-save':('image','save')}
+                   'm23-image-save':('image','save'), 'm23-node-mounts':('exec',),
+                   'm23-import-identity':('exec',)}
         c.require(op in allowed and args[:len(allowed[op])]==allowed[op], 'unsupported Docker operation')
         c.require(not set(args)&{'--context','--host','-H','--config'}, 'Docker connection overrides forbidden')
         self.binding()
@@ -805,7 +806,8 @@ def bundle(directory,maximum,run_bytes=None):
 
 
 def reserve_creation(root,run_id,ledger='.m2-2b-creations.json'):
-    c.require(ledger in {'.m2-2b-creations.json','.m2-3-creations.json'}, 'unknown creation ledger')
+    c.require(ledger in {'.m2-2b-creations.json','.m2-3-creations.json',
+                         '.m2-3-campaign-20261203.json'}, 'unknown creation ledger')
     path=Path(root)/ledger
     value=json.loads(read_private(path)) if path.exists() else dict(schema_version='aegis.lifecycle.attempts/v1',run_ids=[])
     c.require(set(value)=={'schema_version','run_ids'} and value['schema_version']=='aegis.lifecycle.attempts/v1', 'invalid creation ledger')

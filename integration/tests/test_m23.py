@@ -7,6 +7,7 @@ import hashlib
 import io
 import tarfile
 import tempfile
+import json
 
 from integration.harness import contracts as c
 from integration.harness import lifecycle as l
@@ -100,6 +101,55 @@ class M23GuardTest(unittest.TestCase):
             m23.validate_archive(root,20*1024**2)
             (root/'m23-render.yaml').write_bytes(b'tampered\n')
             with self.assertRaises(c.Invalid):m23.validate_archive(root,20*1024**2)
+
+    def test_single_platform_archive_closure_rejects_missing_blob(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'image.tar'
+            config=b'{}';layer=b'layer'
+            descriptors=[]
+            for blob in (config,layer):
+                descriptors.append({'digest':'sha256:'+hashlib.sha256(blob).hexdigest()})
+            manifest=json.dumps({'config':descriptors[0],'layers':[descriptors[1]]}).encode()
+            manifest_digest='sha256:'+hashlib.sha256(manifest).hexdigest()
+            index=json.dumps({'manifests':[{'digest':manifest_digest,
+                'mediaType':'application/vnd.oci.image.manifest.v1+json'}]}).encode()
+            with tarfile.open(path,'w') as archive:
+                for name,data in [('index.json',index),
+                    ('blobs/sha256/'+manifest_digest.split(':')[1],manifest),
+                    ('blobs/sha256/'+descriptors[0]['digest'].split(':')[1],config),
+                    ('blobs/sha256/'+descriptors[1]['digest'].split(':')[1],layer)]:
+                    item=tarfile.TarInfo(name);item.size=len(data)
+                    archive.addfile(item,io.BytesIO(data))
+            self.assertTrue(m23.validate_image_archive(path,descriptors[0]['digest']))
+            with tarfile.open(path,'w') as archive:
+                for name,data in [('index.json',index),
+                    ('blobs/sha256/'+manifest_digest.split(':')[1],manifest),
+                    ('blobs/sha256/'+descriptors[0]['digest'].split(':')[1],config)]:
+                    item=tarfile.TarInfo(name);item.size=len(data)
+                    archive.addfile(item,io.BytesIO(data))
+            with self.assertRaises(c.Invalid):m23.validate_image_archive(path,descriptors[0]['digest'])
+
+    def test_campaign_ledger_has_separate_three_attempt_limit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            for n in range(3):l.reserve_creation(root,str(n)*32,m23.CAMPAIGN_LEDGER)
+            with self.assertRaises(c.Invalid):l.reserve_creation(root,'3'*32,m23.CAMPAIGN_LEDGER)
+            self.assertFalse((root/'.m2-3-creations.json').exists())
+
+    def test_campaign_authorization_binds_original_ledger(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base=Path(directory);root=base/'scratch';root.mkdir(mode=0o700)
+            evidence=base/'metadata'/'m2-3-runtime-evidence'/('a'*32)
+            evidence.mkdir(parents=True)
+            write_private(root/'.m2-3-creations.json',dict(schema_version='aegis.lifecycle.attempts/v1',
+                                                          run_ids=['0'*32]*3))
+            auth=base/'metadata/m2-3-static/campaign-20261203.json'
+            write_private(auth,dict(campaign='M2.3-20261203',authorized_attempts=3,
+                                    ledger=m23.CAMPAIGN_LEDGER,original_ledger_sha256='0'*64))
+            backend=m23.ApplicationBackend.__new__(m23.ApplicationBackend)
+            backend.root=root;backend.evidence=evidence;backend.config={'run_id':'a'*32}
+            with self.assertRaises(c.Invalid):backend.reserve_creation()
+            self.assertFalse((root/m23.CAMPAIGN_LEDGER).exists())
 
 
 if __name__=='__main__':unittest.main()
