@@ -35,7 +35,7 @@ usage: scripts/verify-repo.sh [stage]
 With no stage, run the complete static repository verification suite.
 CI may select one canonical stage to retain separate, diagnosable jobs:
   shellcheck | kyverno | manifests | gitleaks | trivy | renovate | hygiene
-  correctness | workflows
+  correctness | workflows | integration-offline
 EOF
 }
 
@@ -158,7 +158,11 @@ verify_trivy_optional() {
 
 verify_renovate() {
   require_tool docker "${DOCKER_BIN}"
-  "${DOCKER_BIN}" run --rm -v "${REPO_ROOT}:/work:ro" -w /work \
+  require_tool timeout timeout
+  timeout 120 "${DOCKER_BIN}" run --rm --network=none --read-only \
+    --cap-drop=ALL --security-opt=no-new-privileges \
+    --tmpfs /tmp:rw,nosuid,nodev,size=128m \
+    -v "${REPO_ROOT}:/work:ro" -w /work \
     "${RENOVATE_IMAGE}" renovate-config-validator
 }
 
@@ -174,6 +178,12 @@ verify_correctness() {
   require_tool python3 python3
   PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/tests -v
   PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify-correctness.py
+}
+
+verify_integration_offline() {
+  require_tool python3 python3
+  PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s integration/tests -v
+  PYTHONDONTWRITEBYTECODE=1 python3 integration/harness/contracts.py
 }
 
 verify_workflows() {
@@ -193,6 +203,7 @@ run_full() {
   stage "Renovate configuration" verify_renovate
   stage "Git diff hygiene" verify_hygiene
   stage "Repository correctness" verify_correctness
+  stage "Offline integration contracts" verify_integration_offline
   stage "Workflow syntax and expressions" verify_workflows
 }
 
@@ -211,6 +222,7 @@ case "${1:-all}" in
   renovate) stage "Renovate configuration" verify_renovate ;;
   hygiene) stage "Git diff hygiene" verify_hygiene ;;
   correctness) stage "Repository correctness" verify_correctness ;;
+  integration-offline) stage "Offline integration contracts" verify_integration_offline ;;
   workflows) stage "Workflow syntax and expressions" verify_workflows ;;
   -h|--help) usage ;;
   *)

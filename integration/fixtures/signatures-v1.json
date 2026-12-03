@@ -1,0 +1,109 @@
+{
+  "schema_version": "aegis.integration.signatures/v1",
+  "fixtures": [
+    {
+      "name": "current-release",
+      "image_digest": "sha256:71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77",
+      "intended_outcome": "authorized signer acceptance",
+      "classification": "UNRESOLVED",
+      "runtime_qualification": "NOT_RUN",
+      "expected_issuer": "https://token.actions.githubusercontent.com",
+      "expected_authorized_identity": "https://github.com/nhatminh06/aegis-api/.github/workflows/release.yml@refs/tags/vMAJOR.MINOR.PATCH",
+      "provenance": "security-lab/unsigned-image/README.md; apps/aegis-api/deployment.yaml",
+      "finding": "Historical assertion only; current signature set and validity unverified. Fresh M2.1A legacy signature-manifest metadata retained; absence at one legacy location does not establish unsigned status across referrer/signature formats.",
+      "required_next_verification": "Read-only cryptographic verification and policy-specific admission in the separately authorized M2.5 milestone; distinguish not-found/network/identity/digest outcomes.",
+      "metadata_observed_at": "2026-12-01T22:14:45Z",
+      "signature_manifest": {
+        "status": "EXISTS",
+        "digest": "sha256:641f7a5c5cdcc95b25e0b563764675d1aa4b4f175935a79cc807466f22ce5405",
+        "receipts": [
+          {
+            "url": "https://ghcr.io/v2/nhatminh06/aegis-api/manifests/sha256-71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77.sig",
+            "reference": "sha256-71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77.sig",
+            "digest": "sha256:641f7a5c5cdcc95b25e0b563764675d1aa4b4f175935a79cc807466f22ce5405",
+            "file": "signature-current-641f7a5c5cdcc95b25e0b563764675d1aa4b4f175935a79cc807466f22ce5405.json",
+            "retrieved_at": "2026-12-01T22:08:50.808652+00:00",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "descriptors": []
+          }
+        ],
+        "lookup_url": "https://ghcr.io/v2/nhatminh06/aegis-api/manifests/sha256-71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77.sig"
+      },
+      "cryptographic_validity": "UNVERIFIED",
+      "certificate_identity": "UNVERIFIED",
+      "authorized_signer": "UNVERIFIED",
+      "digest_binding": "UNVERIFIED",
+      "required_profiles": [
+        "M2.5",
+        "M2.6",
+        "M2.8"
+      ]
+    },
+    {
+      "name": "historical-v010",
+      "image_digest": "sha256:63571b7666b670a56e622f446c0a704f47f724c0ad53ea4f137537b948002c00",
+      "intended_outcome": "separate unsigned and unauthorized signer denial; cannot serve both without verification",
+      "classification": "UNRESOLVED",
+      "runtime_qualification": "NOT_RUN",
+      "expected_issuer": "https://token.actions.githubusercontent.com",
+      "expected_authorized_identity": "https://github.com/nhatminh06/aegis-api/.github/workflows/release.yml@refs/tags/vMAJOR.MINOR.PATCH",
+      "provenance": "security-lab/unsigned-image/README.md; apps/aegis-api/deployment.yaml",
+      "finding": "Public signature manifest exists; annotation keys are not cryptographic identity proof. Historical notes report wrong-signer signature attached. Fresh M2.1A legacy signature-manifest metadata retained; absence at one legacy location does not establish unsigned status across referrer/signature formats.",
+      "required_next_verification": "Read-only cryptographic verification and policy-specific admission in the separately authorized M2.5 milestone; distinguish not-found/network/identity/digest outcomes.",
+      "metadata_observed_at": "2026-12-01T22:14:45Z",
+      "signature_manifest": {
+        "status": "EXISTS",
+        "digest": "sha256:50b236c6cdb5bf0320ad965cd0610b428d614fd7e57f41be650e044cd3f9e7c7",
+        "receipts": [
+          {
+            "url": "https://ghcr.io/v2/nhatminh06/aegis-api/manifests/sha256-63571b7666b670a56e622f446c0a704f47f724c0ad53ea4f137537b948002c00.sig",
+            "reference": "sha256-63571b7666b670a56e622f446c0a704f47f724c0ad53ea4f137537b948002c00.sig",
+            "digest": "sha256:50b236c6cdb5bf0320ad965cd0610b428d614fd7e57f41be650e044cd3f9e7c7",
+            "file": "signature-historical-50b236c6cdb5bf0320ad965cd0610b428d614fd7e57f41be650e044cd3f9e7c7.json",
+            "retrieved_at": "2026-12-01T22:08:52.327140+00:00",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "descriptors": []
+          }
+        ],
+        "lookup_url": "https://ghcr.io/v2/nhatminh06/aegis-api/manifests/sha256-63571b7666b670a56e622f446c0a704f47f724c0ad53ea4f137537b948002c00.sig"
+      },
+      "cryptographic_validity": "UNVERIFIED",
+      "certificate_identity": "UNVERIFIED",
+      "authorized_signer": "UNVERIFIED",
+      "digest_binding": "UNVERIFIED",
+      "required_profiles": [
+        "M2.5",
+        "M2.6",
+        "M2.8"
+      ]
+    },
+    {
+      "name": "historical-child",
+      "image_digest": "sha256:239a0065e1694b98ed4c8b96964ffd26057da412c5b0cda1d15003f19a1ec4ce",
+      "intended_outcome": "exact-child binding denial",
+      "classification": "UNRESOLVED",
+      "runtime_qualification": "NOT_RUN",
+      "expected_issuer": "https://token.actions.githubusercontent.com",
+      "expected_authorized_identity": "https://github.com/nhatminh06/aegis-api/.github/workflows/release.yml@refs/tags/vMAJOR.MINOR.PATCH",
+      "provenance": "security-lab/unsigned-image/README.md; apps/aegis-api/deployment.yaml",
+      "finding": "Historical assertion only; current signature set and validity unverified. Fresh M2.1A legacy signature-manifest metadata retained; absence at one legacy location does not establish unsigned status across referrer/signature formats.",
+      "required_next_verification": "Read-only cryptographic verification and policy-specific admission in the separately authorized M2.5 milestone; distinguish not-found/network/identity/digest outcomes.",
+      "metadata_observed_at": "2026-12-01T22:14:45Z",
+      "signature_manifest": {
+        "status": "NOT_FOUND_AT_LEGACY_LOCATION",
+        "digest": null,
+        "receipts": [],
+        "lookup_url": "https://ghcr.io/v2/nhatminh06/aegis-api/manifests/sha256-239a0065e1694b98ed4c8b96964ffd26057da412c5b0cda1d15003f19a1ec4ce.sig"
+      },
+      "cryptographic_validity": "UNVERIFIED",
+      "certificate_identity": "UNVERIFIED",
+      "authorized_signer": "UNVERIFIED",
+      "digest_binding": "UNVERIFIED",
+      "required_profiles": [
+        "M2.5",
+        "M2.6",
+        "M2.8"
+      ]
+    }
+  ]
+}

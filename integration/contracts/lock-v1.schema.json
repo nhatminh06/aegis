@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nhatminh06/aegis/integration/contracts/lock-v1.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "aegis.integration.lock/v1"
+      ]
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "os": {
+            "enum": [
+              "linux"
+            ]
+          },
+          "architecture": {
+            "enum": [
+              "amd64"
+            ]
+          },
+          "artifact_type": {
+            "enum": [
+              "executable",
+              "image-index",
+              "image-manifest",
+              "chart",
+              "inventory"
+            ]
+          },
+          "digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "pattern": "sha256:[0-9a-f]{64}"
+          },
+          "platform_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "pattern": "sha256:[0-9a-f]{64}"
+          },
+          "verification_method": {
+            "enum": [
+              "unverified",
+              "published-sha256",
+              "registry-manifest-sha256",
+              "repository-pin"
+            ]
+          },
+          "verification_source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "evidence_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "pattern": "[0-9a-f]{64}"
+          },
+          "compatibility_rationale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "compatible": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "RESOLVED",
+              "UNRESOLVED",
+              "INCOMPATIBLE",
+              "DEFERRED"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "artifact_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "retrieved_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "required_profiles": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "M2.2",
+                "M2.3",
+                "M2.4",
+                "M2.5",
+                "M2.6",
+                "M2.8"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "metadata_file": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "source",
+          "os",
+          "architecture",
+          "artifact_type",
+          "digest",
+          "platform_digest",
+          "verification_method",
+          "verification_source",
+          "evidence_sha256",
+          "compatibility_rationale",
+          "compatible",
+          "status",
+          "required",
+          "artifact_name",
+          "retrieved_at",
+          "required_profiles",
+          "metadata_file"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "uniqueItems": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "dependencies"
+  ],
+  "additionalProperties": false
+}

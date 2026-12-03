@@ -1,0 +1,62 @@
+{
+  "schema_version": "aegis.integration.composition.full-platform-exclusions/v1",
+  "images": [
+    {
+      "image": "ghcr.io/fluxcd/image-automation-controller:v1.2.5",
+      "locations": [
+        "flux/Deployment/image-automation-controller/containers/manager"
+      ]
+    },
+    {
+      "image": "ghcr.io/fluxcd/image-reflector-controller:v1.2.5",
+      "locations": [
+        "flux/Deployment/image-reflector-controller/containers/manager"
+      ]
+    },
+    {
+      "image": "ghcr.io/fluxcd/notification-controller:v1.9.4",
+      "locations": [
+        "flux/Deployment/notification-controller/containers/manager"
+      ]
+    },
+    {
+      "image": "quay.io/cilium/cilium-envoy:v1.37.5-1782911245-7cffc778c923f68a77954a53b1a98d6b5353f004@sha256:583057dd4f7d54cd41efff3c413aa0b148ac201f522e2c3336851fa89c78b039",
+      "locations": [
+        "cilium/full/DaemonSet/cilium-envoy.spec.template.spec.containers[0].image"
+      ]
+    },
+    {
+      "image": "quay.io/cilium/hubble-relay:v1.20.0@sha256:2ca16981c7eb98df0ba9c9d18896bb9ca628b5cbd40dc9801339f4741f91ee94",
+      "locations": [
+        "cilium/full/Deployment/hubble-relay.spec.template.spec.containers[0].image"
+      ]
+    },
+    {
+      "image": "reg.kyverno.io/kyverno/background-controller:v1.19.1",
+      "locations": [
+        "kyverno/full/Deployment/kyverno-background-controller.spec.template.spec.containers[0].image"
+      ]
+    },
+    {
+      "image": "reg.kyverno.io/kyverno/cleanup-controller:v1.19.1",
+      "locations": [
+        "kyverno/full/Deployment/kyverno-cleanup-controller.spec.template.spec.containers[0].image"
+      ]
+    },
+    {
+      "image": "reg.kyverno.io/kyverno/reports-controller:v1.19.1",
+      "locations": [
+        "kyverno/full/Deployment/kyverno-reports-controller.spec.template.spec.containers[0].image"
+      ]
+    }
+  ],
+  "flux_helm_required": true,
+  "flux_helm_rationale": "Approved option B explicitly retains helm-controller and production-derived Kyverno HelmRelease (security/kyverno/helmrelease.yaml). No M2 integration overlay exists yet. Helm is required by this selected architecture, not by GitRepository/Kustomization alone. A future all-pre-rendered architecture would require an explicit design decision, not silent controller removal.",
+  "render_counts": {
+    "cilium_minimal": 21,
+    "cilium_full": 34,
+    "kyverno_minimal": 49,
+    "kyverno_full": 80
+  },
+  "partial": true
+}

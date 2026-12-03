@@ -1,0 +1,12 @@
+{
+  "schema_version": "aegis.integration.resources/v1",
+  "units": "bytes",
+  "min_cpus": 4,
+  "min_memory_bytes": 10737418240,
+  "min_disk_bytes": 12884901888,
+  "max_incremental_disk_bytes": 9663676416,
+  "reserve_disk_bytes": 3221225472,
+  "max_evidence_bytes": 20971520,
+  "retention_days": 7,
+  "observation_max_age_seconds": 60
+}

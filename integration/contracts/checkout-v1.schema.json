@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nhatminh06/aegis/integration/contracts/checkout-v1.schema.json",
+  "type": "object",
+  "properties": {
+    "repository": {
+      "type": "string",
+      "minLength": 1
+    },
+    "commit": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "[0-9a-f]{40}"
+    },
+    "tree": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "[0-9a-f]{40}"
+    },
+    "clean": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "repository",
+    "commit",
+    "tree",
+    "clean"
+  ],
+  "additionalProperties": false
+}

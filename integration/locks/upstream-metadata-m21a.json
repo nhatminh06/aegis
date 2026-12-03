@@ -1,0 +1,1326 @@
+{
+  "schema_version": "aegis.integration.metadata/v1",
+  "retrieved_at": "2026-12-01T22:14:45Z",
+  "scope": "Public metadata and checksum-verified static rendering; no image layers or cryptographic verification",
+  "upstream": [
+    {
+      "name": "cilium-index.yaml",
+      "url": "https://helm.cilium.io/index.yaml",
+      "status": 200,
+      "sha256": "06cac7745bd625624b104196126b3ae48fd100b1505b1a05c06e92be75dfd410",
+      "retrieved_at": "2026-12-01T22:08:29.238372+00:00"
+    },
+    {
+      "name": "kyverno-index.yaml",
+      "url": "https://kyverno.github.io/kyverno/index.yaml",
+      "status": 200,
+      "sha256": "b76141fbac5599a20824dc1077873dc7e9aeb884491c1faff6da4d47b0dfb7e6",
+      "retrieved_at": "2026-12-01T22:08:16.949361+00:00"
+    },
+    {
+      "name": "kind-release.json",
+      "url": "https://api.github.com/repos/kubernetes-sigs/kind/releases/tags/v0.32.0",
+      "status": 200,
+      "sha256": "3b8a8aa6fee82cc3e73f37ffc68b7413f9f915a2de28fcfec798aaf35b62b166",
+      "retrieved_at": "2026-12-01T22:08:15.396775+00:00"
+    },
+    {
+      "name": "helm-release.json",
+      "url": "https://api.github.com/repos/helm/helm/releases/tags/v3.20.0",
+      "status": 200,
+      "sha256": "e33c093ef9408613a6861cea47d5e0c9d4211fd81edd555d21553c6a1ddf981d",
+      "retrieved_at": "2026-12-01T22:08:17.014521+00:00"
+    },
+    {
+      "name": "helm-checksum.txt",
+      "url": "https://get.helm.sh/helm-v3.20.0-linux-amd64.tar.gz.sha256sum",
+      "status": 200,
+      "sha256": "08694622d603a48cb43aa746289a2ae7c8a36b8e755b6e433432ba10a533a255",
+      "retrieved_at": "2026-12-01T22:08:15.521082+00:00"
+    },
+    {
+      "name": "helm.tar.gz",
+      "url": "https://get.helm.sh/helm-v3.20.0-linux-amd64.tar.gz",
+      "status": 200,
+      "sha256": "dbb4c8fc8e19d159d1a63dda8db655f9ffa4aac1b9a6b188b34a40957119b286",
+      "retrieved_at": "2026-12-01T22:08:17.170084+00:00"
+    },
+    {
+      "name": "helm-support.html",
+      "url": "https://helm.sh/docs/topics/version_skew/",
+      "status": 200,
+      "sha256": "86bc1390b3fc540270e7a3e29aa809cd509b204ccaef736a2f1465c3db686c64",
+      "retrieved_at": "2026-12-01T22:08:16.028750+00:00"
+    },
+    {
+      "name": "cilium-compat.html",
+      "url": "https://docs.cilium.io/en/v1.20/network/kubernetes/compatibility/",
+      "status": 200,
+      "sha256": "68b820f212b3ee7fa6a4ad5da7c89725434508fd85d33e6977fb7ee46c7baf43",
+      "retrieved_at": "2026-12-01T22:08:16.026884+00:00"
+    },
+    {
+      "name": "flux-release.json",
+      "url": "https://api.github.com/repos/fluxcd/flux2/releases/tags/v2.9.5",
+      "status": 200,
+      "sha256": "f0c33fb7b278fc35018da65c51a83343853afafd8da4544eb18b01e9998ab894",
+      "retrieved_at": "2026-12-01T22:08:16.491230+00:00"
+    },
+    {
+      "name": "kyverno-release.json",
+      "url": "https://api.github.com/repos/kyverno/kyverno/releases/tags/v1.19.1",
+      "status": 200,
+      "sha256": "4ba13d0c9410583e28c0d0f6d8f1dc81416f7355fcceff543e10c61063df4c09",
+      "retrieved_at": "2026-12-01T22:08:16.704072+00:00"
+    },
+    {
+      "name": "cilium.tgz",
+      "url": "https://helm.cilium.io/cilium-1.20.0.tgz",
+      "status": 200,
+      "sha256": "c5f013912360d1a334f44ef25f36da59ba3414cdb48f466ee12d0c4fdff27883",
+      "retrieved_at": "2026-12-01T22:08:43.859391+00:00"
+    },
+    {
+      "name": "kyverno.tgz",
+      "url": "https://kyverno.github.io/kyverno/kyverno-3.9.1.tgz",
+      "status": 200,
+      "sha256": "7b7fe51a431b5b133b0ce7eb9dcb222b6a37fb967c163223cf480054ad14d752",
+      "retrieved_at": "2026-12-01T22:08:50.053928+00:00"
+    }
+  ],
+  "registry": [
+    {
+      "name": "node",
+      "status": "VERIFIED_METADATA",
+      "digest": "sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
+      "platform_digest": "sha256:21c46cf61fd45873f89e6a1bfcba4b7904dffa84c2bec88aeeca9a0409af4725",
+      "artifact_type": "image-index",
+      "receipts": [
+        {
+          "url": "https://registry-1.docker.io/v2/kindest/node/manifests/sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
+          "reference": "sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
+          "digest": "sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
+          "file": "node-3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5.json",
+          "retrieved_at": "2026-12-01T22:08:47.291637+00:00",
+          "media_type": "application/vnd.docker.distribution.manifest.list.v2+json",
+          "descriptors": [
+            {
+              "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+              "size": 743,
+              "digest": "sha256:21c46cf61fd45873f89e6a1bfcba4b7904dffa84c2bec88aeeca9a0409af4725",
+              "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+              "size": 743,
+              "digest": "sha256:8d85371a247dc0fddce0d585d3de1ce40f2ee43f97fc0d0b6ee37b158771109e",
+              "platform": {
+                "architecture": "arm64",
+                "os": "linux"
+              }
+            }
+          ]
+        },
+        {
+          "url": "https://registry-1.docker.io/v2/kindest/node/manifests/sha256:21c46cf61fd45873f89e6a1bfcba4b7904dffa84c2bec88aeeca9a0409af4725",
+          "reference": "sha256:21c46cf61fd45873f89e6a1bfcba4b7904dffa84c2bec88aeeca9a0409af4725",
+          "digest": "sha256:21c46cf61fd45873f89e6a1bfcba4b7904dffa84c2bec88aeeca9a0409af4725",
+          "file": "node-21c46cf61fd45873f89e6a1bfcba4b7904dffa84c2bec88aeeca9a0409af4725.json",
+          "retrieved_at": "2026-12-01T22:08:47.578113+00:00",
+          "media_type": "application/vnd.docker.distribution.manifest.v2+json",
+          "descriptors": []
+        }
+      ]
+    },
+    {
+      "name": "cilium-agent",
+      "status": "VERIFIED_METADATA",
+      "digest": "sha256:383968cd5e8873f7976fa76aa6196045643558f4cc9518a207b9335cb24a0e93",
+      "platform_digest": "sha256:9a9fc73bb594bf2497955a481996c7a4ad146ee2e142152c3890dea10ad6d3c5",
+      "artifact_type": "image-index",
+      "receipts": [
+        {
+          "url": "https://quay.io/v2/cilium/cilium/manifests/v1.20.0",
+          "reference": "v1.20.0",
+          "digest": "sha256:383968cd5e8873f7976fa76aa6196045643558f4cc9518a207b9335cb24a0e93",
+          "file": "cilium-agent-383968cd5e8873f7976fa76aa6196045643558f4cc9518a207b9335cb24a0e93.json",
+          "retrieved_at": "2026-12-01T22:08:47.264981+00:00",
+          "media_type": "application/vnd.oci.image.index.v1+json",
+          "descriptors": [
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:9a9fc73bb594bf2497955a481996c7a4ad146ee2e142152c3890dea10ad6d3c5",
+              "size": 1247,
+              "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:83d97d660cc13e78f6a45c144ac08b5425690dfabdb726fc1309303d7b05fc71",
+              "size": 1247,
+              "platform": {
+                "architecture": "arm64",
+                "os": "linux"
+              }
+            }
+          ]
+        },
+        {
+          "url": "https://quay.io/v2/cilium/cilium/manifests/sha256:9a9fc73bb594bf2497955a481996c7a4ad146ee2e142152c3890dea10ad6d3c5",
+          "reference": "sha256:9a9fc73bb594bf2497955a481996c7a4ad146ee2e142152c3890dea10ad6d3c5",
+          "digest": "sha256:9a9fc73bb594bf2497955a481996c7a4ad146ee2e142152c3890dea10ad6d3c5",
+          "file": "cilium-agent-9a9fc73bb594bf2497955a481996c7a4ad146ee2e142152c3890dea10ad6d3c5.json",
+          "retrieved_at": "2026-12-01T22:08:47.825067+00:00",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "descriptors": []
+        }
+      ]
+    },
+    {
+      "name": "cilium-operator",
+      "status": "VERIFIED_METADATA",
+      "digest": "sha256:80744a8cc7c91c2f9e6347629406844eb35d79b30a732c6d41c15b17232a74f3",
+      "platform_digest": "sha256:79e630e3f5e2344a2c352d341a619c1cb7fbe874cadcfe244edf032d62d037c2",
+      "artifact_type": "image-index",
+      "receipts": [
+        {
+          "url": "https://quay.io/v2/cilium/operator-generic/manifests/v1.20.0",
+          "reference": "v1.20.0",
+          "digest": "sha256:80744a8cc7c91c2f9e6347629406844eb35d79b30a732c6d41c15b17232a74f3",
+          "file": "cilium-operator-80744a8cc7c91c2f9e6347629406844eb35d79b30a732c6d41c15b17232a74f3.json",
+          "retrieved_at": "2026-12-01T22:08:46.205482+00:00",
+          "media_type": "application/vnd.oci.image.index.v1+json",
+          "descriptors": [
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:79e630e3f5e2344a2c352d341a619c1cb7fbe874cadcfe244edf032d62d037c2",
+              "size": 1243,
+              "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:3704826ca7671fb1a4732350e937b46aa21087195454ad5a0f2007f8e61e885e",
+              "size": 1243,
+              "platform": {
+                "architecture": "arm64",
+                "os": "linux"
+              }
+            }
+          ]
+        },
+        {
+          "url": "https://quay.io/v2/cilium/operator-generic/manifests/sha256:79e630e3f5e2344a2c352d341a619c1cb7fbe874cadcfe244edf032d62d037c2",
+          "reference": "sha256:79e630e3f5e2344a2c352d341a619c1cb7fbe874cadcfe244edf032d62d037c2",
+          "digest": "sha256:79e630e3f5e2344a2c352d341a619c1cb7fbe874cadcfe244edf032d62d037c2",
+          "file": "cilium-operator-79e630e3f5e2344a2c352d341a619c1cb7fbe874cadcfe244edf032d62d037c2.json",
+          "retrieved_at": "2026-12-01T22:08:47.052842+00:00",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "descriptors": []
+        }
+      ]
+    },
+    {
+      "name": "flux-source",
+      "status": "VERIFIED_METADATA",
+      "digest": "sha256:6f20d232d596a758c923d2861f23511718fc303b8a2e36a1434a7c736b9f4268",
+      "platform_digest": "sha256:b2ac269f9d13d82514bcbf0e7057a4ae1d98504058b9353cead7e2452a64384f",
+      "artifact_type": "image-index",
+      "receipts": [
+        {
+          "url": "https://ghcr.io/v2/fluxcd/source-controller/manifests/v1.9.5",
+          "reference": "v1.9.5",
+          "digest": "sha256:6f20d232d596a758c923d2861f23511718fc303b8a2e36a1434a7c736b9f4268",
+          "file": "flux-source-6f20d232d596a758c923d2861f23511718fc303b8a2e36a1434a7c736b9f4268.json",
+          "retrieved_at": "2026-12-01T22:08:48.688609+00:00",
+          "media_type": "application/vnd.oci.image.index.v1+json",
+          "descriptors": [
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:b2ac269f9d13d82514bcbf0e7057a4ae1d98504058b9353cead7e2452a64384f",
+              "size": 865,
+              "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:8e669bcb7ebd386806bb06e8e0cf3da2cc975482d583962900e3bc286f90a85f",
+              "size": 865,
+              "platform": {
+                "architecture": "arm",
+                "os": "linux",
+                "variant": "v7"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:604035ff6c777e5b977f9c1d192852609b8ab6cfd8c6d6accd0ee27ac473bb55",
+              "size": 865,
+              "platform": {
+                "architecture": "arm64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:dd91afab8a057078cf36c499622864f07cd054b2cf4d0c88ae62b98818c7dbcb",
+              "size": 1110,
+              "annotations": {
+                "vnd.docker.reference.digest": "sha256:b2ac269f9d13d82514bcbf0e7057a4ae1d98504058b9353cead7e2452a64384f",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:c61f9194841070bff40970af90822580ec819d45aec47c6ebc1d0aecbe6ad2f1",
+              "size": 1110,
+              "annotations": {
+                "vnd.docker.reference.digest": "sha256:8e669bcb7ebd386806bb06e8e0cf3da2cc975482d583962900e3bc286f90a85f",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:d592b7b67018c5fe76c12862b8b05e7b77c53efa8b714bccba6805075c79856c",
+              "size": 1110,
+              "annotations": {
+                "vnd.docker.reference.digest": "sha256:604035ff6c777e5b977f9c1d192852609b8ab6cfd8c6d6accd0ee27ac473bb55",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              }
+            }
+          ]
+        },
+        {
+          "url": "https://ghcr.io/v2/fluxcd/source-controller/manifests/sha256:b2ac269f9d13d82514bcbf0e7057a4ae1d98504058b9353cead7e2452a64384f",
+          "reference": "sha256:b2ac269f9d13d82514bcbf0e7057a4ae1d98504058b9353cead7e2452a64384f",
+          "digest": "sha256:b2ac269f9d13d82514bcbf0e7057a4ae1d98504058b9353cead7e2452a64384f",
+          "file": "flux-source-b2ac269f9d13d82514bcbf0e7057a4ae1d98504058b9353cead7e2452a64384f.json",
+          "retrieved_at": "2026-12-01T22:08:48.958728+00:00",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "descriptors": []
+        }
+      ]
+    },
+    {
+      "name": "flux-kustomize",
+      "status": "VERIFIED_METADATA",
+      "digest": "sha256:a3a955eb2bc432c2eaa94d2d3714e3beae7fdf17586fd23aadf71ab597ac3339",
+      "platform_digest": "sha256:ed11ebded23c9e9fe475f7d54b08cc34697e8f01bcd5cfd144fd5aef7b5d8f0d",
+      "artifact_type": "image-index",
+      "receipts": [
+        {
+          "url": "https://ghcr.io/v2/fluxcd/kustomize-controller/manifests/v1.9.5",
+          "reference": "v1.9.5",
+          "digest": "sha256:a3a955eb2bc432c2eaa94d2d3714e3beae7fdf17586fd23aadf71ab597ac3339",
+          "file": "flux-kustomize-a3a955eb2bc432c2eaa94d2d3714e3beae7fdf17586fd23aadf71ab597ac3339.json",
+          "retrieved_at": "2026-12-01T22:08:46.682833+00:00",
+          "media_type": "application/vnd.oci.image.index.v1+json",
+          "descriptors": [
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:ed11ebded23c9e9fe475f7d54b08cc34697e8f01bcd5cfd144fd5aef7b5d8f0d",
+              "size": 867,
+              "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:ffe32d41b25e672d63306d6f7817fee5db2d2550814296d9e2c675e0b5cd7183",
+              "size": 867,
+              "platform": {
+                "architecture": "arm",
+                "os": "linux",
+                "variant": "v7"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:5d4e2fd9ac7310e2590b08cbe5d326e601c2d1c27f46a0819fb7d4e321490d9a",
+              "size": 867,
+              "platform": {
+                "architecture": "arm64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:6a8c28dff4618bef11225a3e0a32b0e9ff9d09d0e9591a21607efa440aa7fbdb",
+              "size": 1110,
+              "annotations": {
+                "vnd.docker.reference.digest": "sha256:ed11ebded23c9e9fe475f7d54b08cc34697e8f01bcd5cfd144fd5aef7b5d8f0d",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:a52ce31244591273f03b4bcd2d16423fe9daba0ef92d36d344c0eb562135a7b7",
+              "size": 1110,
+              "annotations": {
+                "vnd.docker.reference.digest": "sha256:ffe32d41b25e672d63306d6f7817fee5db2d2550814296d9e2c675e0b5cd7183",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:6db10701a957fbc5bd5df68d42a3b1b5157db5b2fdf44278f7c57e57f617c5cd",
+              "size": 1110,
+              "annotations": {
+                "vnd.docker.reference.digest": "sha256:5d4e2fd9ac7310e2590b08cbe5d326e601c2d1c27f46a0819fb7d4e321490d9a",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              }
+            }
+          ]
+        },
+        {
+          "url": "https://ghcr.io/v2/fluxcd/kustomize-controller/manifests/sha256:ed11ebded23c9e9fe475f7d54b08cc34697e8f01bcd5cfd144fd5aef7b5d8f0d",
+          "reference": "sha256:ed11ebded23c9e9fe475f7d54b08cc34697e8f01bcd5cfd144fd5aef7b5d8f0d",
+          "digest": "sha256:ed11ebded23c9e9fe475f7d54b08cc34697e8f01bcd5cfd144fd5aef7b5d8f0d",
+          "file": "flux-kustomize-ed11ebded23c9e9fe475f7d54b08cc34697e8f01bcd5cfd144fd5aef7b5d8f0d.json",
+          "retrieved_at": "2026-12-01T22:08:47.353855+00:00",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "descriptors": []
+        }
+      ]
+    },
+    {
+      "name": "flux-helm",
+      "status": "VERIFIED_METADATA",
+      "digest": "sha256:8ff15409e46d354338045f483d58ca9cb35dffa2f87e4addd1f5eba1e6a9175f",
+      "platform_digest": "sha256:2ba739b5c0df833dcd463fc1984673f506a5fd0aff64c2f8b28d528b0796f066",
+      "artifact_type": "image-index",
+      "receipts": [
+        {
+          "url": "https://ghcr.io/v2/fluxcd/helm-controller/manifests/v1.6.4",
+          "reference": "v1.6.4",
+          "digest": "sha256:8ff15409e46d354338045f483d58ca9cb35dffa2f87e4addd1f5eba1e6a9175f",
+          "file": "flux-helm-8ff15409e46d354338045f483d58ca9cb35dffa2f87e4addd1f5eba1e6a9175f.json",
+          "retrieved_at": "2026-12-01T22:08:49.227566+00:00",
+          "media_type": "application/vnd.oci.image.index.v1+json",
+          "descriptors": [
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:2ba739b5c0df833dcd463fc1984673f506a5fd0aff64c2f8b28d528b0796f066",
+              "size": 865,
+              "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:03dfbaa2d080c58d34b102cb91aca64c0bec50aa0bbd58c21cc03841a3586d39",
+              "size": 865,
+              "platform": {
+                "architecture": "arm",
+                "os": "linux",
+                "variant": "v7"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:306bb5a9f47a79a525b5592e6656b910dd0dd19f80604bbb5ee791e89dcd0c26",
+              "size": 865,
+              "platform": {
+                "architecture": "arm64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:113df23ed85922e7b5764b634267acbf80ee2e3eeb083d8bc84bec5fba52290e",
+              "size": 1110,
+              "annotations": {
+                "vnd.docker.reference.digest": "sha256:2ba739b5c0df833dcd463fc1984673f506a5fd0aff64c2f8b28d528b0796f066",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:a1c3701f80258d2c5d7c5c32325f945d74e882bc1a04d968252479180a08de98",
+              "size": 1110,
+              "annotations": {
+                "vnd.docker.reference.digest": "sha256:03dfbaa2d080c58d34b102cb91aca64c0bec50aa0bbd58c21cc03841a3586d39",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:4cd98ebdd432c0e66f100d19834d0e4ffe14f7092139cd3a012427c20d3cf465",
+              "size": 1110,
+              "annotations": {
+                "vnd.docker.reference.digest": "sha256:306bb5a9f47a79a525b5592e6656b910dd0dd19f80604bbb5ee791e89dcd0c26",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              }
+            }
+          ]
+        },
+        {
+          "url": "https://ghcr.io/v2/fluxcd/helm-controller/manifests/sha256:2ba739b5c0df833dcd463fc1984673f506a5fd0aff64c2f8b28d528b0796f066",
+          "reference": "sha256:2ba739b5c0df833dcd463fc1984673f506a5fd0aff64c2f8b28d528b0796f066",
+          "digest": "sha256:2ba739b5c0df833dcd463fc1984673f506a5fd0aff64c2f8b28d528b0796f066",
+          "file": "flux-helm-2ba739b5c0df833dcd463fc1984673f506a5fd0aff64c2f8b28d528b0796f066.json",
+          "retrieved_at": "2026-12-01T22:08:49.569806+00:00",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "descriptors": []
+        }
+      ]
+    },
+    {
+      "name": "kyverno-admission",
+      "status": "VERIFIED_METADATA",
+      "digest": "sha256:b31d8511ae5fd6010e2a01ea72ebae08eb82fa51d91af14a1d9fe989949b4edb",
+      "platform_digest": "sha256:8040e9f566cc643a814e97abe9341b777824e1fbd789cd6a93b5f4dd2b2da8fd",
+      "artifact_type": "image-index",
+      "receipts": [
+        {
+          "url": "https://reg.kyverno.io/v2/kyverno/kyverno/manifests/v1.19.1",
+          "reference": "v1.19.1",
+          "digest": "sha256:b31d8511ae5fd6010e2a01ea72ebae08eb82fa51d91af14a1d9fe989949b4edb",
+          "file": "kyverno-admission-b31d8511ae5fd6010e2a01ea72ebae08eb82fa51d91af14a1d9fe989949b4edb.json",
+          "retrieved_at": "2026-12-01T22:11:10.305071+00:00",
+          "media_type": "application/vnd.oci.image.index.v1+json",
+          "descriptors": [
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1243,
+              "digest": "sha256:8040e9f566cc643a814e97abe9341b777824e1fbd789cd6a93b5f4dd2b2da8fd",
+              "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1243,
+              "digest": "sha256:2900cf5875444031582d00f7822b98aaf990bbca025f38de838b0bb3c554279f",
+              "platform": {
+                "architecture": "arm",
+                "os": "linux",
+                "variant": "v7"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1243,
+              "digest": "sha256:befb22f62c32e1ba416d3d3a0d0db8731db339a39e30f2dfa8af47338ecd75d3",
+              "platform": {
+                "architecture": "arm64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1243,
+              "digest": "sha256:5d86091c3e97e8d51c9dc90ebf72c340f85927808e172f9078cfb6c0758e5304",
+              "platform": {
+                "architecture": "ppc64le",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1243,
+              "digest": "sha256:88451c308eaa9d5cbf15f400e3dfa0b764bb7e1d386322a8ab46ddcd8a8c9cf1",
+              "platform": {
+                "architecture": "s390x",
+                "os": "linux"
+              }
+            }
+          ]
+        },
+        {
+          "url": "https://reg.kyverno.io/v2/kyverno/kyverno/manifests/sha256:8040e9f566cc643a814e97abe9341b777824e1fbd789cd6a93b5f4dd2b2da8fd",
+          "reference": "sha256:8040e9f566cc643a814e97abe9341b777824e1fbd789cd6a93b5f4dd2b2da8fd",
+          "digest": "sha256:8040e9f566cc643a814e97abe9341b777824e1fbd789cd6a93b5f4dd2b2da8fd",
+          "file": "kyverno-admission-8040e9f566cc643a814e97abe9341b777824e1fbd789cd6a93b5f4dd2b2da8fd.json",
+          "retrieved_at": "2026-12-01T22:11:11.946302+00:00",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "descriptors": []
+        }
+      ]
+    },
+    {
+      "name": "kyverno-init",
+      "status": "VERIFIED_METADATA",
+      "digest": "sha256:c25c47461f06f2845a48c319ae86fbbc1730a7b9ed5b701889c9dc1f9ee94b09",
+      "platform_digest": "sha256:69a45a3db7c31216938e1988d133742573e8be4354c53af4bac956016d31d8cd",
+      "artifact_type": "image-index",
+      "receipts": [
+        {
+          "url": "https://reg.kyverno.io/v2/kyverno/kyvernopre/manifests/v1.19.1",
+          "reference": "v1.19.1",
+          "digest": "sha256:c25c47461f06f2845a48c319ae86fbbc1730a7b9ed5b701889c9dc1f9ee94b09",
+          "file": "kyverno-init-c25c47461f06f2845a48c319ae86fbbc1730a7b9ed5b701889c9dc1f9ee94b09.json",
+          "retrieved_at": "2026-12-01T22:11:10.322406+00:00",
+          "media_type": "application/vnd.oci.image.index.v1+json",
+          "descriptors": [
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1246,
+              "digest": "sha256:69a45a3db7c31216938e1988d133742573e8be4354c53af4bac956016d31d8cd",
+              "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1246,
+              "digest": "sha256:d0f1afd24e5f4c2bce9b3e9e5b78d77f4373c49651d4c759095278c4da33407a",
+              "platform": {
+                "architecture": "arm",
+                "os": "linux",
+                "variant": "v7"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1246,
+              "digest": "sha256:9ba91bfb01e5723a7f7e1ce355965f152ec9bc1f15e9fc998cbfb6221ba7fb9a",
+              "platform": {
+                "architecture": "arm64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1246,
+              "digest": "sha256:0906f2b6313d903cfca2c7cd929f221e48a4067283bee8f02a5dc6fe70dec8cb",
+              "platform": {
+                "architecture": "ppc64le",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1246,
+              "digest": "sha256:6cb4a5a6212b9ff4beccb65c52676001c58f1d9c3d07d5dfd8b01198a817f168",
+              "platform": {
+                "architecture": "s390x",
+                "os": "linux"
+              }
+            }
+          ]
+        },
+        {
+          "url": "https://reg.kyverno.io/v2/kyverno/kyvernopre/manifests/sha256:69a45a3db7c31216938e1988d133742573e8be4354c53af4bac956016d31d8cd",
+          "reference": "sha256:69a45a3db7c31216938e1988d133742573e8be4354c53af4bac956016d31d8cd",
+          "digest": "sha256:69a45a3db7c31216938e1988d133742573e8be4354c53af4bac956016d31d8cd",
+          "file": "kyverno-init-69a45a3db7c31216938e1988d133742573e8be4354c53af4bac956016d31d8cd.json",
+          "retrieved_at": "2026-12-01T22:11:11.755406+00:00",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "descriptors": []
+        }
+      ]
+    },
+    {
+      "name": "network-probe",
+      "status": "VERIFIED_METADATA",
+      "digest": "sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec",
+      "platform_digest": "sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4",
+      "artifact_type": "image-index",
+      "receipts": [
+        {
+          "url": "https://registry-1.docker.io/v2/library/busybox/manifests/1.37.0",
+          "reference": "1.37.0",
+          "digest": "sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec",
+          "file": "network-probe-a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec.json",
+          "retrieved_at": "2026-12-01T22:08:51.647461+00:00",
+          "media_type": "application/vnd.oci.image.index.v1+json",
+          "descriptors": [
+            {
+              "annotations": {
+                "com.docker.official-images.bashbrew.arch": "amd64",
+                "org.opencontainers.image.base.name": "scratch",
+                "org.opencontainers.image.created": "2026-09-08T23:04:09Z",
+                "org.opencontainers.image.revision": "066dbf90090ab2dbb905310fac2fa10ea39a7ba6",
+                "org.opencontainers.image.source": "https://github.com/docker-library/busybox.git",
+                "org.opencontainers.image.url": "https://hub.docker.com/_/busybox",
+                "org.opencontainers.image.version": "1.37.0-glibc"
+              },
+              "digest": "sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4",
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+              },
+              "size": 610
+            },
+            {
+              "annotations": {
+                "com.docker.official-images.bashbrew.arch": "amd64",
+                "vnd.docker.reference.digest": "sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "digest": "sha256:4c1f36753ad7ca27822b3caf7fa5ecb469b9a7ac64103b1d8bb5b0f286ea78f3",
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              },
+              "size": 559
+            },
+            {
+              "annotations": {
+                "com.docker.official-images.bashbrew.arch": "arm32v5",
+                "org.opencontainers.image.base.name": "scratch",
+                "org.opencontainers.image.created": "2026-09-08T23:04:09Z",
+                "org.opencontainers.image.revision": "98b8d3dcaae19060244c7efe41002d5ac989590c",
+                "org.opencontainers.image.source": "https://github.com/docker-library/busybox.git",
+                "org.opencontainers.image.url": "https://hub.docker.com/_/busybox",
+                "org.opencontainers.image.version": "1.37.0-glibc"
+              },
+              "digest": "sha256:88132f86ce62d9462471f3758c3080ee2709b782ece90f847f8c09b6fafc2bf7",
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "platform": {
+                "architecture": "arm",
+                "os": "linux",
+                "variant": "v5"
+              },
+              "size": 610
+            },
+            {
+              "annotations": {
+                "com.docker.official-images.bashbrew.arch": "arm32v5",
+                "vnd.docker.reference.digest": "sha256:88132f86ce62d9462471f3758c3080ee2709b782ece90f847f8c09b6fafc2bf7",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "digest": "sha256:8c65029ccb063b50c7d99c3385df7a6f6ca8758c46a781c65f992576f19e75bd",
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              },
+              "size": 559
+            },
+            {
+              "annotations": {
+                "com.docker.official-images.bashbrew.arch": "arm32v6",
+                "org.opencontainers.image.base.name": "scratch",
+                "org.opencontainers.image.created": "2026-10-27T01:06:59Z",
+                "org.opencontainers.image.revision": "8ac3442552ef4af81b366361bed845f9cd80c35d",
+                "org.opencontainers.image.source": "https://github.com/docker-library/busybox.git",
+                "org.opencontainers.image.url": "https://hub.docker.com/_/busybox",
+                "org.opencontainers.image.version": "1.37.0-musl"
+              },
+              "digest": "sha256:6d857b42a8c6cec7daeb9ec3e3232960a79e424a1f9f919eb09886f731415d37",
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "platform": {
+                "architecture": "arm",
+                "os": "linux",
+                "variant": "v6"
+              },
+              "size": 608
+            },
+            {
+              "annotations": {
+                "com.docker.official-images.bashbrew.arch": "arm32v7",
+                "org.opencontainers.image.base.name": "scratch",
+                "org.opencontainers.image.created": "2026-09-08T23:04:09Z",
+                "org.opencontainers.image.revision": "00b331050fbeb638579951c8360998e131c68f28",
+                "org.opencontainers.image.source": "https://github.com/docker-library/busybox.git",
+                "org.opencontainers.image.url": "https://hub.docker.com/_/busybox",
+                "org.opencontainers.image.version": "1.37.0-glibc"
+              },
+              "digest": "sha256:91aa2a66a996afa9821eed6758ed0489ee891c50f4b8940b7b3db500b79f029f",
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "platform": {
+                "architecture": "arm",
+                "os": "linux",
+                "variant": "v7"
+              },
+              "size": 610
+            },
+            {
+              "annotations": {
+                "com.docker.official-images.bashbrew.arch": "arm32v7",
+                "vnd.docker.reference.digest": "sha256:91aa2a66a996afa9821eed6758ed0489ee891c50f4b8940b7b3db500b79f029f",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "digest": "sha256:279b93ed4487cad22ab549f54a184788ceff616b149fa61b84adc3b62cfd440c",
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              },
+              "size": 559
+            },
+            {
+              "annotations": {
+                "com.docker.official-images.bashbrew.arch": "arm64v8",
+                "org.opencontainers.image.base.name": "scratch",
+                "org.opencontainers.image.created": "2026-09-08T23:04:09Z",
+                "org.opencontainers.image.revision": "b6edf7d5c5200d629d7c3f7758293a3675471dde",
+                "org.opencontainers.image.source": "https://github.com/docker-library/busybox.git",
+                "org.opencontainers.image.url": "https://hub.docker.com/_/busybox",
+                "org.opencontainers.image.version": "1.37.0-glibc"
+              },
+              "digest": "sha256:d82c2ab94640ded77cf76514ce6a84870761105058a4a9e51b05a8a79be97a6c",
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "platform": {
+                "architecture": "arm64",
+                "os": "linux",
+                "variant": "v8"
+              },
+              "size": 610
+            },
+            {
+              "annotations": {
+                "com.docker.official-images.bashbrew.arch": "arm64v8",
+                "vnd.docker.reference.digest": "sha256:d82c2ab94640ded77cf76514ce6a84870761105058a4a9e51b05a8a79be97a6c",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "digest": "sha256:280c63bbb0cd39cb8ec327889b13ef50050d280e8e3b34fbf39d371a626ac02b",
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              },
+              "size": 559
+            },
+            {
+              "annotations": {
+                "com.docker.official-images.bashbrew.arch": "i386",
+                "org.opencontainers.image.base.name": "scratch",
+                "org.opencontainers.image.created": "2026-09-08T23:04:09Z",
+                "org.opencontainers.image.revision": "bdd6d5bbdccee14b4201630ba03454203e27d1d3",
+                "org.opencontainers.image.source": "https://github.com/docker-library/busybox.git",
+                "org.opencontainers.image.url": "https://hub.docker.com/_/busybox",
+                "org.opencontainers.image.version": "1.37.0-glibc"
+              },
+              "digest": "sha256:a88c21a22c5ddc9dada27459a93cfa69dd1d155578f8e8664d451854accb3e79",
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "platform": {
+                "architecture": "386",
+                "os": "linux"
+              },
+              "size": 610
+            },
+            {
+              "annotations": {
+                "com.docker.official-images.bashbrew.arch": "i386",
+                "vnd.docker.reference.digest": "sha256:a88c21a22c5ddc9dada27459a93cfa69dd1d155578f8e8664d451854accb3e79",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "digest": "sha256:a0706161519106ac9e227836f0f943f02517b76505648f2c68c5c290682166d7",
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              },
+              "size": 559
+            },
+            {
+              "annotations": {
+                "com.docker.official-images.bashbrew.arch": "ppc64le",
+                "org.opencontainers.image.base.name": "scratch",
+                "org.opencontainers.image.created": "2026-09-08T23:04:09Z",
+                "org.opencontainers.image.revision": "6e5781318fdd5e1400daa6661f3e8bda8b85f390",
+                "org.opencontainers.image.source": "https://github.com/docker-library/busybox.git",
+                "org.opencontainers.image.url": "https://hub.docker.com/_/busybox",
+                "org.opencontainers.image.version": "1.37.0-glibc"
+              },
+              "digest": "sha256:025d95c7d9b648f6202fabbd9a33182fcbac04164069078e6fe3702bd2450283",
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "platform": {
+                "architecture": "ppc64le",
+                "os": "linux"
+              },
+              "size": 610
+            },
+            {
+              "annotations": {
+                "com.docker.official-images.bashbrew.arch": "ppc64le",
+                "vnd.docker.reference.digest": "sha256:025d95c7d9b648f6202fabbd9a33182fcbac04164069078e6fe3702bd2450283",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "digest": "sha256:6fb3f83a41e6d11698b0dcb4e856214fd247042f348237e3b63e698368dea448",
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              },
+              "size": 559
+            },
+            {
+              "annotations": {
+                "com.docker.official-images.bashbrew.arch": "riscv64",
+                "org.opencontainers.image.base.name": "scratch",
+                "org.opencontainers.image.created": "2026-09-08T23:04:09Z",
+                "org.opencontainers.image.revision": "cb64779ccb8db12059f711141b6b1e67f6e2c580",
+                "org.opencontainers.image.source": "https://github.com/docker-library/busybox.git",
+                "org.opencontainers.image.url": "https://hub.docker.com/_/busybox",
+                "org.opencontainers.image.version": "1.37.0-glibc"
+              },
+              "digest": "sha256:be2e8702261d743f7b1ba1b1cb4499927664d7a82baedf87564306426dda680a",
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "platform": {
+                "architecture": "riscv64",
+                "os": "linux"
+              },
+              "size": 610
+            },
+            {
+              "annotations": {
+                "com.docker.official-images.bashbrew.arch": "riscv64",
+                "vnd.docker.reference.digest": "sha256:be2e8702261d743f7b1ba1b1cb4499927664d7a82baedf87564306426dda680a",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "digest": "sha256:fedb281243849349c260d6df90fb2e4b4678e598a40119bc8aff0c63fc271b0f",
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              },
+              "size": 559
+            },
+            {
+              "annotations": {
+                "com.docker.official-images.bashbrew.arch": "s390x",
+                "org.opencontainers.image.base.name": "scratch",
+                "org.opencontainers.image.created": "2026-09-08T23:04:09Z",
+                "org.opencontainers.image.revision": "8b4d2482716221b788fa1f00e0fdc5c496669843",
+                "org.opencontainers.image.source": "https://github.com/docker-library/busybox.git",
+                "org.opencontainers.image.url": "https://hub.docker.com/_/busybox",
+                "org.opencontainers.image.version": "1.37.0-glibc"
+              },
+              "digest": "sha256:7f0d4675ec87f3f46c04f2285079906361c789390de0917d850a9d253fffd2aa",
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "platform": {
+                "architecture": "s390x",
+                "os": "linux"
+              },
+              "size": 610
+            },
+            {
+              "annotations": {
+                "com.docker.official-images.bashbrew.arch": "s390x",
+                "vnd.docker.reference.digest": "sha256:7f0d4675ec87f3f46c04f2285079906361c789390de0917d850a9d253fffd2aa",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "digest": "sha256:4680953cb4fcd19d321188c2d5ff6712a01124e90c6e06b21a18fcceeec54fbb",
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              },
+              "size": 559
+            }
+          ]
+        },
+        {
+          "url": "https://registry-1.docker.io/v2/library/busybox/manifests/sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4",
+          "reference": "sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4",
+          "digest": "sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4",
+          "file": "network-probe-66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4.json",
+          "retrieved_at": "2026-12-01T22:08:51.841389+00:00",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "descriptors": []
+        }
+      ]
+    },
+    {
+      "name": "aegis-api",
+      "status": "VERIFIED_METADATA",
+      "digest": "sha256:71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77",
+      "platform_digest": "sha256:44b88ac858c7d43a02a3f7f9275e6b082a8bc65b11d41afde50725c5c6eac519",
+      "artifact_type": "image-index",
+      "receipts": [
+        {
+          "url": "https://ghcr.io/v2/nhatminh06/aegis-api/manifests/sha256:71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77",
+          "reference": "sha256:71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77",
+          "digest": "sha256:71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77",
+          "file": "aegis-api-71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77.json",
+          "retrieved_at": "2026-12-01T22:08:49.979948+00:00",
+          "media_type": "application/vnd.oci.image.index.v1+json",
+          "descriptors": [
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:44b88ac858c7d43a02a3f7f9275e6b082a8bc65b11d41afde50725c5c6eac519",
+              "size": 2747,
+              "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:621ff2be8a0a0ab0b39d99c44b68d97f9c49c43fc33c9165dc2f604a347422dd",
+              "size": 2747,
+              "platform": {
+                "architecture": "arm64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:8bd404c7b93add659cb018b4b66a539b393fb3f83c11122a2ca4ab458dc15321",
+              "size": 838,
+              "annotations": {
+                "vnd.docker.reference.digest": "sha256:44b88ac858c7d43a02a3f7f9275e6b082a8bc65b11d41afde50725c5c6eac519",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "digest": "sha256:fbf3383d806f88c3645eda0b59bd226cedd450b9bbc3a0b5dc6cac38ae43f877",
+              "size": 838,
+              "annotations": {
+                "vnd.docker.reference.digest": "sha256:621ff2be8a0a0ab0b39d99c44b68d97f9c49c43fc33c9165dc2f604a347422dd",
+                "vnd.docker.reference.type": "attestation-manifest"
+              },
+              "platform": {
+                "architecture": "unknown",
+                "os": "unknown"
+              }
+            }
+          ]
+        },
+        {
+          "url": "https://ghcr.io/v2/nhatminh06/aegis-api/manifests/sha256:44b88ac858c7d43a02a3f7f9275e6b082a8bc65b11d41afde50725c5c6eac519",
+          "reference": "sha256:44b88ac858c7d43a02a3f7f9275e6b082a8bc65b11d41afde50725c5c6eac519",
+          "digest": "sha256:44b88ac858c7d43a02a3f7f9275e6b082a8bc65b11d41afde50725c5c6eac519",
+          "file": "aegis-api-44b88ac858c7d43a02a3f7f9275e6b082a8bc65b11d41afde50725c5c6eac519.json",
+          "retrieved_at": "2026-12-01T22:08:51.502533+00:00",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "descriptors": []
+        }
+      ]
+    },
+    {
+      "name": "signature-current",
+      "status": "VERIFIED_METADATA",
+      "digest": "sha256:641f7a5c5cdcc95b25e0b563764675d1aa4b4f175935a79cc807466f22ce5405",
+      "platform_digest": null,
+      "artifact_type": "image-manifest",
+      "receipts": [
+        {
+          "url": "https://ghcr.io/v2/nhatminh06/aegis-api/manifests/sha256-71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77.sig",
+          "reference": "sha256-71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77.sig",
+          "digest": "sha256:641f7a5c5cdcc95b25e0b563764675d1aa4b4f175935a79cc807466f22ce5405",
+          "file": "signature-current-641f7a5c5cdcc95b25e0b563764675d1aa4b4f175935a79cc807466f22ce5405.json",
+          "retrieved_at": "2026-12-01T22:08:50.808652+00:00",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "descriptors": []
+        }
+      ]
+    },
+    {
+      "name": "signature-historical",
+      "status": "VERIFIED_METADATA",
+      "digest": "sha256:50b236c6cdb5bf0320ad965cd0610b428d614fd7e57f41be650e044cd3f9e7c7",
+      "platform_digest": null,
+      "artifact_type": "image-manifest",
+      "receipts": [
+        {
+          "url": "https://ghcr.io/v2/nhatminh06/aegis-api/manifests/sha256-63571b7666b670a56e622f446c0a704f47f724c0ad53ea4f137537b948002c00.sig",
+          "reference": "sha256-63571b7666b670a56e622f446c0a704f47f724c0ad53ea4f137537b948002c00.sig",
+          "digest": "sha256:50b236c6cdb5bf0320ad965cd0610b428d614fd7e57f41be650e044cd3f9e7c7",
+          "file": "signature-historical-50b236c6cdb5bf0320ad965cd0610b428d614fd7e57f41be650e044cd3f9e7c7.json",
+          "retrieved_at": "2026-12-01T22:08:52.327140+00:00",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "descriptors": []
+        }
+      ]
+    },
+    {
+      "name": "signature-child",
+      "status": "UNRESOLVED",
+      "error": "HTTP Error 404: Not Found",
+      "receipts": []
+    },
+    {
+      "name": "kyverno-migration",
+      "status": "VERIFIED_METADATA",
+      "digest": "sha256:ced7b2be0b04250cabfe695f15307f69eb715fe23234816388af4f3812915b2a",
+      "platform_digest": "sha256:2fc27b9b52bc976781462b7f4db741fd73d03db39ef29923c2b5d131950751df",
+      "artifact_type": "image-index",
+      "receipts": [
+        {
+          "url": "https://reg.kyverno.io/v2/kyverno/kyverno-cli/manifests/v1.19.1",
+          "reference": "v1.19.1",
+          "digest": "sha256:ced7b2be0b04250cabfe695f15307f69eb715fe23234816388af4f3812915b2a",
+          "file": "kyverno-migration-ced7b2be0b04250cabfe695f15307f69eb715fe23234816388af4f3812915b2a.json",
+          "retrieved_at": "2026-12-01T22:11:10.302752+00:00",
+          "media_type": "application/vnd.oci.image.index.v1+json",
+          "descriptors": [
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1247,
+              "digest": "sha256:2fc27b9b52bc976781462b7f4db741fd73d03db39ef29923c2b5d131950751df",
+              "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1247,
+              "digest": "sha256:94ec93a7acabac29664e519a8637fc83b32b0c29d76e6bfec631fe329231c873",
+              "platform": {
+                "architecture": "arm",
+                "os": "linux",
+                "variant": "v7"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1246,
+              "digest": "sha256:fd101671c097f84530ef3c29e7012b9fafbe37c89f6692775a600be4235d8bc9",
+              "platform": {
+                "architecture": "arm64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1247,
+              "digest": "sha256:a5afb6e89b263ce4c4d67365d62217b56f4f6437e7b70f63a877db9f1f288b91",
+              "platform": {
+                "architecture": "ppc64le",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1247,
+              "digest": "sha256:ac6ff390f7b0cfc55bfd18f73109e14df64a465bd17c76d291382386e1094a6e",
+              "platform": {
+                "architecture": "s390x",
+                "os": "linux"
+              }
+            }
+          ]
+        },
+        {
+          "url": "https://reg.kyverno.io/v2/kyverno/kyverno-cli/manifests/sha256:2fc27b9b52bc976781462b7f4db741fd73d03db39ef29923c2b5d131950751df",
+          "reference": "sha256:2fc27b9b52bc976781462b7f4db741fd73d03db39ef29923c2b5d131950751df",
+          "digest": "sha256:2fc27b9b52bc976781462b7f4db741fd73d03db39ef29923c2b5d131950751df",
+          "file": "kyverno-migration-2fc27b9b52bc976781462b7f4db741fd73d03db39ef29923c2b5d131950751df.json",
+          "retrieved_at": "2026-12-01T22:11:12.804862+00:00",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "descriptors": []
+        }
+      ]
+    },
+    {
+      "name": "kyverno-readiness",
+      "status": "VERIFIED_METADATA",
+      "digest": "sha256:31bb42ce7f5b2e27c1cf633aeff4f0cad1f5bb63761e2cb09f0e25cdd26572bf",
+      "platform_digest": "sha256:90150313a2caca6e5a396c59b48c04bc07889998c4d156f99b008a10279c8518",
+      "artifact_type": "image-index",
+      "receipts": [
+        {
+          "url": "https://ghcr.io/v2/kyverno/readiness-checker/manifests/v1.19.1",
+          "reference": "v1.19.1",
+          "digest": "sha256:31bb42ce7f5b2e27c1cf633aeff4f0cad1f5bb63761e2cb09f0e25cdd26572bf",
+          "file": "kyverno-readiness-31bb42ce7f5b2e27c1cf633aeff4f0cad1f5bb63761e2cb09f0e25cdd26572bf.json",
+          "retrieved_at": "2026-12-01T22:11:09.807383+00:00",
+          "media_type": "application/vnd.oci.image.index.v1+json",
+          "descriptors": [
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1253,
+              "digest": "sha256:90150313a2caca6e5a396c59b48c04bc07889998c4d156f99b008a10279c8518",
+              "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1252,
+              "digest": "sha256:d72a7efd82561b2bea6ecb3389d9c9034f0fea6b4d9fcf2e49963f226a506cf6",
+              "platform": {
+                "architecture": "arm",
+                "os": "linux",
+                "variant": "v7"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1252,
+              "digest": "sha256:3f30c6fb3f03b9ad855a00c82b9b3ca94f901a96cfccdabecfdac2cb58f429f8",
+              "platform": {
+                "architecture": "arm64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1252,
+              "digest": "sha256:f6e8d0b542e179c00101bf15bc388cf062c346a7547beaddea1c784cd7765ea6",
+              "platform": {
+                "architecture": "ppc64le",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1252,
+              "digest": "sha256:3c0398b07a5bd5b18018d941b7586bfedbb7a3d664d6bff2359ed0cd7c464b63",
+              "platform": {
+                "architecture": "s390x",
+                "os": "linux"
+              }
+            }
+          ]
+        },
+        {
+          "url": "https://ghcr.io/v2/kyverno/readiness-checker/manifests/sha256:90150313a2caca6e5a396c59b48c04bc07889998c4d156f99b008a10279c8518",
+          "reference": "sha256:90150313a2caca6e5a396c59b48c04bc07889998c4d156f99b008a10279c8518",
+          "digest": "sha256:90150313a2caca6e5a396c59b48c04bc07889998c4d156f99b008a10279c8518",
+          "file": "kyverno-readiness-90150313a2caca6e5a396c59b48c04bc07889998c4d156f99b008a10279c8518.json",
+          "retrieved_at": "2026-12-01T22:11:13.029425+00:00",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "descriptors": []
+        }
+      ]
+    },
+    {
+      "name": "kyverno-readiness-latest",
+      "status": "VERIFIED_METADATA",
+      "digest": "sha256:3ad9acff5920bdb19084814d652760def95589ef2e60152915f7b9ceeef99fb9",
+      "platform_digest": "sha256:49113494cb01e96d0534d73aeeb0330cabcebde6013116e59b08c2c0d5e95808",
+      "artifact_type": "image-index",
+      "receipts": [
+        {
+          "url": "https://ghcr.io/v2/kyverno/readiness-checker/manifests/latest",
+          "reference": "latest",
+          "digest": "sha256:3ad9acff5920bdb19084814d652760def95589ef2e60152915f7b9ceeef99fb9",
+          "file": "kyverno-readiness-latest-3ad9acff5920bdb19084814d652760def95589ef2e60152915f7b9ceeef99fb9.json",
+          "retrieved_at": "2026-12-01T22:11:09.745417+00:00",
+          "media_type": "application/vnd.oci.image.index.v1+json",
+          "descriptors": [
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1253,
+              "digest": "sha256:49113494cb01e96d0534d73aeeb0330cabcebde6013116e59b08c2c0d5e95808",
+              "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1252,
+              "digest": "sha256:1c67b617c1530900c5012b4fd374b2680a918d73d89b21feb74f271f9b79af26",
+              "platform": {
+                "architecture": "arm",
+                "os": "linux",
+                "variant": "v7"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1252,
+              "digest": "sha256:6cd823b74e511dae1c05a7384f7afe12495183ae9c26f970221f578979c5859f",
+              "platform": {
+                "architecture": "arm64",
+                "os": "linux"
+              }
+            },
+            {
+              "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "size": 1253,
+              "digest": "sha256:027845cdae6d89a16d2c0c79951aa837790566f29dbae0cf892ccea275f05883",
+              "platform": {
+                "architecture": "s390x",
+                "os": "linux"
+              }
+            }
+          ]
+        },
+        {
+          "url": "https://ghcr.io/v2/kyverno/readiness-checker/manifests/sha256:49113494cb01e96d0534d73aeeb0330cabcebde6013116e59b08c2c0d5e95808",
+          "reference": "sha256:49113494cb01e96d0534d73aeeb0330cabcebde6013116e59b08c2c0d5e95808",
+          "digest": "sha256:49113494cb01e96d0534d73aeeb0330cabcebde6013116e59b08c2c0d5e95808",
+          "file": "kyverno-readiness-latest-49113494cb01e96d0534d73aeeb0330cabcebde6013116e59b08c2c0d5e95808.json",
+          "retrieved_at": "2026-12-01T22:11:09.965429+00:00",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "descriptors": []
+        }
+      ]
+    }
+  ],
+  "additional_sources": {
+    "helm_release": "https://api.github.com/repos/helm/helm/releases/tags/v3.21.0",
+    "cilium_compatibility": "https://docs.cilium.io/en/v1.20/network/kubernetes/compatibility/",
+    "kyverno_compatibility": "https://kyverno.io/docs/installation/",
+    "kubectl_checksum": "https://dl.k8s.io/release/v1.36.5/bin/linux/amd64/kubectl.sha256"
+  },
+  "kind_bundled_source_receipts": [
+    {
+      "url": "https://raw.githubusercontent.com/kubernetes-sigs/kind/v0.32.0/pkg/build/nodeimage/buildcontext.go",
+      "sha256": "262b381fcd9d4a32de9285c29dc63396228c742f7635d2498063a390d712d62e",
+      "git_blob_sha": "60b048d8fd2d5e64953d949ae59516b4a69f792d",
+      "path": "receipts/m21a/kind-buildcontext.go",
+      "retrieved_at": "2026-12-01T22:24:05Z"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kubernetes-sigs/kind/v0.32.0/pkg/build/nodeimage/const_storage.go",
+      "sha256": "b52f63bb9b403a63cc4effeca523805f7655925264eba29e8d70b8882b4ac81e",
+      "git_blob_sha": "2d1db53ed6774757811b31f412c2d01e076a344e",
+      "path": "receipts/m21a/kind-const_storage.go",
+      "retrieved_at": "2026-12-01T22:23:56Z"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kubernetes-sigs/kind/v0.32.0/pkg/build/nodeimage/const_cni.go",
+      "sha256": "826fd940df92abe120a7524543b9fdcff27aa633ca3a0e765f695e72903addb5",
+      "git_blob_sha": "80e9351fcfe5eb2ea7f75258b95ed59a3096242a",
+      "path": "receipts/m21a/kind-const_cni.go",
+      "retrieved_at": "2026-12-01T22:23:56Z"
+    }
+  ]
+}

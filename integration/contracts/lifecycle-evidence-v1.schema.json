@@ -1,0 +1,1111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nhatminh06/aegis/integration/contracts/lifecycle-evidence-v1.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "aegis.integration.lifecycle/v1"
+      ]
+    },
+    "record_kind": {
+      "enum": [
+        "fixture",
+        "runtime"
+      ]
+    },
+    "candidate_commit": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "[0-9a-f]{40}"
+    },
+    "candidate_tree": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "pattern": "[0-9a-f]{40}"
+    },
+    "harness_revision": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "[0-9a-f]{40}"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "[0-9a-f]{32}"
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "os": {
+          "enum": [
+            "linux"
+          ]
+        },
+        "architecture": {
+          "enum": [
+            "amd64"
+          ]
+        },
+        "kernel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runner_image": {
+          "type": "string",
+          "minLength": 1
+        },
+        "docker_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "os",
+        "architecture",
+        "kernel",
+        "runner_image",
+        "docker_version"
+      ],
+      "additionalProperties": false
+    },
+    "lock_sha256": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "[0-9a-f]{64}"
+    },
+    "test_matrix_version": {
+      "enum": [
+        "aegis.integration.lifecycle.matrix/v1"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "BLOCKED",
+        "NOT_RUN",
+        "UNVERIFIED"
+      ]
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "test_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expected_result": {
+            "type": "string",
+            "minLength": 1
+          },
+          "actual_result": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "outcome": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "BLOCKED",
+              "NOT_RUN",
+              "UNVERIFIED"
+            ]
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "finished_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "duration_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "assertions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "observed": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "passed": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "expected",
+                "observed",
+                "passed"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "uniqueItems": false
+          },
+          "output_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "test_id",
+          "expected_result",
+          "actual_result",
+          "outcome",
+          "started_at",
+          "finished_at",
+          "duration_ms",
+          "assertions",
+          "output_refs"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "uniqueItems": false
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "[0-9a-f]{64}"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sanitized": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "bytes",
+          "sanitized"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "uniqueItems": false
+    },
+    "resource_observations": {
+      "type": "array",
+      "items": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://github.com/nhatminh06/aegis/integration/contracts/resources-v1.schema.json",
+        "type": "object",
+        "properties": {
+          "observed_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "measurement_scope": {
+            "enum": [
+              "host-native",
+              "docker-vm"
+            ]
+          },
+          "logical_cpus": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "host_memory_bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "available_memory_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "available_disk_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "docker_cpus": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "docker_memory_bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "docker_available_memory_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "docker_available_disk_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "docker_context": {
+            "type": "string",
+            "minLength": 1
+          },
+          "docker_endpoint": {
+            "enum": [
+              "unix:///var/run/docker.sock"
+            ]
+          },
+          "docker_daemon_id_sha256": {
+            "type": "string",
+            "pattern": "[0-9a-f]{64}"
+          },
+          "docker_os": {
+            "enum": [
+              "linux"
+            ]
+          },
+          "docker_architecture": {
+            "enum": [
+              "amd64"
+            ]
+          }
+        },
+        "required": [
+          "observed_at",
+          "measurement_scope",
+          "logical_cpus",
+          "host_memory_bytes",
+          "available_memory_bytes",
+          "available_disk_bytes",
+          "docker_cpus",
+          "docker_memory_bytes",
+          "docker_available_memory_bytes",
+          "docker_available_disk_bytes",
+          "docker_context",
+          "docker_endpoint",
+          "docker_daemon_id_sha256",
+          "docker_os",
+          "docker_architecture"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "uniqueItems": false
+    },
+    "cleanup": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "BLOCKED",
+            "NOT_RUN",
+            "UNVERIFIED"
+          ]
+        },
+        "attempted": {
+          "type": "boolean"
+        },
+        "verified_absent": {
+          "type": "boolean"
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "[0-9a-f]{32}"
+        },
+        "cluster_name": {
+          "type": "string",
+          "pattern": "aegis-ci-[0-9a-f]{32}"
+        },
+        "started_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "finished_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "deadline_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 180
+        },
+        "residual_resources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "daemon_reachable": {
+          "type": "boolean"
+        },
+        "node_absent": {
+          "type": "boolean"
+        },
+        "api_listener_closed": {
+          "type": "boolean"
+        },
+        "scratch_removed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "outcome",
+        "attempted",
+        "verified_absent",
+        "observations",
+        "run_id",
+        "cluster_name",
+        "started_at",
+        "finished_at",
+        "deadline_seconds",
+        "residual_resources",
+        "daemon_reachable",
+        "node_absent",
+        "api_listener_closed",
+        "scratch_removed"
+      ],
+      "additionalProperties": false
+    },
+    "configuration_sha256": {
+      "type": "string",
+      "pattern": "[0-9a-f]{64}"
+    },
+    "cluster_config_sha256": {
+      "type": "string",
+      "pattern": "[0-9a-f]{64}"
+    },
+    "cluster_identity": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "context": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "kind-aegis-ci-[0-9a-f]{32}"
+        },
+        "api_endpoint": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "https://127\\.0\\.0\\.1:[0-9]{1,5}"
+        },
+        "ca_sha256": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "[0-9a-f]{64}"
+        },
+        "kube_system_uid": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "[0-9a-f-]{36}"
+        },
+        "node_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "[0-9a-f]{64}"
+        },
+        "docker_context": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "[a-zA-Z0-9_-]+"
+        },
+        "docker_endpoint": {
+          "enum": [
+            "unix:///var/run/docker.sock"
+          ]
+        }
+      },
+      "required": [
+        "context",
+        "api_endpoint",
+        "ca_sha256",
+        "kube_system_uid",
+        "node_id",
+        "docker_context",
+        "docker_endpoint"
+      ],
+      "additionalProperties": false
+    },
+    "workflow_result": {
+      "enum": [
+        "success",
+        "failure",
+        "cancelled",
+        "UNVERIFIED"
+      ]
+    },
+    "profile": {
+      "enum": [
+        "M2.2"
+      ]
+    },
+    "started_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "finished_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "reason_code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lifecycle_transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "enum": [
+              "CONFIGURED",
+              "CREATED",
+              "READY",
+              "TEARDOWN_REQUESTED",
+              "DELETED"
+            ]
+          },
+          "observed_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "output_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "state",
+          "observed_at",
+          "output_refs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "resource_samples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "enum": [
+              "start",
+              "peak",
+              "end"
+            ]
+          },
+          "observed_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "incremental_memory_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "incremental_disk_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "available_memory_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "available_disk_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "method": {
+            "type": "string",
+            "minLength": 1
+          },
+          "output_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "cpu_time_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sample_interval_ms": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "filesystem_id_sha256": {
+            "type": "string",
+            "pattern": "[0-9a-f]{64}"
+          }
+        },
+        "required": [
+          "phase",
+          "observed_at",
+          "incremental_memory_bytes",
+          "incremental_disk_bytes",
+          "available_memory_bytes",
+          "available_disk_bytes",
+          "method",
+          "output_refs",
+          "cpu_time_ms",
+          "sample_interval_ms",
+          "filesystem_id_sha256"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "candidate": {
+          "type": "object",
+          "properties": {
+            "baseline_commit": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "[0-9a-f]{40}"
+            },
+            "baseline_tree": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "[0-9a-f]{40}"
+            },
+            "uncommitted": {
+              "type": "boolean"
+            },
+            "candidate_sha256": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "[0-9a-f]{64}"
+            },
+            "harness_sha256": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "[0-9a-f]{64}"
+            },
+            "remote_fetchability": {
+              "enum": [
+                "UNVERIFIED"
+              ]
+            }
+          },
+          "required": [
+            "baseline_commit",
+            "baseline_tree",
+            "uncommitted",
+            "candidate_sha256",
+            "harness_sha256",
+            "remote_fetchability"
+          ],
+          "additionalProperties": false
+        },
+        "experiment": {
+          "enum": [
+            "nominal",
+            "readiness-failure",
+            "interruption"
+          ]
+        },
+        "expected_failure": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "observed_failure": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "failure_detail": {
+          "type": ["object", "null"],
+          "properties": {
+            "category": {"type": "string", "minLength": 1},
+            "operation": {"type": "string", "minLength": 1},
+            "source": {"type": "string", "minLength": 1}
+          },
+          "required": ["category", "operation", "source"],
+          "additionalProperties": false
+        },
+        "expected_recovery_verified": {
+          "type": "boolean"
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "enum": [
+                  "kind",
+                  "kubectl",
+                  "node"
+                ]
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "digest": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "sha256:[0-9a-f]{64}"
+              },
+              "verified": {
+                "type": "boolean"
+              },
+              "platform_digest": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "sha256:[0-9a-f]{64}"
+              },
+              "image_id": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "sha256:[0-9a-f]{64}"
+              }
+            },
+            "required": [
+              "name",
+              "version",
+              "digest",
+              "verified"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "transitions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "enum": [
+                  "PREFLIGHT",
+                  "ADMITTED",
+                  "PROVISIONING",
+                  "CREATED",
+                  "OWNERSHIP_VERIFIED",
+                  "READY",
+                  "TESTING",
+                  "FAILED",
+                  "BLOCKED",
+                  "CLEANUP",
+                  "CLEANED",
+                  "CLEANUP_UNVERIFIED"
+                ]
+              },
+              "observed_at": {
+                "type": "string",
+                "minLength": 1
+              },
+              "elapsed_ms": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "state",
+              "observed_at",
+              "elapsed_ms"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "operation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "argv": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "started_at": {
+                "type": "string",
+                "minLength": 1
+              },
+              "finished_at": {
+                "type": "string",
+                "minLength": 1
+              },
+              "duration_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "exit_code": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "timed_out": {
+                "type": "boolean"
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "interrupted": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "operation",
+              "argv",
+              "started_at",
+              "finished_at",
+              "duration_ms",
+              "exit_code",
+              "timed_out",
+              "truncated",
+              "interrupted"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "samples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "observation": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "$id": "https://github.com/nhatminh06/aegis/integration/contracts/resources-v1.schema.json",
+                "type": "object",
+                "properties": {
+                  "observed_at": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "measurement_scope": {
+                    "enum": [
+                      "host-native",
+                      "docker-vm"
+                    ]
+                  },
+                  "logical_cpus": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "host_memory_bytes": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "available_memory_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "available_disk_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "docker_cpus": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "docker_memory_bytes": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "docker_available_memory_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "docker_available_disk_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "docker_context": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "docker_endpoint": {
+                    "enum": [
+                      "unix:///var/run/docker.sock"
+                    ]
+                  },
+                  "docker_daemon_id_sha256": {
+                    "type": "string",
+                    "pattern": "[0-9a-f]{64}"
+                  },
+                  "docker_os": {
+                    "enum": [
+                      "linux"
+                    ]
+                  },
+                  "docker_architecture": {
+                    "enum": [
+                      "amd64"
+                    ]
+                  }
+                },
+                "required": [
+                  "observed_at",
+                  "measurement_scope",
+                  "logical_cpus",
+                  "host_memory_bytes",
+                  "available_memory_bytes",
+                  "available_disk_bytes",
+                  "docker_cpus",
+                  "docker_memory_bytes",
+                  "docker_available_memory_bytes",
+                  "docker_available_disk_bytes",
+                  "docker_context",
+                  "docker_endpoint",
+                  "docker_daemon_id_sha256",
+                  "docker_os",
+                  "docker_architecture"
+                ],
+                "additionalProperties": false
+              },
+              "available_memory_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "scratch_available_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "docker_available_disk_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "scratch_backing_sha256": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "[0-9a-f]{64}"
+              },
+              "docker_backing_sha256": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "[0-9a-f]{64}"
+              },
+              "owned_container_memory_bytes": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "cpu_time_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "phase": {
+                "enum": [
+                  "pre-acquisition",
+                  "post-image",
+                  "pre-creation",
+                  "interval",
+                  "api-ready",
+                  "node-ready",
+                  "pre-cleanup",
+                  "post-cleanup"
+                ]
+              },
+              "observed_at": {
+                "type": "string",
+                "minLength": 1
+              },
+              "elapsed_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "incremental_memory_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "incremental_disk_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "scratch_capacity_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "docker_capacity_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "scratch_allocated_bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "observation",
+              "available_memory_bytes",
+              "scratch_available_bytes",
+              "docker_available_disk_bytes",
+              "scratch_backing_sha256",
+              "docker_backing_sha256",
+              "owned_container_memory_bytes",
+              "cpu_time_ms",
+              "phase",
+              "observed_at",
+              "elapsed_ms",
+              "incremental_memory_bytes",
+              "incremental_disk_bytes",
+              "scratch_capacity_bytes",
+              "docker_capacity_bytes",
+              "scratch_allocated_bytes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "local_process_result": {
+          "enum": [
+            "success",
+            "failure"
+          ]
+        },
+        "runtime_qualification": {
+          "enum": [
+            "NOT_RUN",
+            "EXECUTED"
+          ]
+        },
+        "synthetic": {
+          "type": "boolean"
+        },
+        "candidate_end_sha256": {
+          "type": "string",
+          "pattern": "[0-9a-f]{64}"
+        },
+        "image_preexisting": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "signal_observed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "candidate",
+        "experiment",
+        "expected_failure",
+        "observed_failure",
+        "expected_recovery_verified",
+        "dependencies",
+        "transitions",
+        "commands",
+        "samples",
+        "local_process_result",
+        "runtime_qualification",
+        "synthetic",
+        "candidate_end_sha256",
+        "image_preexisting",
+        "signal_observed"
+      ],
+      "additionalProperties": false,
+      "$schema": "https://json-schema.org/draft/2020-12/schema"
+    }
+  },
+  "required": [
+    "schema_version",
+    "record_kind",
+    "candidate_commit",
+    "candidate_tree",
+    "harness_revision",
+    "run_id",
+    "attempt",
+    "environment",
+    "lock_sha256",
+    "test_matrix_version",
+    "outcome",
+    "tests",
+    "artifacts",
+    "resource_observations",
+    "cleanup",
+    "configuration_sha256",
+    "cluster_config_sha256",
+    "cluster_identity",
+    "workflow_result",
+    "profile",
+    "started_at",
+    "finished_at",
+    "reason_code",
+    "lifecycle_transitions",
+    "resource_samples"
+  ],
+  "additionalProperties": false
+}

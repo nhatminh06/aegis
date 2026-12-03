@@ -1,0 +1,61 @@
+{
+  "schema_version": "aegis.integration.kind-bundled-images/v1",
+  "node_version": "1.36.1",
+  "kind_version": "0.32.0",
+  "receipts": [
+    {
+      "url": "https://raw.githubusercontent.com/kubernetes-sigs/kind/v0.32.0/pkg/build/nodeimage/buildcontext.go",
+      "sha256": "262b381fcd9d4a32de9285c29dc63396228c742f7635d2498063a390d712d62e",
+      "git_blob_sha": "60b048d8fd2d5e64953d949ae59516b4a69f792d",
+      "path": "receipts/m21a/kind-buildcontext.go",
+      "retrieved_at": "2026-12-01T22:24:05Z"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kubernetes-sigs/kind/v0.32.0/pkg/build/nodeimage/const_storage.go",
+      "sha256": "b52f63bb9b403a63cc4effeca523805f7655925264eba29e8d70b8882b4ac81e",
+      "git_blob_sha": "2d1db53ed6774757811b31f412c2d01e076a344e",
+      "path": "receipts/m21a/kind-const_storage.go",
+      "retrieved_at": "2026-12-01T22:23:56Z"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kubernetes-sigs/kind/v0.32.0/pkg/build/nodeimage/const_cni.go",
+      "sha256": "826fd940df92abe120a7524543b9fdcff27aa633ca3a0e765f695e72903addb5",
+      "git_blob_sha": "80e9351fcfe5eb2ea7f75258b95ed59a3096242a",
+      "path": "receipts/m21a/kind-const_cni.go",
+      "retrieved_at": "2026-12-01T22:23:56Z"
+    }
+  ],
+  "declared_bundled_images": [
+    {
+      "image": "docker.io/kindest/local-path-provisioner:v20260521-9fb22683",
+      "upstream_variable": "storageProvisionerImage",
+      "delivery": "preloaded by official node-image builder; transitively bound by selected node image index/amd64 child",
+      "use": "bundled storage provisioner/helper; no PVC experiment in lifecycle profile"
+    },
+    {
+      "image": "docker.io/kindest/local-path-helper:v20260131-7181c60a",
+      "upstream_variable": "storageHelperImage",
+      "delivery": "preloaded by official node-image builder; transitively bound by selected node image index/amd64 child",
+      "use": "bundled storage provisioner/helper; no PVC experiment in lifecycle profile"
+    },
+    {
+      "image": "docker.io/kindest/kindnetd:v20260528-9350166c",
+      "upstream_variable": "kindnetdImage",
+      "delivery": "preloaded by official node-image builder; transitively bound by selected node image index/amd64 child",
+      "use": "default CNI is disabled in the approved reduced configuration"
+    }
+  ],
+  "kubeadm_generated_images": [
+    "kube-apiserver:v1.36.1",
+    "kube-controller-manager:v1.36.1",
+    "kube-scheduler:v1.36.1",
+    "etcd (exact embedded version not inspected)",
+    "CoreDNS (exact embedded version not inspected)",
+    "pause (exact embedded version not inspected)",
+    "kube-proxy:v1.36.1 (disabled by approved reduced configuration)"
+  ],
+  "closure_rationale": "Official kind buildcontext.go lines 207-231 collects kubeadm image list and sandbox image; lines 244-253 adds CNI/storage image sets; lines 271-330 pulls/imports all into the produced node image. The release names the exact selected node index. M2.2 consumes one single-node image containing those immutable bytes, not independently selected external child artifacts. No image build, layer pull, container execution or kubeadm invocation performed. Node/CNI/DNS/runtime readiness is not qualified.",
+  "partial_embedded_inventory": true,
+  "full_composition_status": "BLOCKED",
+  "lifecycle_requirement": "No HA load-balancer image; default CNI and kube-proxy disabled; no PVC or app fixtures. Future lifecycle adapter must retain this scope and reject additional image dependencies."
+}
