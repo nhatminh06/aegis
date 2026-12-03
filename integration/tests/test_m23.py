@@ -56,6 +56,32 @@ class M23GuardTest(unittest.TestCase):
             backend.invoke('cleanup',['/bin/true'],timeout=90)
             self.assertEqual(call.call_args.args[2],90)
 
+    def test_failure_diagnostics_remain_bounded_and_owned(self):
+        backend=m23.ApplicationBackend.__new__(m23.ApplicationBackend)
+        backend.data={'owner_uid':'expected','identity':{'context':'expected','ca_sha256':'ca'},
+                      'provision':{'node_id':'node'},'state':'FAILED'}
+        backend.config={'run_id':'a'*32}
+        backend.kube_argv=lambda *args: list(args)
+        backend.kubeconfig_identity=lambda: {'context':'expected','ca_sha256':'ca'}
+        backend.binding=lambda: None
+        backend.owned_node=lambda: {'id':'node'}
+        backend.executor=type('ExecutorFixture',(),{'records':[]})()
+        outputs=[{'metadata':{'uid':'expected','labels':{l.OWNER:'a'*32}}},
+                 {'status':{'desiredNumberScheduled':1,'numberReady':0}},
+                 {'status':{}},{'status':{}},
+                 {'items':[{'metadata':{'name':'cilium-abc'},'status':{
+                     'phase':'Pending','containerStatuses':[{'name':'agent','ready':False,
+                     'state':{'waiting':{'reason':'ImagePullBackOff'}}}]}}]}]
+        values=iter(outputs)
+        def invoke(operation,*_args,**_kwargs):
+            backend.executor.records.append({'operation':operation,'exit_code':0})
+            return __import__('json').dumps(next(values)).encode()
+        with patch.object(l.Backend,'diagnostics',return_value={'available':True}),\
+             patch.object(backend,'invoke',side_effect=invoke):
+            result=backend.diagnostics()
+        self.assertEqual(result['m23']['pods'][0]['containers'][0]['reason'],'ImagePullBackOff')
+        self.assertEqual(result['m23']['workloads']['daemonset/cilium']['numberReady'],0)
+
     def test_m23_archive_replays_four_artifacts_and_detects_tampering(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)

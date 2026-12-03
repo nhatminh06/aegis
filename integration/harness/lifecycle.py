@@ -220,7 +220,8 @@ class Backend:
                    'partial-network-discovery':('network','ls'), 'owned-network-discovery':('network','ls'),
                    'owned-network-identity':('network','inspect'), 'owned-network-remove':('network','rm'),
                    'owned-network-absence':('network','ls'), 'm23-image-pull':('pull',),
-                   'm23-node-network':('inspect',)}
+                   'm23-node-network':('inspect',), 'm23-node-cgroupns':('exec',),
+                   'm23-image-save':('image','save')}
         c.require(op in allowed and args[:len(allowed[op])]==allowed[op], 'unsupported Docker operation')
         c.require(not set(args)&{'--context','--host','-H','--config'}, 'Docker connection overrides forbidden')
         self.binding()
@@ -620,12 +621,22 @@ class Lifecycle:
             self.b.in_testing()
         except (Exception,KeyboardInterrupt) as exc:
             frames = traceback.extract_tb(exc.__traceback__)
-            owned = [f for f in frames if Path(f.filename).is_relative_to(c.ROOT)]
+            owned = [f for f in frames if Path(f.filename).is_relative_to(c.ROOT) and
+                     Path(f.filename).name not in {'contracts.py','runtime.py'}]
             site = owned[-1] if owned else None
             category = type(exc).__name__
+            safe_message = (str(exc) if isinstance(exc,CommandFailure) or
+                            (isinstance(exc,c.Invalid) and site and
+                             Path(site.filename).name=='m23.py' and len(str(exc))<=160)
+                            else 'details_redacted')
+            records=self.b.executor.records
+            last_command=(next((r for r in reversed(records) if r['exit_code'] not in (0,None) and
+                                r['operation'].startswith('m23-')),None) or
+                          (records[-1] if records else None))
             self.failure_detail = dict(category=category if category in {'Invalid','CommandFailure','InjectedReadinessFailure','Interrupted','KeyError','TypeError','ValueError','OSError','AssertionError'} else 'UnexpectedError',
-                                       operation=self.b.executor.records[-1]['operation'] if self.b.executor.records else 'pre-execution',
-                                       source=f"{Path(site.filename).relative_to(c.ROOT.parent)}:{site.lineno}" if site else 'external')
+                                       operation=last_command['operation'] if last_command else 'pre-execution',
+                                       source=f"{Path(site.filename).relative_to(c.ROOT.parent)}:{site.lineno}" if site else 'external',
+                                       message=safe_message,exit_code=last_command['exit_code'] if last_command else None)
             if self.experiment == 'readiness-failure' and isinstance(exc,InjectedReadinessFailure):
                 self.failure = 'injected_readiness_failure'
             if self.experiment == 'interruption' and isinstance(exc,Interrupted) and self.b.executor.interrupted:

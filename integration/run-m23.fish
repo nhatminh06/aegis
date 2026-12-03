@@ -53,7 +53,7 @@ printf 'M2.3 run identity: %s\n' "$run_id"
 printf 'Fresh native resource admission occurs inside the lifecycle before acquisition and creation.\n'
 python3 -m integration.harness.m23 run --config "$config" --root "$root" --record "$record" --authorize-runtime
 set -l run_rc $status
-python3 -c 'import json,sys;from pathlib import Path;from integration.harness.runtime import read_private;p=Path(sys.argv[1]);j=json.loads(read_private(p)) if p.exists() else {};r=p.parent/"run.json";e=json.loads(read_private(r)) if r.exists() else {};m=p.parent/"m23.json";a=json.loads(read_private(m)) if m.exists() else {};print(json.dumps({"journal_state":j.get("state"),"failure":j.get("failure"),"lifecycle_outcome":e.get("outcome"),"application_outcome":a.get("outcome"),"cleanup_verified":(j.get("cleanup") or {}).get("verified_absent")},sort_keys=True))' "$record"
+python3 -c 'import json,sys;from pathlib import Path;from integration.harness.runtime import read_private;p=Path(sys.argv[1]);j=json.loads(read_private(p)) if p.exists() else {};r=p.parent/"run.json";e=json.loads(read_private(r)) if r.exists() else {};o=p.parent/"observations.json";d=json.loads(read_private(o)) if o.exists() else {};m=p.parent/"m23.json";a=json.loads(read_private(m)) if m.exists() else {};print(json.dumps({"journal_state":j.get("state"),"failure":j.get("failure"),"failure_detail":e.get("execution",{}).get("failure_detail"),"diagnostics":d.get("diagnostics"),"lifecycle_outcome":e.get("outcome"),"application_outcome":a.get("outcome"),"cleanup_verified":(j.get("cleanup") or {}).get("verified_absent")},sort_keys=True))' "$record"
 if test $run_rc -ne 0
     echo 'STOP: M2.3 experiment failed; preserving all evidence.'
     if test -f "$record"

@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import sys
 import tarfile
 import time
 import urllib.request
@@ -48,12 +49,71 @@ class ApplicationBackend(l.Backend):
         self.data['m23_dependencies'] = []
 
     def invoke(self, op, argv, timeout=20, stdin=None, allow_failure=False, sampled=True):
-        if self.data['state']!='CLEANUP':
+        if self.data['state'] not in {'FAILED','BLOCKED','CLEANUP'}:
             remaining=(self.origin+self.config['timeouts']['job_seconds']-
                        self.config['timeouts']['cleanup_seconds']-time.monotonic())
             c.require(remaining>0,'M2.3 job deadline before cleanup')
             timeout=min(timeout,remaining)
         return super().invoke(op,argv,timeout,stdin,allow_failure,sampled)
+
+    def transition(self,state):
+        super().transition(state)
+        print('M2.3 stage: '+state,file=sys.stderr,flush=True)
+
+    def diagnostics(self):
+        result=super().diagnostics()
+        if not result.get('available') or not self.data.get('owner_uid'):
+            return result
+        try:
+            self.binding()
+            c.require(self.owned_node() is not None,'owned diagnostic node missing')
+            identity=self.kubeconfig_identity()
+            c.require(identity['context']==self.data['identity']['context'] and
+                      identity['ca_sha256']==self.data['identity']['ca_sha256'],
+                      'diagnostic cluster identity changed')
+            owner=json.loads(self.invoke('m23-diagnostic-owner',self.kube_argv(
+                'get','namespace','m2-owner-'+self.config['run_id'],'-o','json'),
+                timeout=10,sampled=False))
+            c.require(owner['metadata']['uid']==self.data['owner_uid'] and
+                      owner['metadata']['labels'].get(l.OWNER)==self.config['run_id'],
+                      'diagnostic owner changed')
+            out={}
+            for kind,name in (('daemonset','cilium'),('deployment','cilium-operator'),
+                              ('deployment','coredns')):
+                raw=self.invoke('m23-diagnostic-workload',self.kube_argv(
+                    '-n','kube-system','get',kind,name,'-o','json'),timeout=10,
+                    sampled=False,allow_failure=True)
+                if next(x for x in reversed(self.executor.records) if x['operation']=='m23-diagnostic-workload')['exit_code']!=0:
+                    continue
+                obj=json.loads(raw);status=obj.get('status',{})
+                out[kind+'/'+name]={k:status.get(k) for k in (
+                    'observedGeneration','desiredNumberScheduled','numberReady',
+                    'updatedNumberScheduled','readyReplicas','updatedReplicas')}
+            raw=self.invoke('m23-diagnostic-pods',self.kube_argv(
+                '-n','kube-system','get','pods','-o','json'),timeout=10,sampled=False,
+                allow_failure=True)
+            pods=[]
+            if next(x for x in reversed(self.executor.records) if x['operation']=='m23-diagnostic-pods')['exit_code']==0:
+                for pod in json.loads(raw).get('items',[]):
+                    name=pod.get('metadata',{}).get('name','')
+                    if not name.startswith(('cilium-','coredns-')):continue
+                    status=pod.get('status',{})
+                    containers=[]
+                    for field in ('initContainerStatuses','containerStatuses'):
+                        for item in status.get(field,[]):
+                            state=item.get('state',{})
+                            waiting=state.get('waiting',{})
+                            terminated=state.get('terminated',{})
+                            containers.append(dict(name=item.get('name'),ready=item.get('ready'),
+                                reason=waiting.get('reason') or terminated.get('reason')))
+                    pods.append(dict(name=name[:100],phase=status.get('phase'),
+                        conditions=[dict(type=x.get('type'),status=x.get('status'),
+                            reason=x.get('reason')) for x in status.get('conditions',[])],
+                        containers=containers))
+            result['m23']=dict(workloads=out,pods=pods[:12])
+        except Exception:
+            result['m23']=dict(available=False,reason='owned_application_diagnostics_unavailable')
+        return result
 
     def reserve_creation(self):
         l.reserve_creation(self.root,self.config['run_id'],'.m2-3-creations.json')
@@ -166,11 +226,24 @@ class ApplicationBackend(l.Backend):
             if kind=='daemonset':
                 desired=status.get('desiredNumberScheduled',0)
                 ready=current and desired>0 and status.get('numberReady',0)==desired and status.get('updatedNumberScheduled',0)==desired
+                summary=dict(generation=obj['metadata']['generation'],observed=status.get('observedGeneration',0),
+                             desired=desired,ready=status.get('numberReady',0),
+                             updated=status.get('updatedNumberScheduled',0),
+                             available=status.get('numberAvailable',0))
             else:
                 desired=spec.get('replicas',1)
                 ready=current and desired>0 and status.get('readyReplicas',0)==desired and status.get('updatedReplicas',0)==desired
+                summary=dict(generation=obj['metadata']['generation'],observed=status.get('observedGeneration',0),
+                             desired=desired,ready=status.get('readyReplicas',0),
+                             updated=status.get('updatedReplicas',0),
+                             available=status.get('availableReplicas',0))
+            key=namespace+'/'+kind+'/'+name
+            workloads=self.data['application'].setdefault('workloads',{})
+            if workloads.get(key)!=summary:
+                workloads[key]=summary;self.save()
             if ready:return
-            c.require(time.monotonic()<deadline,'M2.3 workload readiness deadline')
+            c.require(time.monotonic()<deadline,
+                      'M2.3 workload readiness deadline: '+namespace+'/'+kind+'/'+name)
             time.sleep(2)
 
     def verify_pod_images(self,selector,name):
@@ -212,8 +285,37 @@ class ApplicationBackend(l.Backend):
         c.require(parsed.version==4 and parsed.is_private and not parsed.is_loopback and
                   not parsed.is_link_local and not parsed.is_unspecified,
                   'unsafe Cilium API address')
+        node_id=self.data['provision']['node_id']
+        node_ns=self.docker('m23-node-cgroupns','exec',node_id,'readlink',
+                            '/proc/self/ns/cgroup').decode().strip()
+        c.require(node_ns.startswith('cgroup:[') and node_ns!=os.readlink('/proc/self/ns/cgroup'),
+                  'kind node lacks private cgroup namespace')
         self.data['application']=dict(api_host=ip,checks=[],responses={})
         self.save()
+        entries={e['name']:e for e in lock['dependencies']}
+        for name in IMAGES:
+            self.admit(lock)
+            c.require(self.owned_node() is not None,'owned node missing before image load')
+            archive=self.run/(name+'.tar')
+            c.require(not archive.exists(),'image archive collision')
+            try:
+                self.docker('m23-image-save','image','save','--platform','linux/amd64',
+                            '--output',str(archive),pinned_image(entries[name]),timeout=180)
+                c.require(archive.is_file() and 0<archive.stat().st_size<self.config['resources']['max_incremental_disk_bytes'],
+                          'image archive size invalid')
+                output=self.invoke('m23-kind-load-'+name,[self.tools['kind'],'load','image-archive',
+                            str(archive),'--name',self.config['cluster_name'],
+                            '--nodes',self.config['cluster_name']+'-control-plane'],timeout=180,
+                            allow_failure=True)
+            finally:
+                archive.unlink(missing_ok=True)
+            record=next(x for x in reversed(self.executor.records) if x['operation']=='m23-kind-load-'+name)
+            if record['exit_code']!=0:
+                line=output.decode('utf-8','replace').splitlines()[-1][:100] if output else 'no command output'
+                line=line.replace(str(self.run),'<run-dir>').replace(str(self.evidence),'<evidence-dir>')
+                line=re.sub(r'(?i)(password|token|secret|authorization)[=:][^\s]+',r'\1=<redacted>',line)
+                line=re.sub(r'/home/[^\s]+','<private-path>',line)
+                raise c.Invalid('M2.3 kind image load failed ('+name+'): '+line)
         values=c.ROOT/'composition/cilium-values.yaml'
         helm=self.tools['helm']
         common=['--kubeconfig',self.config['kubeconfig'],'--kube-context',self.config['context']]
@@ -289,6 +391,8 @@ class ApplicationBackend(l.Backend):
         self.wait_workload('deployment','cilium-operator','kube-system',180)
         self.verify_pod_images('io.cilium/app=operator','cilium-operator')
         self.data['application']['checks'].append('cilium-operator-ready')
+        self.wait_workload('deployment','coredns','kube-system',180)
+        self.data['application']['checks'].append('coredns-ready')
         for file in ('namespace.yaml','deployment.yaml','service.yaml'):self.apply_file(file)
         self.wait_workload('deployment','aegis-api','aegis-api',300)
         self.data['application']['checks'].append('aegis-api-ready')
@@ -311,10 +415,14 @@ class ApplicationBackend(l.Backend):
         ip=items[0]['status']['podIP']
         import ipaddress
         c.require(ipaddress.ip_address(ip).is_private,'unsafe application pod IP')
-        endpoint=json.loads(self.checked_kube('m23-service-endpoint','-n','aegis-api',
-                                              'get','endpoints','aegis-api','-o','json'))
-        addresses=[a['ip'] for part in endpoint.get('subsets',[]) for a in part.get('addresses',[])]
-        c.require(addresses==[ip], 'service backend mismatch')
+        deadline=time.monotonic()+60
+        while True:
+            endpoint=json.loads(self.checked_kube('m23-service-endpoint','-n','aegis-api',
+                                                  'get','endpoints','aegis-api','-o','json'))
+            addresses=[a['ip'] for part in endpoint.get('subsets',[]) for a in part.get('addresses',[])]
+            if addresses==[ip]:break
+            c.require(time.monotonic()<deadline,'service backend readiness deadline')
+            time.sleep(2)
         self.data['application']['pod_ip']=ip
         self.data['application']['image_id']=statuses[0]['imageID']
         self.data['application']['spec_image']=spec_image
@@ -335,7 +443,7 @@ class ApplicationLifecycle(l.Lifecycle):
         base=super().finish()
         app=self.b.data.get('application') or {}
         checks=app.get('checks',[])
-        required={'cilium-daemonset-ready','cilium-operator-ready','aegis-api-ready',
+        required={'cilium-daemonset-ready','cilium-operator-ready','coredns-ready','aegis-api-ready',
                   'm23-client-a-requests-passed','m23-client-b-requests-passed'}
         success=base['outcome']=='PASS' and required <= set(checks) and base['cleanup']['verified_absent']
         result=dict(schema_version='aegis.integration.application/v1',profile='M2.3',
@@ -401,11 +509,12 @@ def validate_result(record,config):
     c.require(l.validate_execution_evidence(base,record.parent,config), 'base lifecycle invalid')
     c.require(result['candidate']==base['execution']['candidate'] and
               result['cleanup_verified'] and result['outcome']=='PASS', 'application qualification failed')
-    c.require({'cilium-daemonset-ready','cilium-operator-ready','aegis-api-ready',
+    c.require({'cilium-daemonset-ready','cilium-operator-ready','coredns-ready','aegis-api-ready',
                'm23-client-a-requests-passed','m23-client-b-requests-passed'} <= set(result['checks']),
               'missing application checks')
     commands=base['execution']['commands']
     operations={'m23-helm-render','m23-cilium-preflight','m23-helm-install',
+                'm23-node-cgroupns','m23-image-save',*(('m23-kind-load-'+name) for name in IMAGES),
                 'm23-workload-status','m23-cilium-pods','m23-apply-namespace.yaml',
                 'm23-apply-deployment.yaml','m23-apply-service.yaml',
                 'm23-app-pods','m23-service-endpoint','m23-client-create',
