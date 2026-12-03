@@ -1,0 +1,202 @@
+{
+  "schema_version": "aegis.integration.composition/v1",
+  "scope": "reduced-option-B",
+  "images": [
+    {
+      "dependency": "network-probe",
+      "image": "busybox:1.37.0",
+      "profiles": [
+        "M2.3",
+        "M2.4",
+        "M2.5",
+        "M2.6",
+        "M2.8"
+      ],
+      "locations": [
+        "proposed probes: two clients; applet compatibility unresolved"
+      ]
+    },
+    {
+      "dependency": "flux-helm",
+      "image": "ghcr.io/fluxcd/helm-controller:v1.6.4",
+      "profiles": [
+        "M2.4",
+        "M2.5",
+        "M2.6",
+        "M2.8"
+      ],
+      "locations": [
+        "flux/Deployment/helm-controller/containers/manager"
+      ]
+    },
+    {
+      "dependency": "flux-kustomize",
+      "image": "ghcr.io/fluxcd/kustomize-controller:v1.9.5",
+      "profiles": [
+        "M2.4",
+        "M2.5",
+        "M2.6",
+        "M2.8"
+      ],
+      "locations": [
+        "flux/Deployment/kustomize-controller/containers/manager"
+      ]
+    },
+    {
+      "dependency": "flux-source",
+      "image": "ghcr.io/fluxcd/source-controller:v1.9.5",
+      "profiles": [
+        "M2.4",
+        "M2.5",
+        "M2.6",
+        "M2.8"
+      ],
+      "locations": [
+        "flux/Deployment/source-controller/containers/manager"
+      ]
+    },
+    {
+      "dependency": "kyverno-readiness-latest",
+      "image": "ghcr.io/kyverno/readiness-checker:latest",
+      "profiles": [
+        "M2.5",
+        "M2.6",
+        "M2.8"
+      ],
+      "locations": [
+        "kyverno/minimal/Pod/kyverno-admission-controller-metrics.spec.containers[0].image"
+      ]
+    },
+    {
+      "dependency": "kyverno-readiness",
+      "image": "ghcr.io/kyverno/readiness-checker:v1.19.1",
+      "profiles": [
+        "M2.5",
+        "M2.6",
+        "M2.8"
+      ],
+      "locations": [
+        "kyverno/minimal/Job/kyverno-rm-webhooks.spec.template.spec.containers[0].image",
+        "kyverno/minimal/Job/kyverno-scale-to-zero.spec.template.spec.containers[0].image"
+      ]
+    },
+    {
+      "dependency": "aegis-api",
+      "image": "ghcr.io/nhatminh06/aegis-api:v0.1.5@sha256:71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77",
+      "profiles": [
+        "M2.3",
+        "M2.4",
+        "M2.5",
+        "M2.6",
+        "M2.8"
+      ],
+      "locations": [
+        "app/Deployment/aegis-api/containers/aegis-api"
+      ]
+    },
+    {
+      "dependency": "node",
+      "image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
+      "profiles": [
+        "M2.2",
+        "M2.3",
+        "M2.4",
+        "M2.5",
+        "M2.6",
+        "M2.8"
+      ],
+      "locations": [
+        "kind/single-control-plane (embedded services transitively bound by node digest)"
+      ]
+    },
+    {
+      "dependency": "cilium-agent",
+      "image": "quay.io/cilium/cilium:v1.20.0@sha256:383968cd5e8873f7976fa76aa6196045643558f4cc9518a207b9335cb24a0e93",
+      "profiles": [
+        "M2.3",
+        "M2.4",
+        "M2.5",
+        "M2.6",
+        "M2.8"
+      ],
+      "locations": [
+        "cilium/minimal/DaemonSet/cilium.spec.template.spec.containers[0].image",
+        "cilium/minimal/DaemonSet/cilium.spec.template.spec.initContainers[0].image",
+        "cilium/minimal/DaemonSet/cilium.spec.template.spec.initContainers[1].image",
+        "cilium/minimal/DaemonSet/cilium.spec.template.spec.initContainers[2].image",
+        "cilium/minimal/DaemonSet/cilium.spec.template.spec.initContainers[3].image",
+        "cilium/minimal/DaemonSet/cilium.spec.template.spec.initContainers[4].image",
+        "cilium/minimal/DaemonSet/cilium.spec.template.spec.initContainers[5].image"
+      ]
+    },
+    {
+      "dependency": "cilium-operator",
+      "image": "quay.io/cilium/operator-generic:v1.20.0@sha256:80744a8cc7c91c2f9e6347629406844eb35d79b30a732c6d41c15b17232a74f3",
+      "profiles": [
+        "M2.3",
+        "M2.4",
+        "M2.5",
+        "M2.6",
+        "M2.8"
+      ],
+      "locations": [
+        "cilium/minimal/Deployment/cilium-operator.spec.template.spec.containers[0].image"
+      ]
+    },
+    {
+      "dependency": "kyverno-migration",
+      "image": "reg.kyverno.io/kyverno/kyverno-cli:v1.19.1",
+      "profiles": [
+        "M2.5",
+        "M2.6",
+        "M2.8"
+      ],
+      "locations": [
+        "kyverno/minimal/Job/kyverno-migrate-resources.spec.template.spec.containers[0].image"
+      ]
+    },
+    {
+      "dependency": "kyverno-admission",
+      "image": "reg.kyverno.io/kyverno/kyverno:v1.19.1",
+      "profiles": [
+        "M2.5",
+        "M2.6",
+        "M2.8"
+      ],
+      "locations": [
+        "kyverno/minimal/Deployment/kyverno-admission-controller.spec.template.spec.containers[0].image"
+      ]
+    },
+    {
+      "dependency": "kyverno-init",
+      "image": "reg.kyverno.io/kyverno/kyvernopre:v1.19.1",
+      "profiles": [
+        "M2.5",
+        "M2.6",
+        "M2.8"
+      ],
+      "locations": [
+        "kyverno/minimal/Deployment/kyverno-admission-controller.spec.template.spec.initContainers[0].image"
+      ]
+    }
+  ],
+  "unresolved_dynamic": [
+    "Future admission/ephemeral/fault fixture workloads and generated Kyverno policy/autogen image references are not yet implemented; no complete transitive closure is claimed.",
+    "Node-internal embedded image names/layers were not inspected under the no-runtime-pull boundary; the lifecycle profile binds their bytes transitively to the verified single-node kind image digest.",
+    "Busybox applet/HTTP timeout capabilities unverified; chart readiness latest metrics-test hook lack approved immutable version selection."
+  ],
+  "inputs": {
+    "integration/composition/cilium-values.yaml": "cff56cc84db04c5f3b5a376a2d802768b3040dee240001b84c019356ba77a3a1",
+    "integration/composition/kyverno-values.yaml": "aea2ee76d18365848204fe549cff74dffbc3a37db342ad2b3b2c5b5b01835980",
+    "bootstrap/cilium/values.yaml": "606410235da926b1c83e241ecfe615cbc339c61ed69fe58fafccc101b887d223",
+    "bootstrap/kind/cluster.yaml": "92e39d1c04b997d5e85dc07e06716ca79505bc342210b93b0bb1db7d0a818021",
+    "security/kyverno/helmrelease.yaml": "5afadb9fa3ab8b43f23a4836534dfa442d6d99107b0dec4637b521b06fb2bbe2",
+    "clusters/dev-kind/flux-system/gotk-components.yaml": "8b2d5a5f7f58cc31b5b5dfcf04b6bfd82fccd4704f2e57b7df2a59b957932528",
+    "apps/aegis-api/deployment.yaml": "0f27f5e9253e0d297c86977ed9962461d68b3fad4873f393b567b0e44e5413e6",
+    "cilium-chart": "sha256:c5f013912360d1a334f44ef25f36da59ba3414cdb48f466ee12d0c4fdff27883",
+    "cilium-minimal-render": "4078877a62a49f23f677388447aceddfdef08755fb583b5569c07631e0dfaf4b",
+    "kyverno-chart": "sha256:7b7fe51a431b5b133b0ce7eb9dcb222b6a37fb967c163223cf480054ad14d752",
+    "kyverno-minimal-render": "2039782a66b00048edf974f7592e1d142660a26dc3cb1572b115b880fe9d043b"
+  },
+  "fingerprint": "9eb4cdfdac4db41485d229c17a2a2c7e74d7123895e6af0da26fdc21b2fb1ccc"
+}

@@ -1,0 +1,90 @@
+{
+  "schema_version": "aegis.integration.metadata/v1",
+  "observed_on": "2026-12-01",
+  "scope": "Public metadata only; no image layers or signature verification",
+  "kind": {
+    "source": "https://api.github.com/repos/kubernetes-sigs/kind/releases/tags/v0.32.0",
+    "version": "0.32.0",
+    "asset": "kind-linux-amd64",
+    "published_sha256": "50030de23cf40a18505f20426f6a8506bedf13c6e509244bd1fa9463721b0f54"
+  },
+  "kubectl": {
+    "source": "https://dl.k8s.io/release/v1.36.5/bin/linux/amd64/kubectl.sha256",
+    "published_sha256": "33bc88a24c3b09cf55bfd59e6ca977881b61fc3f25ab65bc80c65b430248648e"
+  },
+  "registry": [
+    {
+      "reference": "sha256:71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77",
+      "url": "https://ghcr.io/v2/nhatminh06/aegis-api/manifests/sha256:71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77",
+      "http_status": 200,
+      "manifest_sha256": "sha256:71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77",
+      "media_type": "application/vnd.oci.image.index.v1+json",
+      "manifests": [
+        {
+          "mediaType": "application/vnd.oci.image.manifest.v1+json",
+          "digest": "sha256:44b88ac858c7d43a02a3f7f9275e6b082a8bc65b11d41afde50725c5c6eac519",
+          "size": 2747,
+          "platform": {
+            "architecture": "amd64",
+            "os": "linux"
+          }
+        },
+        {
+          "mediaType": "application/vnd.oci.image.manifest.v1+json",
+          "digest": "sha256:621ff2be8a0a0ab0b39d99c44b68d97f9c49c43fc33c9165dc2f604a347422dd",
+          "size": 2747,
+          "platform": {
+            "architecture": "arm64",
+            "os": "linux"
+          }
+        },
+        {
+          "mediaType": "application/vnd.oci.image.manifest.v1+json",
+          "digest": "sha256:8bd404c7b93add659cb018b4b66a539b393fb3f83c11122a2ca4ab458dc15321",
+          "size": 838,
+          "annotations": {
+            "vnd.docker.reference.digest": "sha256:44b88ac858c7d43a02a3f7f9275e6b082a8bc65b11d41afde50725c5c6eac519",
+            "vnd.docker.reference.type": "attestation-manifest"
+          },
+          "platform": {
+            "architecture": "unknown",
+            "os": "unknown"
+          }
+        },
+        {
+          "mediaType": "application/vnd.oci.image.manifest.v1+json",
+          "digest": "sha256:fbf3383d806f88c3645eda0b59bd226cedd450b9bbc3a0b5dc6cac38ae43f877",
+          "size": 838,
+          "annotations": {
+            "vnd.docker.reference.digest": "sha256:621ff2be8a0a0ab0b39d99c44b68d97f9c49c43fc33c9165dc2f604a347422dd",
+            "vnd.docker.reference.type": "attestation-manifest"
+          },
+          "platform": {
+            "architecture": "unknown",
+            "os": "unknown"
+          }
+        }
+      ],
+      "layers": []
+    },
+    {
+      "reference": "sha256-63571b7666b670a56e622f446c0a704f47f724c0ad53ea4f137537b948002c00.sig",
+      "url": "https://ghcr.io/v2/nhatminh06/aegis-api/manifests/sha256-63571b7666b670a56e622f446c0a704f47f724c0ad53ea4f137537b948002c00.sig",
+      "http_status": 200,
+      "manifest_sha256": "sha256:50b236c6cdb5bf0320ad965cd0610b428d614fd7e57f41be650e044cd3f9e7c7",
+      "media_type": "application/vnd.oci.image.manifest.v1+json",
+      "manifests": [],
+      "layers": [
+        {
+          "digest": "sha256:dd73b8dd54ac209f9562240b35be054fd0be43032af941b9b2e7c6b15a246e66",
+          "annotation_keys": [
+            "dev.cosignproject.cosign/signature",
+            "dev.sigstore.cosign/bundle",
+            "dev.sigstore.cosign/certificate",
+            "dev.sigstore.cosign/chain"
+          ]
+        }
+      ]
+    }
+  ]
+}

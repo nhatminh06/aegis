@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nhatminh06/aegis/integration/contracts/identity-v1.schema.json",
+  "type": "object",
+  "properties": {
+    "context": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "kind-aegis-ci-[0-9a-f]{32}"
+    },
+    "api_endpoint": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "https://127\\.0\\.0\\.1:[0-9]{1,5}"
+    },
+    "ca_sha256": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "[0-9a-f]{64}"
+    },
+    "kube_system_uid": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "[0-9a-f-]{36}"
+    },
+    "node_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "[0-9a-f]{64}"
+    },
+    "docker_context": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "[a-zA-Z0-9_-]+"
+    },
+    "docker_endpoint": {
+      "enum": [
+        "unix:///var/run/docker.sock"
+      ]
+    }
+  },
+  "required": [
+    "context",
+    "api_endpoint",
+    "ca_sha256",
+    "kube_system_uid",
+    "node_id",
+    "docker_context",
+    "docker_endpoint"
+  ],
+  "additionalProperties": false
+}

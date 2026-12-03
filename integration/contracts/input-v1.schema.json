@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nhatminh06/aegis/integration/contracts/input-v1.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "aegis.integration.input/v1"
+      ]
+    },
+    "repository": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidate_commit": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "[0-9a-f]{40}"
+    },
+    "candidate_tree": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "pattern": "[0-9a-f]{40}"
+    },
+    "harness_revision": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "[0-9a-f]{40}"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "[0-9a-f]{32}"
+    },
+    "cluster_name": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "aegis-ci-[0-9a-f]{32}"
+    },
+    "context": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "kind-aegis-ci-[0-9a-f]{32}"
+    },
+    "run_dir": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kubeconfig": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifacts": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind_config": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ownership_marker": {
+      "type": "string",
+      "minLength": 1
+    },
+    "docker_context": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "[a-zA-Z0-9_-]+"
+    },
+    "docker_endpoint": {
+      "enum": [
+        "unix:///var/run/docker.sock"
+      ]
+    },
+    "os": {
+      "enum": [
+        "linux"
+      ]
+    },
+    "architecture": {
+      "enum": [
+        "amd64"
+      ]
+    },
+    "lock_reference": {
+      "enum": [
+        "integration/locks/dependencies-v1.json"
+      ]
+    },
+    "lock_sha256": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "[0-9a-f]{64}"
+    },
+    "resources": {
+      "type": "object",
+      "properties": {
+        "min_cpus": {
+          "type": "integer",
+          "minimum": 4
+        },
+        "min_memory_bytes": {
+          "type": "integer",
+          "minimum": 10737418240
+        },
+        "min_disk_bytes": {
+          "type": "integer",
+          "minimum": 12884901888
+        },
+        "max_incremental_disk_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9663676416
+        },
+        "reserve_disk_bytes": {
+          "type": "integer",
+          "minimum": 3221225472
+        },
+        "max_evidence_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20971520
+        },
+        "retention_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        }
+      },
+      "required": [
+        "min_cpus",
+        "min_memory_bytes",
+        "min_disk_bytes",
+        "max_incremental_disk_bytes",
+        "reserve_disk_bytes",
+        "max_evidence_bytes",
+        "retention_days"
+      ],
+      "additionalProperties": false
+    },
+    "timeouts": {
+      "type": "object",
+      "properties": {
+        "job_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2100
+        },
+        "workload_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1500
+        },
+        "diagnostics_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "cleanup_seconds": {
+          "type": "integer",
+          "minimum": 180,
+          "maximum": 180
+        },
+        "upload_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "slack_seconds": {
+          "type": "integer",
+          "minimum": 180
+        }
+      },
+      "required": [
+        "job_seconds",
+        "workload_seconds",
+        "diagnostics_seconds",
+        "cleanup_seconds",
+        "upload_seconds",
+        "slack_seconds"
+      ],
+      "additionalProperties": false
+    },
+    "test_selection": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "execution_mode": {
+      "enum": [
+        "offline",
+        "runtime-plan"
+      ]
+    },
+    "docker_daemon_id_sha256": {
+      "type": "string",
+      "pattern": "[0-9a-f]{64}"
+    }
+  },
+  "required": [
+    "schema_version",
+    "repository",
+    "candidate_commit",
+    "candidate_tree",
+    "harness_revision",
+    "run_id",
+    "cluster_name",
+    "context",
+    "run_dir",
+    "kubeconfig",
+    "artifacts",
+    "kind_config",
+    "ownership_marker",
+    "docker_context",
+    "docker_endpoint",
+    "os",
+    "architecture",
+    "lock_reference",
+    "lock_sha256",
+    "resources",
+    "timeouts",
+    "test_selection",
+    "execution_mode",
+    "docker_daemon_id_sha256"
+  ],
+  "additionalProperties": false
+}

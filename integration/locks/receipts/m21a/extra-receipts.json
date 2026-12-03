@@ -1,0 +1,363 @@
+[
+  {
+    "name": "kyverno-admission-mirror",
+    "status": "VERIFIED_METADATA",
+    "digest": "sha256:b31d8511ae5fd6010e2a01ea72ebae08eb82fa51d91af14a1d9fe989949b4edb",
+    "platform_digest": "sha256:8040e9f566cc643a814e97abe9341b777824e1fbd789cd6a93b5f4dd2b2da8fd",
+    "artifact_type": "image-index",
+    "receipts": [
+      {
+        "url": "https://reg.kyverno.io/v2/kyverno/kyverno/manifests/v1.19.1",
+        "reference": "v1.19.1",
+        "digest": "sha256:b31d8511ae5fd6010e2a01ea72ebae08eb82fa51d91af14a1d9fe989949b4edb",
+        "file": "kyverno-admission-mirror-b31d8511ae5fd6010e2a01ea72ebae08eb82fa51d91af14a1d9fe989949b4edb.json",
+        "retrieved_at": "2026-12-01T22:11:10.305071+00:00",
+        "media_type": "application/vnd.oci.image.index.v1+json",
+        "descriptors": [
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1243,
+            "digest": "sha256:8040e9f566cc643a814e97abe9341b777824e1fbd789cd6a93b5f4dd2b2da8fd",
+            "platform": {
+              "architecture": "amd64",
+              "os": "linux"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1243,
+            "digest": "sha256:2900cf5875444031582d00f7822b98aaf990bbca025f38de838b0bb3c554279f",
+            "platform": {
+              "architecture": "arm",
+              "os": "linux",
+              "variant": "v7"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1243,
+            "digest": "sha256:befb22f62c32e1ba416d3d3a0d0db8731db339a39e30f2dfa8af47338ecd75d3",
+            "platform": {
+              "architecture": "arm64",
+              "os": "linux"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1243,
+            "digest": "sha256:5d86091c3e97e8d51c9dc90ebf72c340f85927808e172f9078cfb6c0758e5304",
+            "platform": {
+              "architecture": "ppc64le",
+              "os": "linux"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1243,
+            "digest": "sha256:88451c308eaa9d5cbf15f400e3dfa0b764bb7e1d386322a8ab46ddcd8a8c9cf1",
+            "platform": {
+              "architecture": "s390x",
+              "os": "linux"
+            }
+          }
+        ]
+      },
+      {
+        "url": "https://reg.kyverno.io/v2/kyverno/kyverno/manifests/sha256:8040e9f566cc643a814e97abe9341b777824e1fbd789cd6a93b5f4dd2b2da8fd",
+        "reference": "sha256:8040e9f566cc643a814e97abe9341b777824e1fbd789cd6a93b5f4dd2b2da8fd",
+        "digest": "sha256:8040e9f566cc643a814e97abe9341b777824e1fbd789cd6a93b5f4dd2b2da8fd",
+        "file": "kyverno-admission-mirror-8040e9f566cc643a814e97abe9341b777824e1fbd789cd6a93b5f4dd2b2da8fd.json",
+        "retrieved_at": "2026-12-01T22:11:11.946302+00:00",
+        "media_type": "application/vnd.oci.image.manifest.v1+json",
+        "descriptors": []
+      }
+    ]
+  },
+  {
+    "name": "kyverno-init-mirror",
+    "status": "VERIFIED_METADATA",
+    "digest": "sha256:c25c47461f06f2845a48c319ae86fbbc1730a7b9ed5b701889c9dc1f9ee94b09",
+    "platform_digest": "sha256:69a45a3db7c31216938e1988d133742573e8be4354c53af4bac956016d31d8cd",
+    "artifact_type": "image-index",
+    "receipts": [
+      {
+        "url": "https://reg.kyverno.io/v2/kyverno/kyvernopre/manifests/v1.19.1",
+        "reference": "v1.19.1",
+        "digest": "sha256:c25c47461f06f2845a48c319ae86fbbc1730a7b9ed5b701889c9dc1f9ee94b09",
+        "file": "kyverno-init-mirror-c25c47461f06f2845a48c319ae86fbbc1730a7b9ed5b701889c9dc1f9ee94b09.json",
+        "retrieved_at": "2026-12-01T22:11:10.322406+00:00",
+        "media_type": "application/vnd.oci.image.index.v1+json",
+        "descriptors": [
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1246,
+            "digest": "sha256:69a45a3db7c31216938e1988d133742573e8be4354c53af4bac956016d31d8cd",
+            "platform": {
+              "architecture": "amd64",
+              "os": "linux"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1246,
+            "digest": "sha256:d0f1afd24e5f4c2bce9b3e9e5b78d77f4373c49651d4c759095278c4da33407a",
+            "platform": {
+              "architecture": "arm",
+              "os": "linux",
+              "variant": "v7"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1246,
+            "digest": "sha256:9ba91bfb01e5723a7f7e1ce355965f152ec9bc1f15e9fc998cbfb6221ba7fb9a",
+            "platform": {
+              "architecture": "arm64",
+              "os": "linux"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1246,
+            "digest": "sha256:0906f2b6313d903cfca2c7cd929f221e48a4067283bee8f02a5dc6fe70dec8cb",
+            "platform": {
+              "architecture": "ppc64le",
+              "os": "linux"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1246,
+            "digest": "sha256:6cb4a5a6212b9ff4beccb65c52676001c58f1d9c3d07d5dfd8b01198a817f168",
+            "platform": {
+              "architecture": "s390x",
+              "os": "linux"
+            }
+          }
+        ]
+      },
+      {
+        "url": "https://reg.kyverno.io/v2/kyverno/kyvernopre/manifests/sha256:69a45a3db7c31216938e1988d133742573e8be4354c53af4bac956016d31d8cd",
+        "reference": "sha256:69a45a3db7c31216938e1988d133742573e8be4354c53af4bac956016d31d8cd",
+        "digest": "sha256:69a45a3db7c31216938e1988d133742573e8be4354c53af4bac956016d31d8cd",
+        "file": "kyverno-init-mirror-69a45a3db7c31216938e1988d133742573e8be4354c53af4bac956016d31d8cd.json",
+        "retrieved_at": "2026-12-01T22:11:11.755406+00:00",
+        "media_type": "application/vnd.oci.image.manifest.v1+json",
+        "descriptors": []
+      }
+    ]
+  },
+  {
+    "name": "kyverno-migration",
+    "status": "VERIFIED_METADATA",
+    "digest": "sha256:ced7b2be0b04250cabfe695f15307f69eb715fe23234816388af4f3812915b2a",
+    "platform_digest": "sha256:2fc27b9b52bc976781462b7f4db741fd73d03db39ef29923c2b5d131950751df",
+    "artifact_type": "image-index",
+    "receipts": [
+      {
+        "url": "https://reg.kyverno.io/v2/kyverno/kyverno-cli/manifests/v1.19.1",
+        "reference": "v1.19.1",
+        "digest": "sha256:ced7b2be0b04250cabfe695f15307f69eb715fe23234816388af4f3812915b2a",
+        "file": "kyverno-migration-ced7b2be0b04250cabfe695f15307f69eb715fe23234816388af4f3812915b2a.json",
+        "retrieved_at": "2026-12-01T22:11:10.302752+00:00",
+        "media_type": "application/vnd.oci.image.index.v1+json",
+        "descriptors": [
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1247,
+            "digest": "sha256:2fc27b9b52bc976781462b7f4db741fd73d03db39ef29923c2b5d131950751df",
+            "platform": {
+              "architecture": "amd64",
+              "os": "linux"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1247,
+            "digest": "sha256:94ec93a7acabac29664e519a8637fc83b32b0c29d76e6bfec631fe329231c873",
+            "platform": {
+              "architecture": "arm",
+              "os": "linux",
+              "variant": "v7"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1246,
+            "digest": "sha256:fd101671c097f84530ef3c29e7012b9fafbe37c89f6692775a600be4235d8bc9",
+            "platform": {
+              "architecture": "arm64",
+              "os": "linux"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1247,
+            "digest": "sha256:a5afb6e89b263ce4c4d67365d62217b56f4f6437e7b70f63a877db9f1f288b91",
+            "platform": {
+              "architecture": "ppc64le",
+              "os": "linux"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1247,
+            "digest": "sha256:ac6ff390f7b0cfc55bfd18f73109e14df64a465bd17c76d291382386e1094a6e",
+            "platform": {
+              "architecture": "s390x",
+              "os": "linux"
+            }
+          }
+        ]
+      },
+      {
+        "url": "https://reg.kyverno.io/v2/kyverno/kyverno-cli/manifests/sha256:2fc27b9b52bc976781462b7f4db741fd73d03db39ef29923c2b5d131950751df",
+        "reference": "sha256:2fc27b9b52bc976781462b7f4db741fd73d03db39ef29923c2b5d131950751df",
+        "digest": "sha256:2fc27b9b52bc976781462b7f4db741fd73d03db39ef29923c2b5d131950751df",
+        "file": "kyverno-migration-2fc27b9b52bc976781462b7f4db741fd73d03db39ef29923c2b5d131950751df.json",
+        "retrieved_at": "2026-12-01T22:11:12.804862+00:00",
+        "media_type": "application/vnd.oci.image.manifest.v1+json",
+        "descriptors": []
+      }
+    ]
+  },
+  {
+    "name": "kyverno-readiness",
+    "status": "VERIFIED_METADATA",
+    "digest": "sha256:31bb42ce7f5b2e27c1cf633aeff4f0cad1f5bb63761e2cb09f0e25cdd26572bf",
+    "platform_digest": "sha256:90150313a2caca6e5a396c59b48c04bc07889998c4d156f99b008a10279c8518",
+    "artifact_type": "image-index",
+    "receipts": [
+      {
+        "url": "https://ghcr.io/v2/kyverno/readiness-checker/manifests/v1.19.1",
+        "reference": "v1.19.1",
+        "digest": "sha256:31bb42ce7f5b2e27c1cf633aeff4f0cad1f5bb63761e2cb09f0e25cdd26572bf",
+        "file": "kyverno-readiness-31bb42ce7f5b2e27c1cf633aeff4f0cad1f5bb63761e2cb09f0e25cdd26572bf.json",
+        "retrieved_at": "2026-12-01T22:11:09.807383+00:00",
+        "media_type": "application/vnd.oci.image.index.v1+json",
+        "descriptors": [
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1253,
+            "digest": "sha256:90150313a2caca6e5a396c59b48c04bc07889998c4d156f99b008a10279c8518",
+            "platform": {
+              "architecture": "amd64",
+              "os": "linux"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1252,
+            "digest": "sha256:d72a7efd82561b2bea6ecb3389d9c9034f0fea6b4d9fcf2e49963f226a506cf6",
+            "platform": {
+              "architecture": "arm",
+              "os": "linux",
+              "variant": "v7"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1252,
+            "digest": "sha256:3f30c6fb3f03b9ad855a00c82b9b3ca94f901a96cfccdabecfdac2cb58f429f8",
+            "platform": {
+              "architecture": "arm64",
+              "os": "linux"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1252,
+            "digest": "sha256:f6e8d0b542e179c00101bf15bc388cf062c346a7547beaddea1c784cd7765ea6",
+            "platform": {
+              "architecture": "ppc64le",
+              "os": "linux"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1252,
+            "digest": "sha256:3c0398b07a5bd5b18018d941b7586bfedbb7a3d664d6bff2359ed0cd7c464b63",
+            "platform": {
+              "architecture": "s390x",
+              "os": "linux"
+            }
+          }
+        ]
+      },
+      {
+        "url": "https://ghcr.io/v2/kyverno/readiness-checker/manifests/sha256:90150313a2caca6e5a396c59b48c04bc07889998c4d156f99b008a10279c8518",
+        "reference": "sha256:90150313a2caca6e5a396c59b48c04bc07889998c4d156f99b008a10279c8518",
+        "digest": "sha256:90150313a2caca6e5a396c59b48c04bc07889998c4d156f99b008a10279c8518",
+        "file": "kyverno-readiness-90150313a2caca6e5a396c59b48c04bc07889998c4d156f99b008a10279c8518.json",
+        "retrieved_at": "2026-12-01T22:11:13.029425+00:00",
+        "media_type": "application/vnd.oci.image.manifest.v1+json",
+        "descriptors": []
+      }
+    ]
+  },
+  {
+    "name": "kyverno-readiness-latest",
+    "status": "VERIFIED_METADATA",
+    "digest": "sha256:3ad9acff5920bdb19084814d652760def95589ef2e60152915f7b9ceeef99fb9",
+    "platform_digest": "sha256:49113494cb01e96d0534d73aeeb0330cabcebde6013116e59b08c2c0d5e95808",
+    "artifact_type": "image-index",
+    "receipts": [
+      {
+        "url": "https://ghcr.io/v2/kyverno/readiness-checker/manifests/latest",
+        "reference": "latest",
+        "digest": "sha256:3ad9acff5920bdb19084814d652760def95589ef2e60152915f7b9ceeef99fb9",
+        "file": "kyverno-readiness-latest-3ad9acff5920bdb19084814d652760def95589ef2e60152915f7b9ceeef99fb9.json",
+        "retrieved_at": "2026-12-01T22:11:09.745417+00:00",
+        "media_type": "application/vnd.oci.image.index.v1+json",
+        "descriptors": [
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1253,
+            "digest": "sha256:49113494cb01e96d0534d73aeeb0330cabcebde6013116e59b08c2c0d5e95808",
+            "platform": {
+              "architecture": "amd64",
+              "os": "linux"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1252,
+            "digest": "sha256:1c67b617c1530900c5012b4fd374b2680a918d73d89b21feb74f271f9b79af26",
+            "platform": {
+              "architecture": "arm",
+              "os": "linux",
+              "variant": "v7"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1252,
+            "digest": "sha256:6cd823b74e511dae1c05a7384f7afe12495183ae9c26f970221f578979c5859f",
+            "platform": {
+              "architecture": "arm64",
+              "os": "linux"
+            }
+          },
+          {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "size": 1253,
+            "digest": "sha256:027845cdae6d89a16d2c0c79951aa837790566f29dbae0cf892ccea275f05883",
+            "platform": {
+              "architecture": "s390x",
+              "os": "linux"
+            }
+          }
+        ]
+      },
+      {
+        "url": "https://ghcr.io/v2/kyverno/readiness-checker/manifests/sha256:49113494cb01e96d0534d73aeeb0330cabcebde6013116e59b08c2c0d5e95808",
+        "reference": "sha256:49113494cb01e96d0534d73aeeb0330cabcebde6013116e59b08c2c0d5e95808",
+        "digest": "sha256:49113494cb01e96d0534d73aeeb0330cabcebde6013116e59b08c2c0d5e95808",
+        "file": "kyverno-readiness-latest-49113494cb01e96d0534d73aeeb0330cabcebde6013116e59b08c2c0d5e95808.json",
+        "retrieved_at": "2026-12-01T22:11:09.965429+00:00",
+        "media_type": "application/vnd.oci.image.manifest.v1+json",
+        "descriptors": []
+      }
+    ]
+  }
+]

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nhatminh06/aegis/integration/contracts/resources-v1.schema.json",
+  "type": "object",
+  "properties": {
+    "observed_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "measurement_scope": {
+      "enum": [
+        "host-native",
+        "docker-vm"
+      ]
+    },
+    "logical_cpus": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "host_memory_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "available_memory_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "available_disk_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "docker_cpus": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "docker_memory_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "docker_available_memory_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "docker_available_disk_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "docker_context": {
+      "type": "string",
+      "minLength": 1
+    },
+    "docker_endpoint": {
+      "enum": [
+        "unix:///var/run/docker.sock"
+      ]
+    },
+    "docker_daemon_id_sha256": {
+      "type": "string",
+      "pattern": "[0-9a-f]{64}"
+    },
+    "docker_os": {
+      "enum": [
+        "linux"
+      ]
+    },
+    "docker_architecture": {
+      "enum": [
+        "amd64"
+      ]
+    }
+  },
+  "required": [
+    "observed_at",
+    "measurement_scope",
+    "logical_cpus",
+    "host_memory_bytes",
+    "available_memory_bytes",
+    "available_disk_bytes",
+    "docker_cpus",
+    "docker_memory_bytes",
+    "docker_available_memory_bytes",
+    "docker_available_disk_bytes",
+    "docker_context",
+    "docker_endpoint",
+    "docker_daemon_id_sha256",
+    "docker_os",
+    "docker_architecture"
+  ],
+  "additionalProperties": false
+}

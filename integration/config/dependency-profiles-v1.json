@@ -1,0 +1,118 @@
+{
+  "schema_version": "aegis.integration.profiles/v1",
+  "profiles": {
+    "M2.2": {
+      "required": [
+        "kind",
+        "kubectl",
+        "node"
+      ],
+      "capability": "lifecycle"
+    },
+    "M2.3": {
+      "required": [
+        "aegis-api",
+        "cilium-agent",
+        "cilium-chart",
+        "cilium-operator",
+        "composition-inventory",
+        "helm",
+        "kind",
+        "kubectl",
+        "network-probe",
+        "node"
+      ],
+      "capability": "application"
+    },
+    "M2.4": {
+      "required": [
+        "aegis-api",
+        "cilium-agent",
+        "cilium-chart",
+        "cilium-operator",
+        "composition-inventory",
+        "flux-helm",
+        "flux-kustomize",
+        "flux-source",
+        "helm",
+        "kind",
+        "kubectl",
+        "network-probe",
+        "node"
+      ],
+      "capability": "flux"
+    },
+    "M2.5": {
+      "required": [
+        "aegis-api",
+        "cilium-agent",
+        "cilium-chart",
+        "cilium-operator",
+        "composition-inventory",
+        "flux-helm",
+        "flux-kustomize",
+        "flux-source",
+        "helm",
+        "kind",
+        "kubectl",
+        "kyverno-admission",
+        "kyverno-chart",
+        "kyverno-init",
+        "kyverno-migration",
+        "kyverno-readiness",
+        "kyverno-readiness-latest",
+        "network-probe",
+        "node"
+      ],
+      "capability": "admission"
+    },
+    "M2.6": {
+      "required": [
+        "aegis-api",
+        "cilium-agent",
+        "cilium-chart",
+        "cilium-operator",
+        "composition-inventory",
+        "flux-helm",
+        "flux-kustomize",
+        "flux-source",
+        "helm",
+        "kind",
+        "kubectl",
+        "kyverno-admission",
+        "kyverno-chart",
+        "kyverno-init",
+        "kyverno-migration",
+        "kyverno-readiness",
+        "kyverno-readiness-latest",
+        "network-probe",
+        "node"
+      ],
+      "capability": "network"
+    },
+    "M2.8": {
+      "required": [
+        "aegis-api",
+        "cilium-agent",
+        "cilium-chart",
+        "cilium-operator",
+        "composition-inventory",
+        "flux-helm",
+        "flux-kustomize",
+        "flux-source",
+        "helm",
+        "kind",
+        "kubectl",
+        "kyverno-admission",
+        "kyverno-chart",
+        "kyverno-init",
+        "kyverno-migration",
+        "kyverno-readiness",
+        "kyverno-readiness-latest",
+        "network-probe",
+        "node"
+      ],
+      "capability": "integration"
+    }
+  }
+}
