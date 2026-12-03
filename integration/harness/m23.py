@@ -499,9 +499,13 @@ class ApplicationBackend(l.Backend):
         deadline=time.monotonic()+60
         while True:
             endpoint=json.loads(self.checked_kube('m23-service-endpoint','-n','aegis-api',
-                                                  'get','endpoints','aegis-api','-o','json'))
-            addresses=[a['ip'] for part in (endpoint.get('subsets') or [])
-                       for a in (part.get('addresses') or [])]
+                                                  'get','endpointslices',
+                                                  '-l','kubernetes.io/service-name=aegis-api',
+                                                  '-o','json'))
+            addresses=[address for item in (endpoint.get('items') or [])
+                       for part in (item.get('endpoints') or [])
+                       if (part.get('conditions') or {}).get('ready') is not False
+                       for address in (part.get('addresses') or [])]
             if addresses==[ip]:break
             c.require(time.monotonic()<deadline,'service backend readiness deadline')
             time.sleep(2)
@@ -512,10 +516,10 @@ class ApplicationBackend(l.Backend):
         image=pinned_image(next(e for e in c.load_json(c.ROOT/'locks/dependencies-v1.json')['dependencies']
                                 if e['name']=='network-probe'))
         service='http://aegis-api.aegis-api.svc.cluster.local'
-        first=(f'echo READY:$(wget -T 5 -q -O - {service}/readyz); '
-               f'echo INFO:$(wget -T 5 -q -O - {service}/api/v1/info); '
-               f'echo WORK:$(wget -T 5 -q -O - {service}/api/v1/work?value=10); echo M23_PASS')
-        second=f'echo HEALTH:$(wget -T 5 -q -O - http://{ip}:8080/healthz); echo M23_PASS'
+        first=(f'ready=$(wget -T 5 -q -O - {service}/readyz); echo READY:$ready; '
+               f'info=$(wget -T 5 -q -O - {service}/api/v1/info); echo INFO:$info; '
+               f'work=$(wget -T 5 -q -O - {service}/api/v1/work?value=10); echo WORK:$work; echo M23_PASS')
+        second=f'health=$(wget -T 5 -q -O - http://{ip}:8080/healthz); echo HEALTH:$health; echo M23_PASS'
         self.client('m23-client-a',first,image)
         self.client('m23-client-b',second,image)
 
