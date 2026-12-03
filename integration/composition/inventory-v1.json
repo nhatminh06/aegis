@@ -4,7 +4,7 @@
   "images": [
     {
       "dependency": "network-probe",
-      "image": "busybox:1.37.0",
+      "image": "docker.io/library/busybox:1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec",
       "profiles": [
         "M2.3",
         "M2.4",
@@ -13,7 +13,8 @@
         "M2.8"
       ],
       "locations": [
-        "proposed probes: two clients; applet compatibility unresolved"
+        "app/Pod/m23-client-a",
+        "app/Pod/m23-client-b"
       ]
     },
     {
@@ -96,7 +97,7 @@
     },
     {
       "dependency": "node",
-      "image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
+      "image": "docker.io/kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
       "profiles": [
         "M2.2",
         "M2.3",
@@ -180,11 +181,21 @@
       ]
     }
   ],
-  "unresolved_dynamic": [
-    "Future admission/ephemeral/fault fixture workloads and generated Kyverno policy/autogen image references are not yet implemented; no complete transitive closure is claimed.",
-    "Node-internal embedded image names/layers were not inspected under the no-runtime-pull boundary; the lifecycle profile binds their bytes transitively to the verified single-node kind image digest.",
-    "Busybox applet/HTTP timeout capabilities unverified; chart readiness latest metrics-test hook lack approved immutable version selection."
-  ],
+  "unresolved_dynamic": {
+    "M2.3": [],
+    "M2.4": [
+      "Flux source and reconciliation fixtures are not implemented or rendered for image closure."
+    ],
+    "M2.5": [
+      "Kyverno generated admission and test workloads remain unresolved."
+    ],
+    "M2.6": [
+      "Network policy fault and probe fixtures remain unresolved."
+    ],
+    "M2.8": [
+      "Full platform dynamic image closure remains unresolved."
+    ]
+  },
   "inputs": {
     "integration/composition/cilium-values.yaml": "cff56cc84db04c5f3b5a376a2d802768b3040dee240001b84c019356ba77a3a1",
     "integration/composition/kyverno-values.yaml": "aea2ee76d18365848204fe549cff74dffbc3a37db342ad2b3b2c5b5b01835980",
@@ -198,5 +209,5 @@
     "kyverno-chart": "sha256:7b7fe51a431b5b133b0ce7eb9dcb222b6a37fb967c163223cf480054ad14d752",
     "kyverno-minimal-render": "2039782a66b00048edf974f7592e1d142660a26dc3cb1572b115b880fe9d043b"
   },
-  "fingerprint": "9eb4cdfdac4db41485d229c17a2a2c7e74d7123895e6af0da26fdc21b2fb1ccc"
+  "fingerprint": "9754a538e6216796818738aa4bfb9898a62cf480b4fc1bc78d10cf85ed27fae3"
 }
