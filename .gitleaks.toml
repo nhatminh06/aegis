@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Verified public SHA-256 of the M2.4 application Namespace manifest"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^integration/composition/inventory-v1\.json$''']
+regexTarget = "secret"
+regexes = ['''^38901e83724e4314e23c221eaf807f1c7713b2b821244ab421dd911bc05ff881$''']
