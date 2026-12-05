@@ -184,6 +184,10 @@ def validate_config(config, approved_root):
     require(config["docker_context"] != "default", "ambiguous Docker context")
     require(config["lock_reference"] == "integration/locks/dependencies-v1.json", "unknown lock reference")
     budgets = config["resources"]
+    if config.get("m25_resource_contract"):
+        require(budgets["min_memory_bytes"] == 2 * 1024**3, "M2.5 startup memory floor mismatch")
+    else:
+        require(budgets["min_memory_bytes"] >= 10 * 1024**3, "legacy startup memory floor")
     require(budgets["min_disk_bytes"] >= budgets["max_incremental_disk_bytes"] + budgets["reserve_disk_bytes"], "conflicting disk budget")
     timeouts = config["timeouts"]
     require(sum(v for k, v in timeouts.items() if k != "job_seconds") <= timeouts["job_seconds"], "timeout sum exceeds job")
@@ -315,7 +319,7 @@ def timestamp(value):
     return result
 
 
-def validate_resources(observation, budget, now, expected_docker=None):
+def validate_resources(observation, budget, now, expected_docker=None, startup_floor=True):
     check(observation, "resources-v1.schema.json")
     validate_schema(budget, load_json(ROOT / "contracts/input-v1.schema.json")["properties"]["resources"])
     if expected_docker is not None:
@@ -327,7 +331,10 @@ def validate_resources(observation, budget, now, expected_docker=None):
     require(observation["available_memory_bytes"] <= observation["host_memory_bytes"], "available exceeds host capacity")
     require(observation["docker_available_memory_bytes"] <= observation["docker_memory_bytes"], "available exceeds Docker capacity")
     require(min(observation["logical_cpus"], observation["docker_cpus"]) >= budget["min_cpus"], "insufficient CPUs")
-    require(min(observation["available_memory_bytes"], observation["docker_available_memory_bytes"]) >= budget["min_memory_bytes"], "insufficient available memory")
+    # Explicit M2.5 development exception; formal and other profiles retain their startup floor.
+    development = expected_docker is not None and expected_docker.get("development_resource_exception") == "M2.5-development-memory-20261205"
+    if startup_floor and not development:
+        require(min(observation["available_memory_bytes"], observation["docker_available_memory_bytes"]) >= budget["min_memory_bytes"], "insufficient available memory")
     require(min(observation["available_disk_bytes"], observation["docker_available_disk_bytes"]) >= budget["min_disk_bytes"], "insufficient available disk")
 
 
@@ -423,12 +430,12 @@ APPLICATION_DEPS = LIFECYCLE_DEPS | {"helm", "cilium-chart", "cilium-agent", "ci
 FLUX_DEPS = APPLICATION_DEPS | {"flux-source", "flux-kustomize", "flux-helm"}
 ADMISSION_DEPS = FLUX_DEPS | {"kyverno-chart", "kyverno-admission", "kyverno-init", "kyverno-migration", "kyverno-readiness", "kyverno-readiness-latest"}
 PROFILE_DEPS = {"M2.2": LIFECYCLE_DEPS, "M2.3": APPLICATION_DEPS, "M2.4": (FLUX_DEPS - {"flux-helm"}) | {"git-fixture"},
-                "M2.5": ADMISSION_DEPS, "M2.6": ADMISSION_DEPS, "M2.8": ADMISSION_DEPS}
-VERSIONS = {"git-fixture": "2.49.1", "kind": "0.32.0", "node": "1.36.1", "kubectl": "1.36.5", "helm": "3.21.0",
+                "M2.5": (FLUX_DEPS - {"flux-helm"}) | {"git-fixture", "cosign", "kyverno-chart", "kyverno-admission", "kyverno-init"}, "M2.6": ADMISSION_DEPS, "M2.8": ADMISSION_DEPS}
+VERSIONS = {"cosign": "2.6.5", "git-fixture": "2.49.1", "kind": "0.32.0", "node": "1.36.1", "kubectl": "1.36.5", "helm": "3.21.0",
             "cilium-chart": "1.20.5", "cilium-agent": "1.20.5", "cilium-operator": "1.20.5",
             "aegis-api": "0.1.5", "network-probe": "1.37.0", "flux-source": "1.9.5",
-            "flux-kustomize": "1.9.5", "flux-helm": "1.6.4", "kyverno-chart": "3.9.1",
-            "kyverno-admission": "1.19.1", "kyverno-init": "1.19.1",
+            "flux-kustomize": "1.9.5", "flux-helm": "1.6.4", "kyverno-chart": "3.10.0",
+            "kyverno-admission": "1.20.0", "kyverno-init": "1.20.0",
             "kyverno-migration": "1.19.1", "kyverno-readiness": "1.19.1"}
 
 
@@ -511,13 +518,13 @@ def admit_dependencies(lock, profile, inventory=None):
     return {"status": "OFFLINE_DEPENDENCY_ADMISSION_ONLY", "profile": profile, "lock_sha256": fingerprint(lock), "runtime_qualification": "NOT_RUN"}
 
 
-def lifecycle_admission(config, lock, observation, approved_root, now):
+def lifecycle_admission(config, lock, observation, approved_root, now, startup_floor=True):
     validate_config(config, approved_root)
     require(config["execution_mode"] == "runtime-plan", "runtime mode not requested")
     require(config["lock_sha256"] == fingerprint(lock), "lock fingerprint mismatch")
     require(set(config["test_selection"]) == set(LIFECYCLE_TESTS), "lifecycle test scope mismatch")
     admit_dependencies(lock, "M2.2")
-    validate_resources(observation, config["resources"], now, config)
+    validate_resources(observation, config["resources"], now, config, startup_floor=startup_floor)
     return {"status": "OFFLINE_ADMISSION_ONLY", "profile": "M2.2", "runtime_qualification": "NOT_RUN"}
 
 

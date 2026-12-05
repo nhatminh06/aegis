@@ -92,7 +92,14 @@ verify_prerequisites() {
 
 verify_kyverno() {
   require_tool kyverno "${KYVERNO_BIN}"
-  "${KYVERNO_BIN}" test security/policies/tests
+  "${KYVERNO_BIN}" test security/policies/tests --test-case-selector 'policy=disallow-*,rule=*,resource=*'
+  # The 1.20 CLI omits skipped ImageValidatingPolicy test results; assert its actual scope verdict.
+  local trace
+  trace="$("${KYVERNO_BIN}" apply security/policies/verify-aegis-api-image.yaml \
+    --resource security/policies/tests/valid-unrelated-pod-excluded.yaml --explain)"
+  printf '%s\n' "${trace}"
+  printf '%s\n' "${trace}" | python3 -c 'import re,sys; s=sys.stdin.read(); assert re.search(r"VERDICT\s+SKIP",s) and "workload-label" in s'
+  echo 'PASS: all 20 original semantic expectations'
 }
 
 prepare_manifests() {

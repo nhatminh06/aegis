@@ -1,0 +1,150 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: security-policies
+policies:
+- disallow-latest-tag.yaml
+- disallow-privileged-containers.yaml
+- verify-aegis-api-image.yaml
+resources:
+- ../../../security/policies/tests/valid-unrelated-pod-excluded.yaml
+- ../../../security/policies/tests/valid-latest.yaml
+- ../../../security/policies/tests/invalid-latest.yaml
+- ../../../security/policies/tests/invalid-latest-notag.yaml
+- ../../../security/policies/tests/valid-latest-port.yaml
+- ../../../security/policies/tests/invalid-latest-port.yaml
+- ../../../security/policies/tests/valid-latest-digest.yaml
+- ../../../security/policies/tests/valid-latest-excluded-namespace.yaml
+- ../../../security/policies/tests/valid-latest-initcontainer.yaml
+- ../../../security/policies/tests/invalid-latest-initcontainer.yaml
+- ../../../security/policies/tests/invalid-latest-initcontainer-notag.yaml
+- ../../../security/policies/tests/valid-latest-ephemeralcontainer.yaml
+- ../../../security/policies/tests/invalid-latest-ephemeralcontainer.yaml
+- ../../../security/policies/tests/invalid-latest-ephemeralcontainer-notag.yaml
+- ../../../security/policies/tests/valid-privileged.yaml
+- ../../../security/policies/tests/invalid-privileged.yaml
+- ../../../security/policies/tests/valid-privileged-initcontainer.yaml
+- ../../../security/policies/tests/invalid-privileged-initcontainer.yaml
+- ../../../security/policies/tests/valid-privileged-ephemeralcontainer.yaml
+- ../../../security/policies/tests/invalid-privileged-ephemeralcontainer.yaml
+results:
+- policy: disallow-latest-tag
+  resources:
+  - test-pinned-tag
+  kind: Pod
+  result: pass
+  isValidatingPolicy: true
+- policy: disallow-latest-tag
+  resources:
+  - test-latest-tag
+  kind: Pod
+  result: fail
+  isValidatingPolicy: true
+- policy: disallow-latest-tag
+  resources:
+  - test-no-tag
+  kind: Pod
+  result: fail
+  isValidatingPolicy: true
+- policy: disallow-latest-tag
+  resources:
+  - test-registry-port-no-tag
+  kind: Pod
+  result: fail
+  isValidatingPolicy: true
+- policy: disallow-latest-tag
+  resources:
+  - test-registry-port-pinned-tag
+  kind: Pod
+  result: pass
+  isValidatingPolicy: true
+- policy: disallow-latest-tag
+  resources:
+  - test-digest-pinned
+  kind: Pod
+  result: pass
+  isValidatingPolicy: true
+- policy: disallow-latest-tag
+  resources:
+  - test-excluded-namespace-latest-tag
+  kind: Pod
+  result: skip
+  isValidatingPolicy: true
+- policy: disallow-latest-tag
+  resources:
+  - test-initcontainer-pinned-tag
+  kind: Pod
+  result: pass
+  isValidatingPolicy: true
+- policy: disallow-latest-tag
+  resources:
+  - test-initcontainer-latest-tag
+  kind: Pod
+  result: fail
+  isValidatingPolicy: true
+- policy: disallow-latest-tag
+  resources:
+  - test-initcontainer-no-tag
+  kind: Pod
+  result: fail
+  isValidatingPolicy: true
+- policy: disallow-latest-tag
+  resources:
+  - test-ephemeralcontainer-pinned-tag
+  kind: Pod
+  result: pass
+  isValidatingPolicy: true
+- policy: disallow-latest-tag
+  resources:
+  - test-ephemeralcontainer-latest-tag
+  kind: Pod
+  result: fail
+  isValidatingPolicy: true
+- policy: disallow-latest-tag
+  resources:
+  - test-ephemeralcontainer-no-tag
+  kind: Pod
+  result: fail
+  isValidatingPolicy: true
+- policy: disallow-privileged-containers
+  resources:
+  - test-nonprivileged
+  kind: Pod
+  result: pass
+  isValidatingPolicy: true
+- policy: disallow-privileged-containers
+  resources:
+  - test-privileged
+  kind: Pod
+  result: fail
+  isValidatingPolicy: true
+- policy: disallow-privileged-containers
+  resources:
+  - test-initcontainer-nonprivileged
+  kind: Pod
+  result: pass
+  isValidatingPolicy: true
+- policy: disallow-privileged-containers
+  resources:
+  - test-initcontainer-privileged
+  kind: Pod
+  result: fail
+  isValidatingPolicy: true
+- policy: disallow-privileged-containers
+  resources:
+  - test-ephemeralcontainer-nonprivileged
+  kind: Pod
+  result: pass
+  isValidatingPolicy: true
+- policy: disallow-privileged-containers
+  resources:
+  - test-ephemeralcontainer-privileged
+  kind: Pod
+  result: fail
+  isValidatingPolicy: true
+- policy: verify-aegis-api-image
+  resources:
+  - unrelated-pod
+  kind: Pod
+  result: skip
+  isImageValidatingPolicy: true

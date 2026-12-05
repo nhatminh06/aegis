@@ -1,0 +1,26 @@
+{
+  "observed_at": "2026-12-05T08:55:25.555405Z",
+  "runtime_qualification": "NOT_RUN",
+  "status": "BLOCKED",
+  "resources": {
+    "available_cpus": 12,
+    "host_available_physical_memory_bytes": 9361567744,
+    "bounded_available_physical_memory_bytes": 9361567744,
+    "minimum_available_physical_memory_bytes": 10737418240,
+    "scratch_available_bytes": 99523080192,
+    "docker_available_bytes": 99523080192
+  },
+  "authorization": {
+    "development": "NOT_AUTHORIZED",
+    "formal": "NOT_AUTHORIZED"
+  },
+  "compatibility": {
+    "kyverno": "1.19.2",
+    "chart": "3.9.2",
+    "kubernetes": "1.36.1",
+    "compatible": false,
+    "upstream_tested_versions": "1.33-1.35",
+    "source": "https://release-1-19-0.kyverno.io/docs/installation/releases/"
+  },
+  "signature_fixture_blocker": "SIG-07: no existing public matching sibling repository/digest identified"
+}

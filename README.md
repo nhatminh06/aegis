@@ -101,6 +101,12 @@ and rollback with DNS/service/pod connectivity and verified cleanup. See the
 resource observations, and qualification boundaries. Its single native entrypoint
 is `fish integration/run-m24.fish` with separately gated development/formal phases.
 
+The disposable M2.5 profile also qualifies Kyverno 1.20.0 admission and image
+signature enforcement in the owned cluster: 11/11 admission and 9/9 signature
+cases, followed by Flux/API deployment, Git update, drift correction and rollback.
+The [M2.5 acceptance report](docs/audits/m2-5-acceptance-report.md) records the
+formal evidence, measured timings, cleanup and policy coverage boundaries.
+
 ## What I actually tested
 
 Configuration is not evidence. Every row below is a real command run against
@@ -344,7 +350,7 @@ Correctness negative controls run with the Python standard library. It
 does not contact a cluster or decrypt SOPS files.
 
 Local prerequisites are `shellcheck`, `kubectl` 1.36.5, `kubeconform` 0.8.0,
-Kyverno CLI 1.19.1, Gitleaks 8.30.1, Docker, and the official Flux 2.9.5
+Kyverno CLI 1.20.0, Gitleaks 8.30.1, Docker, and the official Flux 2.9.5
 schemas with `FLUX_SCHEMA_DIR` set to their extracted directory, Python 3,
 and actionlint 1.7.7 (`ACTIONLINT_BIN` override supported). Trivy runs
 locally when its binary is installed; the pinned Trivy action remains a
@@ -394,7 +400,7 @@ K3s (home-k3s):          v1.36.3+k3s1
 Kubernetes (kind node):  v1.36.1, by tag AND digest
 Flux:                    v2.9.5
 Cilium:                  1.20.0
-Kyverno:                 v1.19.1 (chart 3.9.1)
+Kyverno:                 v1.20.0 (chart 3.10.0; M2.5 disposable runtime qualified)
 cert-manager:             v1.21.1
 kube-prometheus-stack:   88.6.5
 Authentik:               2026.8.0

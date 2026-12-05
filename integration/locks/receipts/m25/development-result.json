@@ -1,0 +1,96 @@
+{
+  "status": "M2_5_DEVELOPMENT_FAIL",
+  "reason": "RESOURCE_ADMISSION: insufficient available physical memory during Flux baseline",
+  "run_id": "ddef4662087b40d5bd7b455de348eb3a",
+  "runtime_execution": "EXECUTED_CLUSTER_AND_CILIUM",
+  "development_attempts_consumed": 1,
+  "development_attempts_remaining": 0,
+  "formal_qualification": "NOT_AUTHORIZED_NOT_RUN",
+  "canonical_static": "NOT_RUN_DEVELOPMENT_DID_NOT_PASS",
+  "frozen_candidate": null,
+  "fixture": "ghcr.io/nhatminh06/aegis-api-sig07-fixture@sha256:ed84a6322182b637800fd90f3a72e522bc4e84330cedaf534051981f3ad484a4",
+  "cases": {
+    "ADM-01": "NOT_RUN",
+    "ADM-02": "NOT_RUN",
+    "ADM-03": "NOT_RUN",
+    "ADM-04": "NOT_RUN",
+    "ADM-05": "NOT_RUN",
+    "ADM-06": "NOT_RUN",
+    "ADM-07": "NOT_RUN",
+    "ADM-08": "NOT_RUN",
+    "ADM-09": "NOT_RUN",
+    "ADM-10": "NOT_RUN",
+    "ADM-11": "NOT_RUN",
+    "SIG-01": "NOT_RUN",
+    "SIG-02": "NOT_RUN",
+    "SIG-03": "NOT_RUN",
+    "SIG-04": "NOT_RUN",
+    "SIG-05": "NOT_RUN",
+    "SIG-06": "NOT_RUN",
+    "SIG-07": "NOT_RUN",
+    "SIG-08": "NOT_RUN",
+    "SIG-09": "NOT_RUN"
+  },
+  "flux_regression": "NOT_COMPLETED",
+  "application_regression": "NOT_COMPLETED",
+  "kyverno_live": "NOT_RUN",
+  "initial_available_physical_bytes": 11560071168,
+  "minimum_sampled_available_physical_bytes": 10339700736,
+  "minimum_required_physical_bytes": 10737418240,
+  "peak_sampled_incremental_memory_bytes": 1220370432,
+  "peak_sampled_incremental_disk_bytes": 966881280,
+  "peak_sampled_owned_node_memory_bytes": 1403380563,
+  "cleanup": {
+    "api_listener_closed": true,
+    "attempted": true,
+    "cluster_name": "aegis-ci-ddef4662087b40d5bd7b455de348eb3a",
+    "daemon_reachable": true,
+    "deadline_seconds": 180,
+    "finished_at": "2026-12-05T17:59:32.610275Z",
+    "node_absent": true,
+    "observations": [
+      "observations.json"
+    ],
+    "outcome": "PASS",
+    "residual_resources": [],
+    "run_id": "ddef4662087b40d5bd7b455de348eb3a",
+    "scratch_removed": true,
+    "started_at": "2026-12-05T17:59:31.233313Z",
+    "verified_absent": true
+  },
+  "independent_absence": {
+    "api_listener_closed": true,
+    "network_ids": [],
+    "node_ids": [],
+    "observed_at": "2026-12-05T18:00:54.770950+00:00",
+    "owned_volumes_remaining": [],
+    "run_id": "ddef4662087b40d5bd7b455de348eb3a",
+    "scratch_absent": true,
+    "verified_absent": true
+  },
+  "base_run_sha256": "cb716f09bebae831b1894c1a883bfac69bd8736e643b6d243ba2df1d1aa7c660",
+  "failed_runtime_candidate": {
+    "baseline_commit": "f27c7695afc04e20d3b7ff3cffa34a039de46339",
+    "baseline_tree": "09c469ce68561abfdf052dad12da5e468a5b4c21",
+    "candidate_sha256": "75703dc83405d204f309a5dcba28c38fb1c37eb037b59199bdbb33a71818e0c8",
+    "harness_sha256": "c49fb1a843c5a33fd54a9743fd0fe2814ce4fd3d261c2e779f774db8dcf7b559",
+    "remote_fetchability": "UNVERIFIED",
+    "uncommitted": true
+  },
+  "integration_regressions": {
+    "passed": 230,
+    "receipt": "targeted-regressions.txt"
+  },
+  "original_policy_expectations": {
+    "passed": 20,
+    "receipt": "migrated-policy-expectations.txt"
+  },
+  "independent_review": "Targeted preparation review performed; material denial, ownership and retry findings corrected; live enforcement unqualified",
+  "hosted_main_ci": {
+    "status": "PASS",
+    "run_url": "https://github.com/nhatminh06/aegis/actions/runs/47551399533",
+    "commit": "a1fe4df867df2ab7b3f3dcebb69ab43cc39c4fbb",
+    "tree": "09c469ce68561abfdf052dad12da5e468a5b4c21"
+  },
+  "post_run_corrections": "Resource failure now exits the retry loop into verified cleanup; exact owned fixture/ephemeral resumes preserve successful command history. Primary HelmRelease aligned to selected3.10.0. These preparation changes are not runtime-qualified."
+}

@@ -54,16 +54,18 @@ class ReadinessTest(unittest.TestCase):
         self.assertEqual(c.PROFILE_DEPS["M2.2"], {"kind", "node", "kubectl"})
         self.assertNotIn("flux-helm", c.PROFILE_DEPS["M2.4"])
         self.assertIn("git-fixture", c.PROFILE_DEPS["M2.4"])
-        self.assertIn("kyverno-migration", c.PROFILE_DEPS["M2.5"])
+        self.assertNotIn("kyverno-migration", c.PROFILE_DEPS["M2.5"])
+        self.assertIn("cosign", c.PROFILE_DEPS["M2.5"])
 
     def test_lifecycle_and_application_pins_admitted_with_unresolved_future(self):
         self.assertEqual(c.admit_dependencies(self.lock, "M2.2")["profile"], "M2.2")
         self.assertEqual(c.admit_dependencies(self.lock, "M2.3")["profile"], "M2.3")
         self.assertEqual(c.admit_dependencies(self.lock, "M2.4")["profile"], "M2.4")
+        self.assertEqual(c.admit_dependencies(self.lock, "M2.5")["profile"], "M2.5")
         self.assertEqual(self.entry("composition-inventory")["status"], "RESOLVED")
 
     def test_unresolved_future_never_admits_own_milestone(self):
-        for profile in ("M2.5", "M2.6", "M2.8"):
+        for profile in ("M2.6", "M2.8"):
             with self.subTest(profile=profile):
                 self.reject_dependency(profile)
 
@@ -116,7 +118,7 @@ class ReadinessTest(unittest.TestCase):
             self.reject_dependency()
 
     def test_incomplete_transitive_dependencies(self):
-        self.lock["dependencies"] = [e for e in self.lock["dependencies"] if e["name"] != "kyverno-migration"]
+        self.lock["dependencies"] = [e for e in self.lock["dependencies"] if e["name"] != "kyverno-init"]
         self.reject_dependency("M2.5")
 
     def test_incomplete_composition_inventory(self):
@@ -128,7 +130,7 @@ class ReadinessTest(unittest.TestCase):
 
     def test_later_dynamic_closures_remain_blocked(self):
         inventory=c.load_json(c.ROOT/'composition/inventory-v1.json')
-        for profile in ('M2.5','M2.6','M2.8'):
+        for profile in ('M2.6','M2.8'):
             with self.subTest(profile=profile),self.assertRaisesRegex(c.Invalid,'dynamic image closure'):
                 c.validate_composition(inventory,self.lock,profile)
 

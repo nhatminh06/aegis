@@ -105,5 +105,11 @@
         "M2.8"
       ]
     }
-  ]
+  ],
+  "current_m25_observation": {
+    "receipt": "receipts/m25/prerequisites.json",
+    "sha256": "c1e4f76cdebfdf703b7cfc9d3a583aec908badc10cacc6979786e0b07bf91f6b",
+    "runtime_qualification": "NOT_RUN",
+    "status": "PASS"
+  }
 }

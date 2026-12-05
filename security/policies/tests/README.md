@@ -3,7 +3,7 @@
 Two layers of testing exist here, and neither alone is sufficient — this
 directory's own history is the evidence, not a hypothetical.
 
-- **`kyverno test .`** — static, repeatable, CI-enforced. Runs the rule
+- **`scripts/verify-repo.sh kyverno`** — static, repeatable, CI-enforced. Runs the rule
   engine directly against the fixtures in this directory as a single
   CREATE-shaped evaluation. Fast, but it doesn't model which Kubernetes
   *operation* (CREATE/UPDATE/DELETE) a request is, or Kyverno's old-vs-new
@@ -12,6 +12,14 @@ directory's own history is the evidence, not a hypothetical.
   cluster with Kyverno actually running. Slower, but it's the only way to
   prove the admission webhook behaves correctly across those operations
   and comparisons, which `kyverno test` can't simulate.
+
+Kyverno 1.20 removed legacy policy execution, so the policies now use
+`ValidatingPolicy` and `ImageValidatingPolicy`. The verifier preserves all
+20 original outcomes: 19 fixture results plus an actual `--explain` SKIP
+assertion for the workload-label exclusion, which `kyverno test` omits for
+skipped image policies. Controller label matching uses a CEL condition so
+autogen evaluates Pod-template labels. Live M2.5 enforcement remains
+unqualified after the development run stopped on resource admission.
 
 These fixtures aren't applied by Flux (they're deliberately invalid in
 half the cases).

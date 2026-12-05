@@ -21,7 +21,6 @@
       "dependency": "flux-helm",
       "image": "ghcr.io/fluxcd/helm-controller:v1.6.4",
       "profiles": [
-        "M2.5",
         "M2.6",
         "M2.8"
       ],
@@ -59,7 +58,6 @@
       "dependency": "kyverno-readiness-latest",
       "image": "ghcr.io/kyverno/readiness-checker:latest",
       "profiles": [
-        "M2.5",
         "M2.6",
         "M2.8"
       ],
@@ -71,7 +69,6 @@
       "dependency": "kyverno-readiness",
       "image": "ghcr.io/kyverno/readiness-checker:v1.19.1",
       "profiles": [
-        "M2.5",
         "M2.6",
         "M2.8"
       ],
@@ -147,7 +144,6 @@
       "dependency": "kyverno-migration",
       "image": "reg.kyverno.io/kyverno/kyverno-cli:v1.19.1",
       "profiles": [
-        "M2.5",
         "M2.6",
         "M2.8"
       ],
@@ -157,7 +153,7 @@
     },
     {
       "dependency": "kyverno-admission",
-      "image": "reg.kyverno.io/kyverno/kyverno:v1.19.1",
+      "image": "reg.kyverno.io/kyverno/kyverno:v1.20.0@sha256:9de49c5416ea536f00a205527197ac048abdf32c5a75d633cd9afff8928f359d",
       "profiles": [
         "M2.5",
         "M2.6",
@@ -169,7 +165,7 @@
     },
     {
       "dependency": "kyverno-init",
-      "image": "reg.kyverno.io/kyverno/kyvernopre:v1.19.1",
+      "image": "reg.kyverno.io/kyverno/kyvernopre:v1.20.0@sha256:339067e083430e0c97007541bef9cfdbac89bee13f7228772c77ae8aead14b8b",
       "profiles": [
         "M2.5",
         "M2.6",
@@ -183,7 +179,8 @@
       "dependency": "git-fixture",
       "image": "docker.io/alpine/git:2.49.1@sha256:53a6239398162098fed2f49a46512f9cbba9e3f31b9f2cea4fa90129ee069a99",
       "profiles": [
-        "M2.4"
+        "M2.4",
+        "M2.5"
       ],
       "locations": [
         "integration/manifests/git-source/pod.json"
@@ -193,9 +190,7 @@
   "unresolved_dynamic": {
     "M2.3": [],
     "M2.4": [],
-    "M2.5": [
-      "Kyverno generated admission and test workloads remain unresolved."
-    ],
+    "M2.5": [],
     "M2.6": [
       "Network policy fault and probe fixtures remain unresolved."
     ],
@@ -205,16 +200,16 @@
   },
   "inputs": {
     "integration/composition/cilium-values.yaml": "cff56cc84db04c5f3b5a376a2d802768b3040dee240001b84c019356ba77a3a1",
-    "integration/composition/kyverno-values.yaml": "aea2ee76d18365848204fe549cff74dffbc3a37db342ad2b3b2c5b5b01835980",
+    "integration/composition/kyverno-values.yaml": "8b93a251662dc60877aff76f3401944d7eac18ff249d2f018fe1270559cff3dc",
     "bootstrap/cilium/values.yaml": "606410235da926b1c83e241ecfe615cbc339c61ed69fe58fafccc101b887d223",
     "bootstrap/kind/cluster.yaml": "92e39d1c04b997d5e85dc07e06716ca79505bc342210b93b0bb1db7d0a818021",
-    "security/kyverno/helmrelease.yaml": "5afadb9fa3ab8b43f23a4836534dfa442d6d99107b0dec4637b521b06fb2bbe2",
+    "security/kyverno/helmrelease.yaml": "dcbf498b3c57952632a1152fb98e3eb271a07bd4438661b93d9290bac5f97e3c",
     "clusters/dev-kind/flux-system/gotk-components.yaml": "8b2d5a5f7f58cc31b5b5dfcf04b6bfd82fccd4704f2e57b7df2a59b957932528",
     "apps/aegis-api/deployment.yaml": "0f27f5e9253e0d297c86977ed9962461d68b3fad4873f393b567b0e44e5413e6",
     "cilium-chart": "sha256:0c7592eb75179ecf46dd3ec22145916f0164c4401214ea15afb5b230b1d11a21",
     "cilium-minimal-render": "47c7d46c2d2eaf8ed0c0d792c350d6c175c9a549f251fe4501bc921083a18e64",
-    "kyverno-chart": "sha256:7b7fe51a431b5b133b0ce7eb9dcb222b6a37fb967c163223cf480054ad14d752",
-    "kyverno-minimal-render": "2039782a66b00048edf974f7592e1d142660a26dc3cb1572b115b880fe9d043b",
+    "kyverno-chart": "sha256:55961392dc0821eb367323f0e9585c061dd4407ef7ada921bd56ea1642c2a301",
+    "kyverno-minimal-render": "6ac919781e7cae7dd67f900f5eb22caad0f8485d0869267c026ed968aab6c97e",
     "integration/manifests/flux/00-namespace-flux-system.json": "72718e02bb2e2747e6b1854fbf833c5806b3790f66aa33e4f5482f49836c2749",
     "integration/manifests/flux/01-customresourcedefinition-buckets.source.toolkit.fluxcd.io.json": "dea91dea9084e5fd2bac42769281f28d22d5d4411195bc1796b883fb1848cf85",
     "integration/manifests/flux/02-customresourcedefinition-externalartifacts.source.toolkit.fluxcd.io.json": "2da7a19cc9333c58601afd2758c0fbcdb830adafb7a20e2e31c26448c1ce4e62",
@@ -239,5 +234,5 @@
     "integration/manifests/git-source/service.json": "e10e89654694f4f5e8bbc4e6bc1ceca3c0055310009c228b471134126c009251",
     "integration/manifests/git-source/server.pl": "f228c6ba6b91671996eb01456143fbd6724dece4903313ff14f542f37dab3a61"
   },
-  "fingerprint": "fcd69d406d7cece9ca5b4178886a9620040096d3f295c14475080825d5cc8088"
+  "fingerprint": "abfe5b0b111eb596ac885a532541680657463111fdddc423d291f4cfa0e8e604"
 }

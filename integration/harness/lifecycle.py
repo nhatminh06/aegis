@@ -40,12 +40,12 @@ class InjectedReadinessFailure(CommandFailure):
     pass
 
 
-def config_for(root, run_id, daemon_hash):
+def config_for(root, run_id, daemon_hash, m25=False):
     """Offline configuration generation only; no observations or allocations."""
     policy = c.load_json(c.ROOT / "config/resource-policy-v1.json")
     baseline = c.inspect_checkout(c.ROOT.parent)
     directory = Path(root) / run_id
-    return dict(schema_version="aegis.integration.input/v1", repository=c.REPOSITORY,
+    config = dict(schema_version="aegis.integration.input/v1", repository=c.REPOSITORY,
                 candidate_commit=baseline["commit"], candidate_tree=baseline["tree"],
                 harness_revision=baseline["commit"], run_id=run_id,
                 cluster_name="aegis-ci-"+run_id, context="kind-aegis-ci-"+run_id,
@@ -58,6 +58,10 @@ def config_for(root, run_id, daemon_hash):
                 resources={k:policy[k] for k in ("min_cpus", "min_memory_bytes", "min_disk_bytes", "max_incremental_disk_bytes", "reserve_disk_bytes", "max_evidence_bytes", "retention_days")},
                 timeouts=dict(job_seconds=2100, workload_seconds=1500, diagnostics_seconds=120, cleanup_seconds=180, upload_seconds=120, slack_seconds=180),
                 test_selection=list(c.LIFECYCLE_TESTS), execution_mode="runtime-plan")
+    if m25:
+        config['m25_resource_contract'] = 'monitored-memory-v1'
+        config['resources']['min_memory_bytes'] = 2 * 1024**3
+    return config
 
 
 def candidate_fingerprint():
@@ -92,9 +96,15 @@ def validate_node_image_identity(node, receipt, index_facts, platform_facts):
 
 class Backend:
     """Only fixed lifecycle operations; never imports normal Kubernetes configuration."""
+    allow_development_memory_exception = False
+    allow_m25_resource_contract = False
     def __init__(self, config, root, record, executor=None):
         self.config, self.root, self.record = config, Path(root), Path(record)
         c.validate_config(config, self.root)
+        c.require(not config.get("development_resource_exception") or self.allow_development_memory_exception,
+                  "development memory exception forbidden in this runtime profile")
+        c.require(not config.get("m25_resource_contract") or self.allow_m25_resource_contract,
+                  "M2.5 resource contract forbidden in this runtime profile")
         c.require(config["docker_context"] == "aegis-m2-local", "unapproved runtime Docker context")
         self.run = Path(config["run_dir"])
         self.evidence = self.record.parent
@@ -222,7 +232,7 @@ class Backend:
                    'owned-network-absence':('network','ls'),
                    'm23-node-network':('inspect',), 'm23-node-cgroupns':('exec',),
                    'm23-node-mounts':('exec',), 'm23-cri-pull':('exec',),
-                   'm23-cri-inspect':('exec',)}
+                   'm23-cri-inspect':('exec',), 'm25-memory-events':('exec',)}
         c.require(op in allowed and args[:len(allowed[op])]==allowed[op], 'unsupported Docker operation')
         c.require(not set(args)&{'--context','--host','-H','--config'}, 'Docker connection overrides forbidden')
         self.binding()
@@ -275,7 +285,9 @@ class Backend:
         self.prior_cleanup()
         sample = self.probe()
         elapsed=max(0,int((time.monotonic()-self.origin)*1000))
-        c.lifecycle_admission(self.config,lock,sample["observation"],self.root,datetime.now(timezone.utc))
+        # Capacity is a pre-allocation gate; the sampler enforces runtime pressure limits.
+        c.lifecycle_admission(self.config,lock,sample["observation"],self.root,datetime.now(timezone.utc),
+                              startup_floor=not (self.data.get('provision') or {}).get('creation_attempted',False))
         self.data.setdefault("first_admission_elapsed_ms",elapsed)
         self.data.setdefault("admissions",[]).append(sample["observation"])
         self.save()
@@ -575,7 +587,7 @@ class Lifecycle:
         c.require(experiment in EXPERIMENTS,"unknown failure injection")
         self.b, self.lock, self.experiment = backend, lock, experiment
         self.synthetic, self.interrupt = synthetic, interrupt
-        self.sampler = Sampler(backend.probe,backend.config['resources'])
+        self.sampler = Sampler(lambda: backend.probe(),backend.config['resources'])
         self.failure = None
         self.failure_detail = None
         self.signal_seen = False
@@ -731,10 +743,10 @@ class Lifecycle:
         write_private(b.evidence/'incomplete.json',dict(evidence,outcome='UNVERIFIED'))
         try:
             validate_execution_evidence(evidence,b.evidence,config)
-            run_bytes=json.dumps(evidence,sort_keys=True,indent=2).encode()+b'\n'
-            bundle(b.evidence,config['resources']['max_evidence_bytes'],run_bytes=run_bytes)
             write_private(b.evidence/'run.json',evidence)
+            bundle(b.evidence,config['resources']['max_evidence_bytes'])
         except Exception as exc:
+            (b.evidence/'run.json').unlink(missing_ok=True)
             frames=[f for f in traceback.extract_tb(exc.__traceback__) if Path(f.filename).is_relative_to(c.ROOT)]
             site=frames[-1] if frames else None
             detail=dict(category=type(exc).__name__ if type(exc).__name__ in {'Invalid','OSError','ValueError','TypeError','KeyError'} else 'UnexpectedError',

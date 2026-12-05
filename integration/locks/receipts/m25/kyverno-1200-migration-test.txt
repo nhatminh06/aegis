@@ -1,0 +1,37 @@
+Loading test security-policies ( /tmp/aegis-m25-120/policy-migration/kyverno-test.yaml ) ...
+  Loading values/variables ...
+  Loading policies ...
+  Loading resources ...
+  Loading exceptions ...
+  Applying 3 policies to 20 resources with 0 exceptions ...
+  Checking results ...
+
+│──────────│────────────────────────────────│────────────│───────────────────────────────────────────────────────│────────│───────────│
+│ ID (20)  │ POLICY                         │ RULE       │ RESOURCE                                              │ RESULT │ REASON    │
+│──────────│────────────────────────────────│────────────│───────────────────────────────────────────────────────│────────│───────────│
+│ 1        │ disallow-latest-tag            │ validation │ v1/Pod/default/test-pinned-tag                        │ Pass   │ Ok        │
+│ 2        │ disallow-latest-tag            │ validation │ v1/Pod/default/test-latest-tag                        │ Pass   │ Ok        │
+│ 3        │ disallow-latest-tag            │ validation │ v1/Pod/default/test-no-tag                            │ Pass   │ Ok        │
+│ 4        │ disallow-latest-tag            │ validation │ v1/Pod/default/test-registry-port-no-tag              │ Pass   │ Ok        │
+│ 5        │ disallow-latest-tag            │ validation │ v1/Pod/default/test-registry-port-pinned-tag          │ Pass   │ Ok        │
+│ 6        │ disallow-latest-tag            │ validation │ v1/Pod/default/test-digest-pinned                     │ Pass   │ Ok        │
+│ 7        │ disallow-latest-tag            │            │ v1/Pod/kube-system/test-excluded-namespace-latest-tag │ Pass   │ Ok        │
+│ 8        │ disallow-latest-tag            │ validation │ v1/Pod/default/test-initcontainer-pinned-tag          │ Pass   │ Ok        │
+│ 9        │ disallow-latest-tag            │ validation │ v1/Pod/default/test-initcontainer-latest-tag          │ Pass   │ Ok        │
+│ 10       │ disallow-latest-tag            │ validation │ v1/Pod/default/test-initcontainer-no-tag              │ Pass   │ Ok        │
+│ 11       │ disallow-latest-tag            │ validation │ v1/Pod/default/test-ephemeralcontainer-pinned-tag     │ Pass   │ Ok        │
+│ 12       │ disallow-latest-tag            │ validation │ v1/Pod/default/test-ephemeralcontainer-latest-tag     │ Pass   │ Ok        │
+│ 13       │ disallow-latest-tag            │ validation │ v1/Pod/default/test-ephemeralcontainer-no-tag         │ Pass   │ Ok        │
+│ 14       │ disallow-privileged-containers │ validation │ v1/Pod/default/test-nonprivileged                     │ Pass   │ Ok        │
+│ 15       │ disallow-privileged-containers │ validation │ v1/Pod/default/test-privileged                        │ Pass   │ Ok        │
+│ 16       │ disallow-privileged-containers │ validation │ v1/Pod/default/test-initcontainer-nonprivileged       │ Pass   │ Ok        │
+│ 17       │ disallow-privileged-containers │ validation │ v1/Pod/default/test-initcontainer-privileged          │ Pass   │ Ok        │
+│ 18       │ disallow-privileged-containers │ validation │ v1/Pod/default/test-ephemeralcontainer-nonprivileged  │ Pass   │ Ok        │
+│ 19       │ disallow-privileged-containers │ validation │ v1/Pod/default/test-ephemeralcontainer-privileged     │ Pass   │ Ok        │
+│ 20       │ verify-aegis-api-image         │            │ v1/Pod/aegis-api/unrelated-pod                        │ Fail   │ Not found │
+│──────────│────────────────────────────────│────────────│───────────────────────────────────────────────────────│────────│───────────│
+
+
+Test Summary: 19 tests passed and 1 tests failed
+
+Error: 1 tests failed

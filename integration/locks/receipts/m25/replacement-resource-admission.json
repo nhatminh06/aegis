@@ -1,0 +1,218 @@
+{
+  "status": "M2_5_REPLACEMENT_BLOCKED_BEFORE_CREATION",
+  "observed_at": "2026-12-05T18:15:32.803518+00:00",
+  "remote_main_commit": "a1fe4df867df2ab7b3f3dcebb69ab43cc39c4fbb",
+  "remote_main_tree": "09c469ce68561abfdf052dad12da5e468a5b4c21",
+  "historical_attempts_consumed": 1,
+  "replacement_attempts_consumed": 0,
+  "replacement_attempts_remaining": 1,
+  "memory_window": {
+    "samples": [
+      {
+        "observed_at": "2026-12-05T18:12:29.403307+00:00",
+        "MemTotal": 16468389888,
+        "MemAvailable": 12342427648,
+        "SwapTotal": 16467881984,
+        "SwapFree": 15772815360
+      },
+      {
+        "observed_at": "2026-12-05T18:12:34.403803+00:00",
+        "MemTotal": 16468389888,
+        "MemAvailable": 12335742976,
+        "SwapTotal": 16467881984,
+        "SwapFree": 15772815360
+      },
+      {
+        "observed_at": "2026-12-05T18:12:39.404252+00:00",
+        "MemTotal": 16468389888,
+        "MemAvailable": 12331986944,
+        "SwapTotal": 16467881984,
+        "SwapFree": 15772815360
+      },
+      {
+        "observed_at": "2026-12-05T18:12:44.404727+00:00",
+        "MemTotal": 16468389888,
+        "MemAvailable": 12328976384,
+        "SwapTotal": 16467881984,
+        "SwapFree": 15772815360
+      },
+      {
+        "observed_at": "2026-12-05T18:12:49.405307+00:00",
+        "MemTotal": 16468389888,
+        "MemAvailable": 12314263552,
+        "SwapTotal": 16467881984,
+        "SwapFree": 15772815360
+      },
+      {
+        "observed_at": "2026-12-05T18:12:54.405808+00:00",
+        "MemTotal": 16468389888,
+        "MemAvailable": 12325191680,
+        "SwapTotal": 16467881984,
+        "SwapFree": 15772815360
+      },
+      {
+        "observed_at": "2026-12-05T18:12:59.406405+00:00",
+        "MemTotal": 16468389888,
+        "MemAvailable": 12329664512,
+        "SwapTotal": 16467881984,
+        "SwapFree": 15772815360
+      },
+      {
+        "observed_at": "2026-12-05T18:13:04.406997+00:00",
+        "MemTotal": 16468389888,
+        "MemAvailable": 12339478528,
+        "SwapTotal": 16467881984,
+        "SwapFree": 15772815360
+      },
+      {
+        "observed_at": "2026-12-05T18:13:09.407510+00:00",
+        "MemTotal": 16468389888,
+        "MemAvailable": 12335890432,
+        "SwapTotal": 16467881984,
+        "SwapFree": 15772819456
+      },
+      {
+        "observed_at": "2026-12-05T18:13:14.407980+00:00",
+        "MemTotal": 16468389888,
+        "MemAvailable": 12333416448,
+        "SwapTotal": 16467881984,
+        "SwapFree": 15772819456
+      },
+      {
+        "observed_at": "2026-12-05T18:13:19.408453+00:00",
+        "MemTotal": 16468389888,
+        "MemAvailable": 12334784512,
+        "SwapTotal": 16467881984,
+        "SwapFree": 15772819456
+      },
+      {
+        "observed_at": "2026-12-05T18:13:24.408978+00:00",
+        "MemTotal": 16468389888,
+        "MemAvailable": 12333514752,
+        "SwapTotal": 16467881984,
+        "SwapFree": 15772823552
+      },
+      {
+        "observed_at": "2026-12-05T18:13:29.409380+00:00",
+        "MemTotal": 16468389888,
+        "MemAvailable": 12332650496,
+        "SwapTotal": 16467881984,
+        "SwapFree": 15772823552
+      }
+    ],
+    "minimum_available_bytes": 12314263552,
+    "starting_target_bytes": 13958643712,
+    "all_samples_at_target": false
+  },
+  "resource_diagnostics": {
+    "host": {
+      "MemTotal": 16468389888,
+      "MemAvailable": 12333830144
+    },
+    "docker": {
+      "memory": 16468389888,
+      "cpus": 12,
+      "root": "/var/lib/docker",
+      "cgroup": "2"
+    },
+    "effective_available_memory_and_cpus": [
+      12333830144,
+      12
+    ],
+    "cpu_affinity": 12,
+    "scratch": {
+      "available_bytes": 101014724608,
+      "capacity_bytes": 507813089280,
+      "backing_sha256": "f55a9f01d1b623c7ac5aa01d512682f818e39d902f96d9259f347be9154f9f99"
+    },
+    "docker_storage": {
+      "available_bytes": 101014724608,
+      "capacity_bytes": 507813089280,
+      "backing_sha256": "f55a9f01d1b623c7ac5aa01d512682f818e39d902f96d9259f347be9154f9f99"
+    },
+    "memory_pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=49455981\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=47033646\n",
+    "daemon_cgroups": [
+      {
+        "group": "/sys/fs/cgroup/system.slice/docker.service",
+        "values": {
+          "memory.max": "max",
+          "memory.high": "max",
+          "memory.current": "371494912",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": "0-11"
+        }
+      },
+      {
+        "group": "/sys/fs/cgroup/system.slice",
+        "values": {
+          "memory.max": "max",
+          "memory.high": "max",
+          "memory.current": "1619087360",
+          "memory.events": "low 0\nhigh 28\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 366",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": "0-11"
+        }
+      },
+      {
+        "group": "/sys/fs/cgroup",
+        "values": {
+          "cpuset.cpus.effective": "0-11"
+        }
+      }
+    ]
+  },
+  "contract_findings": {
+    "path": [
+      "m25.AdmissionBackend.admit",
+      "m24.FluxBackend.install_flux: self.admit(lock)",
+      "lifecycle.Backend.admit",
+      "contracts.lifecycle_admission",
+      "contracts.validate_resources: min_memory_bytes"
+    ],
+    "executable_behavior": "10GiB floor repeated after cluster allocation; previous stop consistent with executable gate",
+    "design_behavior": "10GiB before allocation; runtime available<2GiB or incremental>8GiB sustained30s, plus OOM/node-pressure and disk checks",
+    "intent": "Conflicting design and executable behavior; cannot infer continuing10GiB floor was intentional",
+    "correction_proposed": "Explicit preallocation/runtime phase; keep10GiB preallocation floor and existing2GiB/8GiB/30s runtime sampler; keep identity, freshness, dependency, ownership and other safety checks. Requires owner approval before implementation.",
+    "changes_applied": false,
+    "proposal_sha256": "b1acfe3d7605fb1cdd9ed245f0f2817d7aa131d1f479db19fbc07ec74677e4f0",
+    "proposal_scope": "Memory phase distinction only; numeric10GiB/2GiB/8GiB/30s thresholds unchanged. Existing CPU, disk, freshness, daemon, dependency and ownership checks retained; runtime sampler remains active. Proposal not applied."
+  },
+  "remaining_memory_estimate": {
+    "additional_bytes_range": [
+      2147483648,
+      3221225472
+    ],
+    "classification": "Planning estimate, not observed peak or hard upper bound",
+    "basis": "Flux managers each request64Mi/limit512Mi; Kyverno admission128Mi/384Mi, sequential init64Mi/256Mi; existing API16Mi/64Mi plus fixture Pods and host pull/verification bursts"
+  },
+  "runtime": "NOT_RUN",
+  "cases": {
+    "ADM-01": "NOT_RUN",
+    "ADM-02": "NOT_RUN",
+    "ADM-03": "NOT_RUN",
+    "ADM-04": "NOT_RUN",
+    "ADM-05": "NOT_RUN",
+    "ADM-06": "NOT_RUN",
+    "ADM-07": "NOT_RUN",
+    "ADM-08": "NOT_RUN",
+    "ADM-09": "NOT_RUN",
+    "ADM-10": "NOT_RUN",
+    "ADM-11": "NOT_RUN",
+    "SIG-01": "NOT_RUN",
+    "SIG-02": "NOT_RUN",
+    "SIG-03": "NOT_RUN",
+    "SIG-04": "NOT_RUN",
+    "SIG-05": "NOT_RUN",
+    "SIG-06": "NOT_RUN",
+    "SIG-07": "NOT_RUN",
+    "SIG-08": "NOT_RUN",
+    "SIG-09": "NOT_RUN"
+  },
+  "canonical_static": "NOT_RUN",
+  "formal_qualification": "NOT_AUTHORIZED_NOT_RUN",
+  "candidate_frozen": false,
+  "prior_cleanup_verified": true,
+  "prior_independent_absence_verified": true,
+  "runtime_pressure_observation": "Historical minimum9.63GiB available and peak1.14GiB incremental did not cross the design2GiB/8GiB thresholds; failure was immediate10GiB admission rejection."
+}

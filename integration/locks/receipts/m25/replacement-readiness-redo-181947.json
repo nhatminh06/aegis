@@ -1,0 +1,77 @@
+{
+  "samples": [
+    {
+      "observed_at": "2026-12-05T18:19:47.378235+00:00",
+      "MemTotal": 16468389888,
+      "MemAvailable": 11307978752
+    },
+    {
+      "observed_at": "2026-12-05T18:19:52.378847+00:00",
+      "MemTotal": 16468389888,
+      "MemAvailable": 11318456320
+    },
+    {
+      "observed_at": "2026-12-05T18:19:57.379365+00:00",
+      "MemTotal": 16468389888,
+      "MemAvailable": 11324370944
+    },
+    {
+      "observed_at": "2026-12-05T18:20:02.379894+00:00",
+      "MemTotal": 16468389888,
+      "MemAvailable": 11298013184
+    },
+    {
+      "observed_at": "2026-12-05T18:20:07.380473+00:00",
+      "MemTotal": 16468389888,
+      "MemAvailable": 11318460416
+    },
+    {
+      "observed_at": "2026-12-05T18:20:12.381030+00:00",
+      "MemTotal": 16468389888,
+      "MemAvailable": 11314728960
+    },
+    {
+      "observed_at": "2026-12-05T18:20:17.381508+00:00",
+      "MemTotal": 16468389888,
+      "MemAvailable": 11319332864
+    },
+    {
+      "observed_at": "2026-12-05T18:20:22.382157+00:00",
+      "MemTotal": 16468389888,
+      "MemAvailable": 11322236928
+    },
+    {
+      "observed_at": "2026-12-05T18:20:27.382750+00:00",
+      "MemTotal": 16468389888,
+      "MemAvailable": 11314274304
+    },
+    {
+      "observed_at": "2026-12-05T18:20:32.383347+00:00",
+      "MemTotal": 16468389888,
+      "MemAvailable": 11323985920
+    },
+    {
+      "observed_at": "2026-12-05T18:20:37.383916+00:00",
+      "MemTotal": 16468389888,
+      "MemAvailable": 11326152704
+    },
+    {
+      "observed_at": "2026-12-05T18:20:42.384488+00:00",
+      "MemTotal": 16468389888,
+      "MemAvailable": 11321942016
+    },
+    {
+      "observed_at": "2026-12-05T18:20:47.385050+00:00",
+      "MemTotal": 16468389888,
+      "MemAvailable": 11339141120
+    }
+  ],
+  "minimum_available_bytes": 11298013184,
+  "stable_13GiB": false,
+  "status": "M2_5_REPLACEMENT_BLOCKED_BEFORE_CREATION",
+  "replacement_attempts_consumed": 0,
+  "replacement_attempts_remaining": 1,
+  "resource_contract_changes_applied": false,
+  "remote_main": "a1fe4df867df2ab7b3f3dcebb69ab43cc39c4fbb",
+  "runtime": "NOT_RUN"
+}
