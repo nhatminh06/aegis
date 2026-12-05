@@ -184,8 +184,7 @@ class Backend:
         if op in phases:c.require(self.data['state']==phases[op], 'operation lifecycle state mismatch')
         if op in {'node-pull','network-create','kind-create'}:
             c.require(self.data.get('admissions'), 'fresh admission before mutation')
-            c.validate_resources(self.data['admissions'][-1],self.config['resources'],datetime.now(timezone.utc),self.config,
-                                 startup_floor=self.data['network'] is None)
+            c.validate_resources(self.data['admissions'][-1],self.config['resources'],datetime.now(timezone.utc),self.config)
         if self.startup_deadline is not None:
             timeout = min(timeout,self.startup_deadline-time.monotonic())
         if self.active_deadlines:
@@ -281,7 +280,7 @@ class Backend:
         elapsed=max(0,int((time.monotonic()-self.origin)*1000))
         # Capacity is a pre-allocation gate; the sampler enforces runtime pressure limits.
         c.lifecycle_admission(self.config,lock,sample["observation"],self.root,datetime.now(timezone.utc),
-                              startup_floor=self.data['network'] is None)
+                              startup_floor=not self.data.get('provision',{}).get('creation_attempted',False))
         self.data.setdefault("first_admission_elapsed_ms",elapsed)
         self.data.setdefault("admissions",[]).append(sample["observation"])
         self.save()
