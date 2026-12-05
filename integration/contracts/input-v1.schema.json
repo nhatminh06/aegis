@@ -210,6 +210,9 @@
     },
     "m25_resource_contract": {
       "enum": ["monitored-memory-v1"]
+    },
+    "m26_network_profile": {
+      "enum": ["cilium-ingress-v1"]
     }
   },
   "required": [

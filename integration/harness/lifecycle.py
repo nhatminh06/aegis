@@ -98,6 +98,7 @@ class Backend:
     """Only fixed lifecycle operations; never imports normal Kubernetes configuration."""
     allow_development_memory_exception = False
     allow_m25_resource_contract = False
+    allow_m26_network_profile = False
     def __init__(self, config, root, record, executor=None):
         self.config, self.root, self.record = config, Path(root), Path(record)
         c.validate_config(config, self.root)
@@ -105,6 +106,8 @@ class Backend:
                   "development memory exception forbidden in this runtime profile")
         c.require(not config.get("m25_resource_contract") or self.allow_m25_resource_contract,
                   "M2.5 resource contract forbidden in this runtime profile")
+        c.require(not config.get("m26_network_profile") or self.allow_m26_network_profile,
+                  "M2.6 network profile forbidden in this runtime profile")
         c.require(config["docker_context"] == "aegis-m2-local", "unapproved runtime Docker context")
         self.run = Path(config["run_dir"])
         self.evidence = self.record.parent

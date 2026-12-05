@@ -184,6 +184,9 @@ def validate_config(config, approved_root):
     require(config["docker_context"] != "default", "ambiguous Docker context")
     require(config["lock_reference"] == "integration/locks/dependencies-v1.json", "unknown lock reference")
     budgets = config["resources"]
+    if config.get("m26_network_profile"):
+        require(config.get("m25_resource_contract") == "monitored-memory-v1",
+                "M2.6 monitored resource contract required")
     if config.get("m25_resource_contract"):
         require(budgets["min_memory_bytes"] == 2 * 1024**3, "M2.5 startup memory floor mismatch")
     else:
