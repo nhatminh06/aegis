@@ -76,6 +76,7 @@ class DevelopmentMemoryTests(unittest.TestCase):
         try:
             obs=deepcopy(f.resources);obs['available_memory_bytes']=obs['docker_available_memory_bytes']=9*1024**3
             with self.assertRaises(c.Invalid):c.validate_resources(obs,f.cfg['resources'],NOW,f.cfg)
+            c.validate_resources(obs,f.cfg['resources'],NOW,f.cfg,startup_floor=False)
             development=deepcopy(f.cfg);development['development_resource_exception']='M2.5-development-memory-20261205'
             c.validate_resources(obs,development['resources'],NOW,development)
             from integration.harness.lifecycle import Backend

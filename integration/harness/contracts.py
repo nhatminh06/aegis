@@ -315,7 +315,7 @@ def timestamp(value):
     return result
 
 
-def validate_resources(observation, budget, now, expected_docker=None):
+def validate_resources(observation, budget, now, expected_docker=None, startup_floor=True):
     check(observation, "resources-v1.schema.json")
     validate_schema(budget, load_json(ROOT / "contracts/input-v1.schema.json")["properties"]["resources"])
     if expected_docker is not None:
@@ -329,7 +329,7 @@ def validate_resources(observation, budget, now, expected_docker=None):
     require(min(observation["logical_cpus"], observation["docker_cpus"]) >= budget["min_cpus"], "insufficient CPUs")
     # Explicit M2.5 development exception; formal and other profiles retain their startup floor.
     development = expected_docker is not None and expected_docker.get("development_resource_exception") == "M2.5-development-memory-20261205"
-    if not development:
+    if startup_floor and not development:
         require(min(observation["available_memory_bytes"], observation["docker_available_memory_bytes"]) >= budget["min_memory_bytes"], "insufficient available memory")
     require(min(observation["available_disk_bytes"], observation["docker_available_disk_bytes"]) >= budget["min_disk_bytes"], "insufficient available disk")
 
@@ -514,13 +514,13 @@ def admit_dependencies(lock, profile, inventory=None):
     return {"status": "OFFLINE_DEPENDENCY_ADMISSION_ONLY", "profile": profile, "lock_sha256": fingerprint(lock), "runtime_qualification": "NOT_RUN"}
 
 
-def lifecycle_admission(config, lock, observation, approved_root, now):
+def lifecycle_admission(config, lock, observation, approved_root, now, startup_floor=True):
     validate_config(config, approved_root)
     require(config["execution_mode"] == "runtime-plan", "runtime mode not requested")
     require(config["lock_sha256"] == fingerprint(lock), "lock fingerprint mismatch")
     require(set(config["test_selection"]) == set(LIFECYCLE_TESTS), "lifecycle test scope mismatch")
     admit_dependencies(lock, "M2.2")
-    validate_resources(observation, config["resources"], now, config)
+    validate_resources(observation, config["resources"], now, config, startup_floor=startup_floor)
     return {"status": "OFFLINE_ADMISSION_ONLY", "profile": "M2.2", "runtime_qualification": "NOT_RUN"}
 
 

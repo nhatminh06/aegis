@@ -149,7 +149,7 @@ class AdmissionBackend(m24.FluxBackend):
                 "p=subprocess.run(sys.argv[1:],input=sys.stdin.buffer.read(),stdout=subprocess.PIPE,stderr=subprocess.STDOUT); "
                 "s=p.stdout.decode('utf-8','replace'); print(json.dumps(dict(exit_code=p.returncode,response=s))); "
                 "sys.exit(0 if classify_response(p.returncode,s,"+repr(policy)+","+repr(reason)+") else 1)")
-            argv=['/usr/bin/python3','-c',assertion,*argv]
+            argv=['/usr/bin/python3','-B','-c',assertion,*argv]
         raw = self.invoke('m25-admission-assertion' if policy else 'm25-admission',argv,
                           stdin=json.dumps(obj).encode() if obj is not None else None,
                           timeout=60,allow_failure=True)
@@ -303,13 +303,13 @@ class AdmissionBackend(m24.FluxBackend):
         for kind, name in [('validatingpolicy', PRIV[0]),('validatingpolicy', LATEST[0]),
                            ('imagevalidatingpolicy',SIGNATURE[0])]:
             deadline=time.monotonic()+90
-            while not self.get(kind,name,'').get('status',{}).get('conditionStatus',{}).get('ready'):
+            while not json.loads(self.checked_kube('m25-policy-readiness','get',kind,name,'-o','json')).get('status',{}).get('conditionStatus',{}).get('ready'):
                 c.require(time.monotonic()<deadline,'Kyverno policy readiness deadline: '+name)
                 time.sleep(1)
         webhooks = json.loads(self.checked_kube('m25-webhook-routing','get','validatingwebhookconfigurations','-o','json'))
         self.admission['webhooks'] = [x for x in webhooks['items'] if 'kyverno' in x['metadata']['name']]
         c.require(self.admission['webhooks'], 'Kyverno validating webhooks missing')
-        self.admission['installed_policies'] = {name:self.get(kind,name,'') for kind,name in
+        self.admission['installed_policies'] = {name:json.loads(self.checked_kube('m25-policy-observe','get',kind,name,'-o','json')) for kind,name in
             [('validatingpolicy',PRIV[0]),('validatingpolicy',LATEST[0]),('imagevalidatingpolicy',SIGNATURE[0])]}
         self.save_admission()
 
