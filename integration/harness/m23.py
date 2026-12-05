@@ -574,7 +574,7 @@ def validate_archive(directory,maximum):
     with tarfile.open(archive,'r:gz') as bundle:
         members=bundle.getmembers()
         c.require({m.name for m in members}==expected and len(members)==4 and
-                  all(m.isfile() and m.size<=2*1024**2 for m in members),
+                  all(m.isfile() and m.size<=(8 if m.name in {'run.json','observations.json'} else 2)*1024**2 for m in members),
                   'M2.3 archive members unsafe')
         for item in receipt['files']:
             data=read_private(directory/item['path'])

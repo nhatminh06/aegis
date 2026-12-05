@@ -1,12 +1,26 @@
 """Expected network drops must differ from broken probes."""
 import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 
 from integration.harness import contracts as c
 from integration.harness.m26 import NetworkBackend, denied_response
+from integration.harness.runtime import read_private, write_private
 
 
 class NetworkAssertions(unittest.TestCase):
+    def test_large_receipt_keeps_exact_bytes_and_bound(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'observations.json'
+            value = {'commands': ['x' * 1024] * 2300}
+            write_private(path, value)
+            raw = read_private(path)
+            self.assertGreater(len(raw), 2 * 1024**2)
+            self.assertEqual(raw, c.read_artifact(Path(directory), path.name, 8 * 1024**2))
+            with self.assertRaises(c.Invalid):
+                c.read_artifact(Path(directory), path.name)
+
     def test_classifier_and_receipt_wrapper(self):
         self.assertTrue(denied_response(1,'wget: download timed out'))
         for text in ('connection refused','not found','bad address','no such host','HTTP/1.1 404'):
