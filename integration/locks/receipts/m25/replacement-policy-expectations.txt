@@ -46,6 +46,6 @@ MATCH               workload-label: has(object.metadata.labels) && 'app' in obje
 VERDICT    SKIP     match condition "workload-label" did not pass, so the policy was skipped
 
 
-pass: 0, fail: 0, warn: 0, error: 0, skip: 0 
+pass: 0, fail: 0, warn: 0, error: 0, skip: 0
 PASS: all 20 original semantic expectations
 PASS: Kyverno policy fixtures

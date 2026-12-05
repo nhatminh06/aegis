@@ -57,9 +57,16 @@ future images are covered.
   manifest checks, security scanning and workflow checks. Static log SHA-256:
   `7030e9a7f3ee09d0db75a6e6541f6d2a34b6d7e46812786b8b8ac34abe80658e`.
   Independent correctness/security review found no material blocker.
-- This report, README and the milestone table are documentation-only publication
-  changes. The qualified executable inputs and their Git blobs must match the
-  frozen commit; verify with `git diff --exit-code 63f69534bc4c08ee35d2d19f127bdf27a9b66007 HEAD -- . ':(exclude)README.md' ':(exclude)docs/**'`.
+- After qualification, publication changed this report, README, the milestone
+  table, and trailing spaces in five static text transcripts under
+  `integration/locks/receipts/m25/`: `kyverno-1200-draft-signed-control.txt`,
+  `kyverno-1200-draft-unsigned-control.txt`,
+  `kyverno-1200-migration-expectations.txt`,
+  `migrated-policy-expectations.txt`, and
+  `replacement-policy-expectations.txt`. The transcripts are neither runtime
+  inputs nor digest-bound dependency receipts. A Git blob comparison against
+  the frozen commit confirms every other file is unchanged, including all
+  executable inputs and dependency locks.
 
 Private raw evidence, including admission responses, resource samples, command
 receipts and cleanup observations, is retained outside the published tree.

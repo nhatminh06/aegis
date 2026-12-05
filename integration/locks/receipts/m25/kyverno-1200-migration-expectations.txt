@@ -42,5 +42,5 @@ SCOPE      skipped  the object's labels do not satisfy the policy's objectSelect
 VERDICT    SKIP     the policy does not apply to this resource
 
 
-pass: 0, fail: 0, warn: 0, error: 0, skip: 0 
+pass: 0, fail: 0, warn: 0, error: 0, skip: 0
 PASS: 19 policy expectations and the original workload-exclusion expectation

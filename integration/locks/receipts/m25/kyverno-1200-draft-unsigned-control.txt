@@ -13,4 +13,4 @@ VERDICT    FAIL     images.containers.filter(i, i.startsWith('ghcr.io/nhatminh06
 policy verify-aegis-api-image -> resource aegis-api/Pod/unsigned-policy-probe failed:
 1 - verify-aegis-api-image verify-aegis-api-signature: Image must be signed by the authorized release workflow.; verification details: image "ghcr.io/nhatminh06/aegis-api@sha256:934ff5327e47bcd513b18181c0a503661bb55fdb0e5333aa13657ce393a39900", attestor "release": failed to verify cosign signatures: no signatures found
 
-pass: 0, fail: 1, warn: 0, error: 0, skip: 0 
+pass: 0, fail: 1, warn: 0, error: 0, skip: 0
