@@ -310,8 +310,17 @@ class AdmissionBackend(m24.FluxBackend):
             '--namespace','kyverno','--kubeconfig',self.config['kubeconfig'],'--kube-context',self.config['context'],
             '--no-hooks','--wait=false',*settings],timeout=180)
         self.wait_workload('deployment','kyverno-admission-controller','kyverno',180)
+        self.checked_kube('m25-policy-crds','wait','--for=condition=Established','--timeout=90s',
+                          'crd/validatingpolicies.policies.kyverno.io',
+                          'crd/imagevalidatingpolicies.policies.kyverno.io',timeout=100)
         policies = c.ROOT.parent/'security/policies'
-        self.checked_kube('m25-policies','apply','-k',str(policies),timeout=60)
+        self.checked_kube('m25-policy-owner','get','namespace','m2-owner-'+self.config['run_id'],'-o','name')
+        index=len(self.executor.records)
+        response=self.invoke('m25-policies',self.kube_argv('apply','-k',str(policies)),timeout=60,allow_failure=True)
+        if self.executor.records[index]['exit_code'] != 0:
+            self.admission['failures'].append(dict(operation='m25-policies',response=response.decode('utf-8','replace')[:4000]))
+            self.save_admission()
+            c.require(False,'Kyverno policy apply failed')
         for kind, name in [('validatingpolicy', PRIV[0]),('validatingpolicy', LATEST[0]),
                            ('imagevalidatingpolicy',SIGNATURE[0])]:
             deadline=time.monotonic()+90
