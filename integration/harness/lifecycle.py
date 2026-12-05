@@ -280,7 +280,7 @@ class Backend:
         elapsed=max(0,int((time.monotonic()-self.origin)*1000))
         # Capacity is a pre-allocation gate; the sampler enforces runtime pressure limits.
         c.lifecycle_admission(self.config,lock,sample["observation"],self.root,datetime.now(timezone.utc),
-                              startup_floor=not self.data.get('provision',{}).get('creation_attempted',False))
+                              startup_floor=not (self.data.get('provision') or {}).get('creation_attempted',False))
         self.data.setdefault("first_admission_elapsed_ms",elapsed)
         self.data.setdefault("admissions",[]).append(sample["observation"])
         self.save()
