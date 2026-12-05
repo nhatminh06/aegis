@@ -52,20 +52,31 @@ class AdmissionBackend(m24.FluxBackend):
 
     def reserve_creation(self):
         if self.phase == 'formal':
-            gate=json.loads(read_private(self.evidence.parent/'formal-ready-20261205.json'))
-            auth=json.loads(read_private(self.evidence.parent/'authorization-formal-20261205.json'))
-            c.require(auth['purpose']=='M2.5 formal qualification only' and auth['max_clusters']==1 and
+            first=self.root/'.m2-5-formal-20261205.json'
+            retry=first.exists()
+            suffix='-retry' if retry else ''
+            gate=json.loads(read_private(self.evidence.parent/('formal-ready'+suffix+'-20261205.json')))
+            auth=json.loads(read_private(self.evidence.parent/('authorization-formal'+suffix+'-20261205.json')))
+            c.require(auth['purpose']==('M2.5 formal retry only' if retry else 'M2.5 formal qualification only') and auth['max_clusters']==1 and
                       auth['lifetime_seconds']==2100 and gate['static_pass'] is True and
                       gate['independent_review_pass'] is True and gate['candidate']==l.candidate_fingerprint(),
                       'M2.5 formal authorization or frozen candidate mismatch')
             c.require(not self.config.get('development_resource_exception'),'formal memory exception forbidden')
+            if retry:
+                previous=read_private(first)
+                c.require(hashlib.sha256(previous).hexdigest()==auth['previous_ledger_sha256'],
+                          'previous formal ledger changed')
+                prior=Path(json.loads(previous)['evidence'])
+                c.require(json.loads(read_private(prior/'private.json'))['cleanup']['verified_absent'] and
+                          json.loads(read_private(prior/'independent-absence.json'))['verified_absent'],
+                          'previous formal cleanup unverified')
             for name in ('.m2-5-development.json','.m2-5-development-replacement-20261205.json',
                          '.m2-5-development-additional-20261205.json','.m2-5-development-fast-20261205.json'):
                 prior=Path(json.loads(read_private(self.root/name))['evidence'])
                 c.require(json.loads(read_private(prior/'private.json'))['cleanup']['verified_absent'] and
                           json.loads(read_private(prior/'independent-absence.json'))['verified_absent'],
                           'prior M2.5 development cleanup unverified')
-            ledger=self.root/'.m2-5-formal-20261205.json'
+            ledger=self.root/('.m2-5-formal-retry-20261205.json' if retry else '.m2-5-formal-20261205.json')
             c.require(not ledger.exists(),'M2.5 formal creation allowance exhausted')
             write_private(ledger,dict(run_id=self.config['run_id'],evidence=str(self.evidence),started_at=utc(),
                                       purpose='M2.5 formal qualification only',max_clusters=1))
