@@ -1,7 +1,7 @@
 {
   "chart_version": "3.10.0",
   "app_version": "1.20.0",
-  "render_sha256": "6ac919781e7cae7dd67f900f5eb22caad0f8485d0869267c026ed968aab6c97e",
+  "render_sha256": "2ea3ad6fcb8a86eb34b74d1fe6403533fd51e26d28fc3a3655708b2bc5d4ccef",
   "images": [
     "reg.kyverno.io/kyverno/kyverno:v1.20.0@sha256:9de49c5416ea536f00a205527197ac048abdf32c5a75d633cd9afff8928f359d",
     "reg.kyverno.io/kyverno/kyvernopre:v1.20.0@sha256:339067e083430e0c97007541bef9cfdbac89bee13f7228772c77ae8aead14b8b"
@@ -184,5 +184,7 @@
   "runtime_qualification": "NOT_RUN",
   "kubernetes_support": "1.34-1.37",
   "compatible": false,
-  "policy_compatibility": "BLOCKED: legacy ClusterPolicy execution removed"
+  "policy_compatibility": "BLOCKED: legacy ClusterPolicy execution removed",
+  "helm_version": "3.21.0",
+  "helm_archive_digest": "sha256:0093eb572e3d2380f094df162ddb525e219249de88957afe24cfbb19632acd36"
 }

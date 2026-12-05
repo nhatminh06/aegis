@@ -125,6 +125,7 @@ class AdmissionBackend(m24.FluxBackend):
         c.require('sha256:'+hashlib.sha256(raw).hexdigest() == entry['digest'], 'Kyverno chart checksum mismatch')
         with open(self.run/'kyverno.tgz', 'xb') as stream:
             os.chmod(stream.name,0o600);stream.write(raw)
+        self.render_kyverno(lock)
 
     def request(self, *args, obj=None, policy=None, reason=None):
         # checked_kube verifies daemon, node, CA/context and owner namespace before every mutation.
@@ -238,24 +239,13 @@ class AdmissionBackend(m24.FluxBackend):
                 time.sleep(1)
             self.admission['cases'][self.current_case]['observations'].append(dict(ephemeral_started=True, name=container['name']))
 
-    def install_kyverno(self):
-        entries = {x['name']:x for x in self.lock['dependencies']}
-        node = self.data['provision']['node_id']
-        for name, repository in [('kyverno-admission','reg.kyverno.io/kyverno/kyverno'),
-                                 ('kyverno-init','reg.kyverno.io/kyverno/kyvernopre')]:
-            entry = entries[name]
-            ref = repository+':v'+entry['version']+'@'+entry['digest']
-            base = ('exec',node,'crictl','--runtime-endpoint','unix:///run/containerd/containerd.sock',
-                    '--image-endpoint','unix:///run/containerd/containerd.sock')
-            self.admit(self.lock);c.require(self.owned_node() is not None,'owned node absent before Kyverno pull')
-            self.docker('m23-cri-pull',*base,'pull',ref,timeout=180)
-            image = json.loads(self.docker('m23-cri-inspect',*base,'inspecti','-o','json',ref))['status']
-            child = c.load_json(c.ROOT/'locks/receipts/m21a'/(name+'-'+entry['platform_digest'].split(':')[1]+'.json'))
-            c.require(image['id'] == child['config']['digest'] and
-                      any(x.endswith('@'+entry['digest']) or x.endswith('@'+entry['platform_digest'])
-                          for x in image['repoDigests']), 'Kyverno CRI identity mismatch')
+    def render_kyverno(self, lock):
+        entries = {x['name']:x for x in lock['dependencies']}
         settings = ['-f',str(c.ROOT/'composition/kyverno-values.yaml')]
         expected=c.load_json(c.ROOT/'locks/receipts/m25/kyverno-render.json')
+        c.require(expected['helm_version']==entries['helm']['version'] and
+                  expected['helm_archive_digest']==entries['helm']['digest'],
+                  'Kyverno render receipt uses a different Helm')
         target=self.run/'kyverno-render-full.yaml'
         if not target.exists():
             # CRDs exceed the command-output cap; bound the render in owned disk scratch.
@@ -273,6 +263,24 @@ class AdmissionBackend(m24.FluxBackend):
         c.require(hashlib.sha256(render).hexdigest()==expected['render_sha256'],'Kyverno render changed')
         write_private(self.evidence/'m25-render.json',dict(bytes=len(render),sha256=expected['render_sha256'],
                                                         images=expected['images'],chart_digest=entries['kyverno-chart']['digest']))
+
+    def install_kyverno(self):
+        entries = {x['name']:x for x in self.lock['dependencies']}
+        node = self.data['provision']['node_id']
+        for name, repository in [('kyverno-admission','reg.kyverno.io/kyverno/kyverno'),
+                                 ('kyverno-init','reg.kyverno.io/kyverno/kyvernopre')]:
+            entry = entries[name]
+            ref = repository+':v'+entry['version']+'@'+entry['digest']
+            base = ('exec',node,'crictl','--runtime-endpoint','unix:///run/containerd/containerd.sock',
+                    '--image-endpoint','unix:///run/containerd/containerd.sock')
+            self.admit(self.lock);c.require(self.owned_node() is not None,'owned node absent before Kyverno pull')
+            self.docker('m23-cri-pull',*base,'pull',ref,timeout=180)
+            image = json.loads(self.docker('m23-cri-inspect',*base,'inspecti','-o','json',ref))['status']
+            child = c.load_json(c.ROOT/'locks/receipts/m21a'/(name+'-'+entry['platform_digest'].split(':')[1]+'.json'))
+            c.require(image['id'] == child['config']['digest'] and
+                      any(x.endswith('@'+entry['digest']) or x.endswith('@'+entry['platform_digest'])
+                          for x in image['repoDigests']), 'Kyverno CRI identity mismatch')
+        settings = ['-f',str(c.ROOT/'composition/kyverno-values.yaml')]
         self.checked_kube('m25-kyverno-namespace','apply','-f','-',stdin=json.dumps(dict(apiVersion='v1',kind='Namespace',metadata=dict(name='kyverno'))).encode())
         self.admit(self.lock);c.require(self.owned_node() is not None,'owned node absent before Kyverno install')
         self.invoke('m25-install',[self.tools['helm'],'upgrade','--install','kyverno',str(self.run/'kyverno.tgz'),
