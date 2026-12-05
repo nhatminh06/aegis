@@ -1,0 +1,188 @@
+{
+  "chart_version": "3.10.0",
+  "app_version": "1.20.0",
+  "render_sha256": "6ac919781e7cae7dd67f900f5eb22caad0f8485d0869267c026ed968aab6c97e",
+  "images": [
+    "reg.kyverno.io/kyverno/kyverno:v1.20.0@sha256:9de49c5416ea536f00a205527197ac048abdf32c5a75d633cd9afff8928f359d",
+    "reg.kyverno.io/kyverno/kyvernopre:v1.20.0@sha256:339067e083430e0c97007541bef9cfdbac89bee13f7228772c77ae8aead14b8b"
+  ],
+  "objects": [
+    {
+      "kind": "ServiceAccount",
+      "name": "kyverno-admission-controller"
+    },
+    {
+      "kind": "ConfigMap",
+      "name": "kyverno"
+    },
+    {
+      "kind": "ConfigMap",
+      "name": "kyverno-metrics"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "cleanuppolicies.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "clustercleanuppolicies.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "clusterpolicies.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "globalcontextentries.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "policies.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "policyexceptions.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "updaterequests.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "clusterephemeralreports.reports.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "ephemeralreports.reports.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "clusterpolicyreports.wgpolicyk8s.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "policyreports.wgpolicyk8s.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "deletingpolicies.policies.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "generatingpolicies.policies.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "imagevalidatingpolicies.policies.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "mutatingpolicies.policies.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "namespaceddeletingpolicies.policies.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "namespacedgeneratingpolicies.policies.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "namespacedimagevalidatingpolicies.policies.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "namespacedmutatingpolicies.policies.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "namespacedvalidatingpolicies.policies.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "policyexceptions.policies.kyverno.io"
+    },
+    {
+      "kind": "CustomResourceDefinition",
+      "name": "validatingpolicies.policies.kyverno.io"
+    },
+    {
+      "kind": "ClusterRole",
+      "name": "kyverno:admission-controller"
+    },
+    {
+      "kind": "ClusterRole",
+      "name": "kyverno:admission-controller:core"
+    },
+    {
+      "kind": "ClusterRole",
+      "name": "kyverno:rbac:admin:policies"
+    },
+    {
+      "kind": "ClusterRole",
+      "name": "kyverno:rbac:view:policies"
+    },
+    {
+      "kind": "ClusterRole",
+      "name": "kyverno:rbac:admin:policyreports"
+    },
+    {
+      "kind": "ClusterRole",
+      "name": "kyverno:rbac:view:policyreports"
+    },
+    {
+      "kind": "ClusterRole",
+      "name": "kyverno:rbac:admin:reports"
+    },
+    {
+      "kind": "ClusterRole",
+      "name": "kyverno:rbac:view:reports"
+    },
+    {
+      "kind": "ClusterRole",
+      "name": "kyverno:rbac:admin:updaterequests"
+    },
+    {
+      "kind": "ClusterRole",
+      "name": "kyverno:rbac:view:updaterequests"
+    },
+    {
+      "kind": "ClusterRoleBinding",
+      "name": "kyverno:admission-controller"
+    },
+    {
+      "kind": "ClusterRoleBinding",
+      "name": "kyverno:admission-controller:view"
+    },
+    {
+      "kind": "Role",
+      "name": "kyverno:admission-controller"
+    },
+    {
+      "kind": "RoleBinding",
+      "name": "kyverno:admission-controller"
+    },
+    {
+      "kind": "Service",
+      "name": "kyverno-svc"
+    },
+    {
+      "kind": "Service",
+      "name": "kyverno-svc-metrics"
+    },
+    {
+      "kind": "Deployment",
+      "name": "kyverno-admission-controller"
+    }
+  ],
+  "helm_flags": [
+    "--include-crds",
+    "--no-hooks",
+    "--skip-tests"
+  ],
+  "runtime_qualification": "NOT_RUN",
+  "kubernetes_support": "1.34-1.37",
+  "compatible": false,
+  "policy_compatibility": "BLOCKED: legacy ClusterPolicy execution removed"
+}

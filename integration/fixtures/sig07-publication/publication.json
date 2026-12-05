@@ -1,0 +1,13 @@
+{
+  "branch": "fixture/m2-5-sig07-publication",
+  "commit": "f20a2a54fccd00e3f9ec267e5f22d95e6a4f07c6",
+  "workflow": ".github/workflows/publish-sig07-fixture.yml",
+  "registration_commit": "4a2b90effe50b35fa4db3780851b3d53bfdbf064",
+  "registration_reason": "GitHub requires workflow_dispatch registration on default branch; only new approved workflow added",
+  "run_id": 47549675056,
+  "run_url": "https://github.com/nhatminh06/aegis/actions/runs/47549675056",
+  "conclusion": "success",
+  "registration_cleanup_commit": "a1fe4df867df2ab7b3f3dcebb69ab43cc39c4fbb",
+  "registration_removed_after_success": true,
+  "hosted_ci_failure": "Existing repository-validation guard correctly rejected package-write publication workflow; temporary workflow removed after the single successful publication."
+}

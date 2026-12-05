@@ -45,6 +45,8 @@ def write_private(path, value):
     private_dir(path.parent)
     c.safe_path(str(path), path.parent)
     data = json.dumps(value, sort_keys=True, indent=2).encode() + b"\n"
+    if len(data) > 2*1024**2:
+        data = json.dumps(value, sort_keys=True, separators=(',', ':')).encode() + b"\n"
     c.require(len(data) <= 2*1024**2, "record overflow")
     fd, name = tempfile.mkstemp(prefix=path.name+".",suffix=".new",dir=path.parent)
     tmp = Path(name)

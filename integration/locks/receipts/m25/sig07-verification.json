@@ -1,0 +1,45 @@
+{
+  "repository": "ghcr.io/nhatminh06/aegis-api-sig07-fixture",
+  "digest": "sha256:ed84a6322182b637800fd90f3a72e522bc4e84330cedaf534051981f3ad484a4",
+  "observed_at": "2026-12-05T17:46:40.607356Z",
+  "image": {
+    "digest": "sha256:ed84a6322182b637800fd90f3a72e522bc4e84330cedaf534051981f3ad484a4",
+    "media_type": "application/vnd.docker.distribution.manifest.v2+json",
+    "manifest": {
+      "path": "sig07-target.json",
+      "bytes": 3022,
+      "sha256": "ed84a6322182b637800fd90f3a72e522bc4e84330cedaf534051981f3ad484a4"
+    },
+    "observed_at": "2026-12-05T17:46:38.479279Z",
+    "platform_digest": "sha256:ed84a6322182b637800fd90f3a72e522bc4e84330cedaf534051981f3ad484a4",
+    "config_digest": "sha256:bdb296b76553214a5b42d24b354b964848da2a6100423e7260150bce46d3b23e",
+    "os": "linux",
+    "architecture": "amd64",
+    "config": {
+      "path": "sig07-target-config.json",
+      "bytes": 2928,
+      "sha256": "bdb296b76553214a5b42d24b354b964848da2a6100423e7260150bce46d3b23e"
+    }
+  },
+  "signature_metadata": {
+    "legacy_signature": {
+      "status": 404
+    },
+    "oci_referrers": {
+      "status": 404
+    },
+    "fallback_referrers": {
+      "status": 404
+    }
+  },
+  "tag_inventory": [
+    "m2-5-sig07-v1"
+  ],
+  "anonymous_access": true,
+  "source_config_and_ordered_layers_identical": true,
+  "source_digest": "sha256:934ff5327e47bcd513b18181c0a503661bb55fdb0e5333aa13657ce393a39900",
+  "policy_pattern_match": true,
+  "unsigned_verification": "NO_IMAGE_SIGNATURE_FOUND",
+  "runtime_admission": "NOT_RUN",
+  "expected_admission": "DENIED: required signature absent"
+}

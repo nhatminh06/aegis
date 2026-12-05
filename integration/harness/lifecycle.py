@@ -92,9 +92,12 @@ def validate_node_image_identity(node, receipt, index_facts, platform_facts):
 
 class Backend:
     """Only fixed lifecycle operations; never imports normal Kubernetes configuration."""
+    allow_development_memory_exception = False
     def __init__(self, config, root, record, executor=None):
         self.config, self.root, self.record = config, Path(root), Path(record)
         c.validate_config(config, self.root)
+        c.require(not config.get("development_resource_exception") or self.allow_development_memory_exception,
+                  "development memory exception forbidden in this runtime profile")
         c.require(config["docker_context"] == "aegis-m2-local", "unapproved runtime Docker context")
         self.run = Path(config["run_dir"])
         self.evidence = self.record.parent
@@ -575,7 +578,7 @@ class Lifecycle:
         c.require(experiment in EXPERIMENTS,"unknown failure injection")
         self.b, self.lock, self.experiment = backend, lock, experiment
         self.synthetic, self.interrupt = synthetic, interrupt
-        self.sampler = Sampler(backend.probe,backend.config['resources'])
+        self.sampler = Sampler(lambda: backend.probe(),backend.config['resources'])
         self.failure = None
         self.failure_detail = None
         self.signal_seen = False
@@ -731,10 +734,10 @@ class Lifecycle:
         write_private(b.evidence/'incomplete.json',dict(evidence,outcome='UNVERIFIED'))
         try:
             validate_execution_evidence(evidence,b.evidence,config)
-            run_bytes=json.dumps(evidence,sort_keys=True,indent=2).encode()+b'\n'
-            bundle(b.evidence,config['resources']['max_evidence_bytes'],run_bytes=run_bytes)
             write_private(b.evidence/'run.json',evidence)
+            bundle(b.evidence,config['resources']['max_evidence_bytes'])
         except Exception as exc:
+            (b.evidence/'run.json').unlink(missing_ok=True)
             frames=[f for f in traceback.extract_tb(exc.__traceback__) if Path(f.filename).is_relative_to(c.ROOT)]
             site=frames[-1] if frames else None
             detail=dict(category=type(exc).__name__ if type(exc).__name__ in {'Invalid','OSError','ValueError','TypeError','KeyError'} else 'UnexpectedError',

@@ -1,0 +1,19 @@
+{
+  "status": "PUBLISHED_VERIFIED_UNSIGNED_PUBLIC",
+  "package": "ghcr.io/nhatminh06/aegis-api-sig07-fixture",
+  "tag": "m2-5-sig07-v1",
+  "source": "ghcr.io/nhatminh06/aegis-api@sha256:934ff5327e47bcd513b18181c0a503661bb55fdb0e5333aa13657ce393a39900",
+  "source_platform": "linux/amd64",
+  "signature_state": "Unsigned: copy image content only; do not copy or create signatures/attestations",
+  "publication_method": "Manually dispatched GitHub-hosted workflow with a repository-scoped GITHUB_TOKEN",
+  "permissions": {
+    "packages": "write",
+    "contents": "none",
+    "id-token": "none"
+  },
+  "visibility": "Anonymous public manifest access independently verified",
+  "expected_result": "Matching aegis-api/app=aegis-api dry-run is rejected by verify-aegis-api-image because the new matching sibling has no authorized image signature.",
+  "existing_artifacts_modified": false,
+  "registry_publication_executed": true,
+  "target_digest": "sha256:ed84a6322182b637800fd90f3a72e522bc4e84330cedaf534051981f3ad484a4"
+}

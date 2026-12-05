@@ -1,41 +1,36 @@
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: disallow-privileged-containers
 spec:
-  validationFailureAction: Enforce
-  background: true
-  rules:
-    - name: privileged-containers
-      match:
-        any:
-          - resources:
-              kinds:
-                - Pod
-      # kube-proxy in kube-system legitimately runs privileged+hostNetwork.
-      # Without this exclusion, the next time it (or anything else in
-      # these namespaces) gets recreated — a node restart, a DaemonSet
-      # rollout — Kyverno blocks it and breaks core cluster networking.
-      exclude:
-        any:
-          - resources:
-              namespaces:
-                - kube-system
-                - kube-node-lease
-                - kube-public
-      validate:
-        message: >-
-          Privileged containers are not allowed. Set
-          securityContext.privileged to false (or omit it) on every
-          container.
-        pattern:
-          spec:
-            =(ephemeralContainers):
-              - =(securityContext):
-                  =(privileged): "false"
-            =(initContainers):
-              - =(securityContext):
-                  =(privileged): "false"
-            containers:
-              - =(securityContext):
-                  =(privileged): "false"
+  validationActions:
+  - Deny
+  failurePolicy: Fail
+  evaluation:
+    admission:
+      enabled: true
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+    - apiGroups:
+      - ''
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - pods
+      - pods/ephemeralcontainers
+  matchConditions:
+  - name: system-namespace-exclusions
+    expression: '!(object.metadata.namespace in [''kube-system'', ''kube-public'',
+      ''kube-node-lease''])'
+  validations:
+  - expression: object.spec.containers.all(c, !has(c.securityContext) || !has(c.securityContext.privileged)
+      || !c.securityContext.privileged) && (!has(object.spec.initContainers) || object.spec.initContainers.all(c,
+      !has(c.securityContext) || !has(c.securityContext.privileged) || !c.securityContext.privileged))
+      && (!has(object.spec.ephemeralContainers) || object.spec.ephemeralContainers.all(c,
+      !has(c.securityContext) || !has(c.securityContext.privileged) || !c.securityContext.privileged))
+    message: 'privileged-containers: Privileged containers are not allowed.'

@@ -56,7 +56,7 @@ jobs:
     env:
       # Renovate updates the version only. The unchanged checksum makes CI
       # fail until a reviewer verifies and records the new published SHA-256.
-      KYVERNO_CLI_VERSION: 1.19.1
+      KYVERNO_CLI_VERSION: 1.20.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,7 +65,7 @@ jobs:
         run: |
           curl -sSL -o kyverno-cli.tar.gz \
             "https://github.com/kyverno/kyverno/releases/download/v${KYVERNO_CLI_VERSION}/kyverno-cli_v${KYVERNO_CLI_VERSION}_linux_x86_64.tar.gz"
-          echo "b38228f367fc0fdc2b08f4c83ea50ac5f16c60ff8d62d76a66157c33c47b70ae  kyverno-cli.tar.gz" | sha256sum -c -
+          echo "06b8f3ca7b5626473be8fb4d343ad54ab84e317142766f72420e7d44b80942e2  kyverno-cli.tar.gz" | sha256sum -c -
           tar -xzf kyverno-cli.tar.gz kyverno
       # Static rule-logic check only — evaluates each fixture as a single
       # object, not as CREATE/UPDATE/DELETE requests compared against

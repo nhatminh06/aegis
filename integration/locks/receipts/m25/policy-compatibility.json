@@ -1,0 +1,16 @@
+{
+  "runtime_qualification": "NOT_RUN",
+  "status": "MIGRATED_STATIC_PASS_LIVE_NOT_RUN",
+  "old_engine_result": "Pinned Kyverno 1.20.0 CLI rejects ClusterPolicy manifests",
+  "migration_authorization": "Owner permits migration only after demonstrated compatibility defect; defect reproduced",
+  "production_policies_modified": true,
+  "original_expectations": 20,
+  "candidate_static_passed": 20,
+  "candidate_static_failed": 0,
+  "remaining_static_case": null,
+  "notes": "Necessary policies.kyverno.io/v1 syntax migration; reviewed label condition autogenerates to Pod template. Existing intended namespace, label, image and signer contract preserved; live validation pending.",
+  "candidate_semantic_expectations_passed": 20,
+  "candidate_scope_oracle": "19 kyverno test expectations plus actual workload-label SKIP oracle for original signature exclusion",
+  "candidate_signed_cli_control": "PASS",
+  "candidate_unsigned_cli_control": "FAIL as expected: no signatures found"
+}

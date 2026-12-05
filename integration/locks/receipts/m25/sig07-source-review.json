@@ -1,0 +1,8 @@
+{
+  "source": "ghcr.io/nhatminh06/aegis-api@sha256:934ff5327e47bcd513b18181c0a503661bb55fdb0e5333aa13657ce393a39900",
+  "binary_sha256": "e643419dbfda2d78a79b005098ab2ecc80679681d8c9823d329540a30f99e878",
+  "secret_findings": 0,
+  "scan": "Trivy image and image-config secret scanners, all severities, no repository exclusions",
+  "content_review": "Distroless base plus sole application file /aegis-api; public Go module github.com/nhatminh06/aegis-api/cmd/server; no private application files or embedded credentials identified",
+  "publication_authorized_by": "55537bde-7572-4e6b-8df7-c31920b56b73"
+}

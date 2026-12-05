@@ -202,6 +202,11 @@
     "docker_daemon_id_sha256": {
       "type": "string",
       "pattern": "[0-9a-f]{64}"
+    },
+    "development_resource_exception": {
+      "enum": [
+        "M2.5-development-memory-20261205"
+      ]
     }
   },
   "required": [

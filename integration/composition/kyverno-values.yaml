@@ -1,9 +1,24 @@
-# Offline reduced-composition assessment only; preserve chart hook defaults.
+# M2.5 minimal admission deployment; live qualification is recorded separately.
+# Fresh-cluster install uses --no-hooks; readiness is checked through the API.
 admissionController:
   replicas: 1
+  container:
+    image:
+      tag: v1.20.0@sha256:9de49c5416ea536f00a205527197ac048abdf32c5a75d633cd9afff8928f359d
+      pullPolicy: IfNotPresent
+  initContainer:
+    image:
+      tag: v1.20.0@sha256:339067e083430e0c97007541bef9cfdbac89bee13f7228772c77ae8aead14b8b
+      pullPolicy: IfNotPresent
 backgroundController:
   enabled: false
 cleanupController:
   enabled: false
 reportsController:
   enabled: false
+test:
+  enabled: false
+features:
+  # Exercise Kyverno admission itself, rather than a generated native VAP.
+  generateValidatingAdmissionPolicy:
+    enabled: false

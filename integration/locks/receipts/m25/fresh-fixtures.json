@@ -1,0 +1,227 @@
+{
+  "observed_at": "2026-12-05T17:56:23.964237Z",
+  "fixtures": [
+    {
+      "name": "current-release",
+      "digest": "sha256:71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77",
+      "image": {
+        "digest": "sha256:71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77",
+        "media_type": "application/vnd.oci.image.index.v1+json",
+        "manifest": {
+          "path": "fresh-current-release.json",
+          "bytes": 1609,
+          "sha256": "71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77"
+        },
+        "observed_at": "2026-12-05T17:56:14.192532Z",
+        "platform_digest": "sha256:44b88ac858c7d43a02a3f7f9275e6b082a8bc65b11d41afde50725c5c6eac519",
+        "architecture": "amd64",
+        "os": "linux",
+        "config_digest": "sha256:d84562aaf88658d7ed9a6829a9de79c1104eabebe2b2a85891485a842ad0ac4f",
+        "child": {
+          "digest": "sha256:44b88ac858c7d43a02a3f7f9275e6b082a8bc65b11d41afde50725c5c6eac519",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "manifest": {
+            "path": "fresh-current-release-amd64.json",
+            "bytes": 2747,
+            "sha256": "44b88ac858c7d43a02a3f7f9275e6b082a8bc65b11d41afde50725c5c6eac519"
+          },
+          "observed_at": "2026-12-05T17:56:14.519477Z",
+          "platform_digest": "sha256:44b88ac858c7d43a02a3f7f9275e6b082a8bc65b11d41afde50725c5c6eac519",
+          "config_digest": "sha256:d84562aaf88658d7ed9a6829a9de79c1104eabebe2b2a85891485a842ad0ac4f",
+          "os": "linux",
+          "architecture": "amd64",
+          "config": {
+            "path": "fresh-current-release-amd64-config.json",
+            "bytes": 2938,
+            "sha256": "d84562aaf88658d7ed9a6829a9de79c1104eabebe2b2a85891485a842ad0ac4f"
+          }
+        }
+      },
+      "verification": {
+        "classification": "CRYPTOGRAPHICALLY_VERIFIED",
+        "exit_code": 0,
+        "duration_ms": 1484,
+        "issuer": "https://token.actions.githubusercontent.com",
+        "subject_pattern": "^https://github\\.com/nhatminh06/aegis-api/\\.github/workflows/release\\.yml@refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+$",
+        "receipt": {
+          "path": "fresh-current-release-cosign.txt",
+          "bytes": 6469,
+          "sha256": "dd4cb3d29c9f778ca901d4ae291855228ea0b815947c45b41c8a9297ba0b9a6f"
+        },
+        "observed_at": "2026-12-05T17:56:16.329099Z"
+      }
+    },
+    {
+      "name": "wrong-signer",
+      "digest": "sha256:63571b7666b670a56e622f446c0a704f47f724c0ad53ea4f137537b948002c00",
+      "image": {
+        "digest": "sha256:63571b7666b670a56e622f446c0a704f47f724c0ad53ea4f137537b948002c00",
+        "media_type": "application/vnd.oci.image.index.v1+json",
+        "manifest": {
+          "path": "fresh-wrong-signer.json",
+          "bytes": 1609,
+          "sha256": "63571b7666b670a56e622f446c0a704f47f724c0ad53ea4f137537b948002c00"
+        },
+        "observed_at": "2026-12-05T17:56:16.541692Z",
+        "platform_digest": "sha256:934ff5327e47bcd513b18181c0a503661bb55fdb0e5333aa13657ce393a39900",
+        "architecture": "amd64",
+        "os": "linux",
+        "config_digest": "sha256:bdb296b76553214a5b42d24b354b964848da2a6100423e7260150bce46d3b23e",
+        "child": {
+          "digest": "sha256:934ff5327e47bcd513b18181c0a503661bb55fdb0e5333aa13657ce393a39900",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "manifest": {
+            "path": "fresh-wrong-signer-amd64.json",
+            "bytes": 2747,
+            "sha256": "934ff5327e47bcd513b18181c0a503661bb55fdb0e5333aa13657ce393a39900"
+          },
+          "observed_at": "2026-12-05T17:56:16.751763Z",
+          "platform_digest": "sha256:934ff5327e47bcd513b18181c0a503661bb55fdb0e5333aa13657ce393a39900",
+          "config_digest": "sha256:bdb296b76553214a5b42d24b354b964848da2a6100423e7260150bce46d3b23e",
+          "os": "linux",
+          "architecture": "amd64",
+          "config": {
+            "path": "fresh-wrong-signer-amd64-config.json",
+            "bytes": 2928,
+            "sha256": "bdb296b76553214a5b42d24b354b964848da2a6100423e7260150bce46d3b23e"
+          }
+        }
+      },
+      "verification": {
+        "classification": "CRYPTOGRAPHICALLY_VERIFIED",
+        "exit_code": 0,
+        "duration_ms": 1296,
+        "issuer": "https://token.actions.githubusercontent.com",
+        "subject_pattern": "^https://github\\.com/nhatminh06/aegis-api/\\.github/workflows/wrong-signer-test\\.yml@refs/heads/main$",
+        "receipt": {
+          "path": "fresh-wrong-signer-cosign.txt",
+          "bytes": 6674,
+          "sha256": "dfde11a442a5f1cd5710e282b9ccf4a00299112d79dc856875143c277f7103ef"
+        },
+        "observed_at": "2026-12-05T17:56:18.437631Z"
+      }
+    },
+    {
+      "name": "unsigned-child",
+      "digest": "sha256:934ff5327e47bcd513b18181c0a503661bb55fdb0e5333aa13657ce393a39900",
+      "image": {
+        "digest": "sha256:934ff5327e47bcd513b18181c0a503661bb55fdb0e5333aa13657ce393a39900",
+        "media_type": "application/vnd.oci.image.manifest.v1+json",
+        "manifest": {
+          "path": "fresh-unsigned-child.json",
+          "bytes": 2747,
+          "sha256": "934ff5327e47bcd513b18181c0a503661bb55fdb0e5333aa13657ce393a39900"
+        },
+        "observed_at": "2026-12-05T17:56:18.653482Z",
+        "platform_digest": "sha256:934ff5327e47bcd513b18181c0a503661bb55fdb0e5333aa13657ce393a39900",
+        "config_digest": "sha256:bdb296b76553214a5b42d24b354b964848da2a6100423e7260150bce46d3b23e",
+        "os": "linux",
+        "architecture": "amd64",
+        "config": {
+          "path": "fresh-unsigned-child-config.json",
+          "bytes": 2928,
+          "sha256": "bdb296b76553214a5b42d24b354b964848da2a6100423e7260150bce46d3b23e"
+        }
+      },
+      "verification": {
+        "classification": "NO_IMAGE_SIGNATURE_FOUND",
+        "exit_code": 10,
+        "duration_ms": 1120,
+        "issuer": "https://token.actions.githubusercontent.com",
+        "subject_pattern": "^https://github\\.com/nhatminh06/aegis-api/\\.github/workflows/release\\.yml@refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+$",
+        "receipt": {
+          "path": "fresh-unsigned-child-cosign.txt",
+          "bytes": 79,
+          "sha256": "23118dcf927f3b7d461c275fa235d4e5a27567192d2839599d5a30a62b910c7a"
+        },
+        "observed_at": "2026-12-05T17:56:20.105059Z"
+      }
+    },
+    {
+      "name": "historical-release",
+      "digest": "sha256:7e025135b6bbcfd8f895808472539674966a46f8c044424b6664e57297845b0f",
+      "image": {
+        "digest": "sha256:7e025135b6bbcfd8f895808472539674966a46f8c044424b6664e57297845b0f",
+        "media_type": "application/vnd.oci.image.index.v1+json",
+        "manifest": {
+          "path": "fresh-historical-release.json",
+          "bytes": 1609,
+          "sha256": "7e025135b6bbcfd8f895808472539674966a46f8c044424b6664e57297845b0f"
+        },
+        "observed_at": "2026-12-05T17:56:20.313202Z",
+        "platform_digest": "sha256:239a0065e1694b98ed4c8b96964ffd26057da412c5b0cda1d15003f19a1ec4ce",
+        "architecture": "amd64",
+        "os": "linux",
+        "config_digest": "sha256:3ea7bf4bce1bcab5b40cda57f67a0742ec238181153b1ae8f4811ec29c3df077",
+        "child": {
+          "digest": "sha256:239a0065e1694b98ed4c8b96964ffd26057da412c5b0cda1d15003f19a1ec4ce",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "manifest": {
+            "path": "fresh-historical-release-amd64.json",
+            "bytes": 2747,
+            "sha256": "239a0065e1694b98ed4c8b96964ffd26057da412c5b0cda1d15003f19a1ec4ce"
+          },
+          "observed_at": "2026-12-05T17:56:20.521566Z",
+          "platform_digest": "sha256:239a0065e1694b98ed4c8b96964ffd26057da412c5b0cda1d15003f19a1ec4ce",
+          "config_digest": "sha256:3ea7bf4bce1bcab5b40cda57f67a0742ec238181153b1ae8f4811ec29c3df077",
+          "os": "linux",
+          "architecture": "amd64",
+          "config": {
+            "path": "fresh-historical-release-amd64-config.json",
+            "bytes": 2933,
+            "sha256": "3ea7bf4bce1bcab5b40cda57f67a0742ec238181153b1ae8f4811ec29c3df077"
+          }
+        }
+      },
+      "verification": {
+        "classification": "CRYPTOGRAPHICALLY_VERIFIED",
+        "exit_code": 0,
+        "duration_ms": 1356,
+        "issuer": "https://token.actions.githubusercontent.com",
+        "subject_pattern": "^https://github\\.com/nhatminh06/aegis-api/\\.github/workflows/release\\.yml@refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+$",
+        "receipt": {
+          "path": "fresh-historical-release-cosign.txt",
+          "bytes": 6477,
+          "sha256": "93ced011da149fa74281165c87ba3a55fa048ace0e2a72de05aac2c4a66f6170"
+        },
+        "observed_at": "2026-12-05T17:56:22.257691Z"
+      }
+    },
+    {
+      "name": "historical-child",
+      "digest": "sha256:239a0065e1694b98ed4c8b96964ffd26057da412c5b0cda1d15003f19a1ec4ce",
+      "image": {
+        "digest": "sha256:239a0065e1694b98ed4c8b96964ffd26057da412c5b0cda1d15003f19a1ec4ce",
+        "media_type": "application/vnd.oci.image.manifest.v1+json",
+        "manifest": {
+          "path": "fresh-historical-child.json",
+          "bytes": 2747,
+          "sha256": "239a0065e1694b98ed4c8b96964ffd26057da412c5b0cda1d15003f19a1ec4ce"
+        },
+        "observed_at": "2026-12-05T17:56:22.492365Z",
+        "platform_digest": "sha256:239a0065e1694b98ed4c8b96964ffd26057da412c5b0cda1d15003f19a1ec4ce",
+        "config_digest": "sha256:3ea7bf4bce1bcab5b40cda57f67a0742ec238181153b1ae8f4811ec29c3df077",
+        "os": "linux",
+        "architecture": "amd64",
+        "config": {
+          "path": "fresh-historical-child-config.json",
+          "bytes": 2933,
+          "sha256": "3ea7bf4bce1bcab5b40cda57f67a0742ec238181153b1ae8f4811ec29c3df077"
+        }
+      },
+      "verification": {
+        "classification": "NO_IMAGE_SIGNATURE_FOUND",
+        "exit_code": 10,
+        "duration_ms": 1153,
+        "issuer": "https://token.actions.githubusercontent.com",
+        "subject_pattern": "^https://github\\.com/nhatminh06/aegis-api/\\.github/workflows/release\\.yml@refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+$",
+        "receipt": {
+          "path": "fresh-historical-child-cosign.txt",
+          "bytes": 79,
+          "sha256": "23118dcf927f3b7d461c275fa235d4e5a27567192d2839599d5a30a62b910c7a"
+        },
+        "observed_at": "2026-12-05T17:56:23.964176Z"
+      }
+    }
+  ]
+}

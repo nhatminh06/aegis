@@ -1,0 +1,60 @@
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: verify-aegis-api-image
+spec:
+  validationActions:
+  - Deny
+  failurePolicy: Fail
+  evaluation:
+    admission:
+      enabled: true
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+    - apiGroups:
+      - ''
+      apiVersions:
+      - v1
+      operations:
+      - CREATE
+      - UPDATE
+      resources:
+      - pods
+      - pods/ephemeralcontainers
+  webhookConfiguration:
+    timeoutSeconds: 30
+  matchConditions:
+  - name: namespace-scope
+    expression: object.metadata.namespace == 'aegis-api'
+  - name: workload-label
+    expression: has(object.metadata.labels) && 'app' in object.metadata.labels &&
+      object.metadata.labels['app'] == 'aegis-api'
+  matchImageReferences:
+  - glob: ghcr.io/nhatminh06/aegis-api*
+  validationConfigurations:
+    required: true
+    verifyDigest: true
+    mutateDigest: false
+  attestors:
+  - name: release
+    cosign:
+      keyless:
+        identities:
+        - issuer: https://token.actions.githubusercontent.com
+          subjectRegExp: ^https://github\.com/nhatminh06/aegis-api/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$
+      ctlog:
+        url: https://rekor.sigstore.dev
+        insecureIgnoreTlog: false
+        insecureIgnoreSCT: false
+  images:
+  - name: containers
+    expression: 'object.spec.containers.map(c, c.image) + (has(object.spec.initContainers)
+      ? object.spec.initContainers.map(c, c.image) : []) + (has(object.spec.ephemeralContainers)
+      ? object.spec.ephemeralContainers.map(c, c.image) : [])'
+  validations:
+  - expression: images.containers.filter(i, i.startsWith('ghcr.io/nhatminh06/aegis-api')).all(i,
+      verifyImageSignatures(i, [attestors.release]) > 0)
+    message: 'verify-aegis-api-signature: Image must be signed by the authorized release
+      workflow.'
