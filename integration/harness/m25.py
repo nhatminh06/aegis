@@ -33,14 +33,16 @@ def classify_response(code, text, policy=None, reason=None):
 
 class AdmissionBackend(m24.FluxBackend):
     allow_development_memory_exception = True
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, phase='development', **kwargs)
+    def __init__(self, *args, phase='development', **kwargs):
+        super().__init__(*args, phase=phase, **kwargs)
+        c.require(phase == 'development' or not self.config.get('development_resource_exception'),
+                  'formal M2.5 memory exception forbidden')
         if self.config.get('development_resource_exception'):
             authority=json.loads(read_private(self.evidence.parent/'authorization-development-memory-20261205.json'))
             c.require(authority['memory_exception_authorized'] is True and authority['max_clusters']==1 and
                       authority['purpose']=='M2.5 replacement development only' and not authority['formal_authorized'],
                       'M2.5 development memory authorization mismatch')
-        self.admission = dict(profile='M2.5', phase='development', run_id=self.config['run_id'],
+        self.admission = dict(profile='M2.5', phase=phase, run_id=self.config['run_id'],
                               cases={x: dict(outcome='NOT_RUN', observations=[]) for x in CASES},
                               checkpoints=[], failures=[])
         self.current_case = None
@@ -49,6 +51,25 @@ class AdmissionBackend(m24.FluxBackend):
         write_private(self.evidence/'m25-observations.json', self.admission)
 
     def reserve_creation(self):
+        if self.phase == 'formal':
+            gate=json.loads(read_private(self.evidence.parent/'formal-ready-20261205.json'))
+            auth=json.loads(read_private(self.evidence.parent/'authorization-formal-20261205.json'))
+            c.require(auth['purpose']=='M2.5 formal qualification only' and auth['max_clusters']==1 and
+                      auth['lifetime_seconds']==2100 and gate['static_pass'] is True and
+                      gate['independent_review_pass'] is True and gate['candidate']==l.candidate_fingerprint(),
+                      'M2.5 formal authorization or frozen candidate mismatch')
+            c.require(not self.config.get('development_resource_exception'),'formal memory exception forbidden')
+            for name in ('.m2-5-development.json','.m2-5-development-replacement-20261205.json',
+                         '.m2-5-development-additional-20261205.json','.m2-5-development-fast-20261205.json'):
+                prior=Path(json.loads(read_private(self.root/name))['evidence'])
+                c.require(json.loads(read_private(prior/'private.json'))['cleanup']['verified_absent'] and
+                          json.loads(read_private(prior/'independent-absence.json'))['verified_absent'],
+                          'prior M2.5 development cleanup unverified')
+            ledger=self.root/'.m2-5-formal-20261205.json'
+            c.require(not ledger.exists(),'M2.5 formal creation allowance exhausted')
+            write_private(ledger,dict(run_id=self.config['run_id'],evidence=str(self.evidence),started_at=utc(),
+                                      purpose='M2.5 formal qualification only',max_clusters=1))
+            return
         auth=json.loads(read_private(self.evidence.parent/'authorization-fast-20261205.json'))
         c.require(auth['purpose']=='M2.5 fast runtime development only' and auth['max_clusters']==1 and
                   auth['lifetime_seconds']==2100 and not auth['formal_authorized'],'M2.5 fast runtime authorization mismatch')
@@ -387,7 +408,9 @@ class AdmissionBackend(m24.FluxBackend):
         if 'network-ready' not in self.admission['checkpoints']:
             self.wait_workload('deployment','cilium-operator','kube-system',180)
             self.wait_workload('deployment','coredns','kube-system',180)
-            m23.ApplicationBackend.apply_file(self,'namespace.yaml')
+            namespace=(c.ROOT.parent/'apps/aegis-api/namespace.yaml').read_bytes()
+            c.require(len(namespace)<=8192 and b'kind: Namespace' in namespace,'invalid API namespace fixture')
+            self.checked_kube('m25-namespace','apply','-f','-',stdin=namespace)
             self.admission['checkpoints'].append('network-ready');self.save_admission()
         if 'kyverno-ready' not in self.admission['checkpoints']:
             self.install_kyverno();self.admission['checkpoints'].append('kyverno-ready');self.save_admission()
@@ -415,6 +438,8 @@ class AdmissionBackend(m24.FluxBackend):
         self.admission['scenario_complete']=True;self.save_admission()
 
     def in_testing(self):
+        if self.phase == 'formal':
+            return self.scenario()
         while True:
             command_start=len(self.executor.records)
             try:
@@ -448,13 +473,14 @@ class AdmissionBackend(m24.FluxBackend):
 
 class AdmissionLifecycle(l.Lifecycle):
     def finish(self):
-        self.b.admission['development_start_candidate']=self.candidate
-        self.candidate=l.candidate_fingerprint()
+        if self.b.phase == 'development':
+            self.b.admission['development_start_candidate']=self.candidate
+            self.candidate=l.candidate_fingerprint()
         try:
             base=super().finish()
         except c.Invalid as error:
             # Fail closed while preserving the bounded raw observations and verified cleanup.
-            result=dict(profile='M2.5',phase='development',run_id=self.b.config['run_id'],outcome='FAIL',
+            result=dict(profile='M2.5',phase=self.b.phase,run_id=self.b.config['run_id'],outcome='FAIL',
                 cases={k:dict(outcome=v['outcome']) for k,v in self.b.admission['cases'].items()},
                 cleanup_verified=self.b.data['cleanup']['verified_absent'],
                 finalization_error=str(error),observations='m25-observations.json',base_observations='observations.json')
@@ -465,6 +491,18 @@ class AdmissionLifecycle(l.Lifecycle):
                     cleanup_verified=base['cleanup']['verified_absent'],
                     outcome='PASS' if base['outcome']=='PASS' and self.b.admission.get('scenario_complete') and
                     all(x['outcome']=='PASS' for x in self.b.admission['cases'].values()) else 'FAIL')
+        if self.b.phase == 'formal' and result['outcome']=='PASS':
+            try:
+                m24.validate_scenarios(self.b.flux,base['execution']['commands'])
+                c.require({'network-ready','kyverno-ready','flux-baseline','regressions'} <= set(self.b.admission['checkpoints']),
+                          'M2.5 formal checkpoints incomplete')
+                c.require(all(case['observations'] and all(
+                    classify_response(row['exit_code'],row['response'],row.get('expected_policy'),row.get('expected_reason'))
+                    for row in case['observations'] if 'passed' in row)
+                    for case in self.b.admission['cases'].values()),'M2.5 formal admission attribution invalid')
+                result['command_receipts_validated']=True
+            except c.Invalid as error:
+                result.update(outcome='FAIL',command_receipts_validated=False,validation_error=str(error))
         write_private(self.b.evidence/'m25.json',result)
         return result
 
@@ -474,13 +512,14 @@ def main():
     parser.add_argument('--config',required=True);parser.add_argument('--root',required=True)
     parser.add_argument('--record',required=True);parser.add_argument('--chart',required=True)
     parser.add_argument('--authorize-runtime',action='store_true')
+    parser.add_argument('--phase',choices=('development','formal'),default='development')
     parser.add_argument('--cleanup',action='store_true')
     args=parser.parse_args();c.require(args.authorize_runtime,'explicit development authorization required')
     config=json.loads(read_private(args.config));record=Path(args.record)
     common=Path(subprocess.check_output(['git','rev-parse','--path-format=absolute','--git-common-dir'],text=True).strip())
-    c.require(record==common/'m2-5-development'/config['run_id']/'private.json','M2.5 journal path mismatch')
+    c.require(record==common/('m2-5-formal' if args.phase=='formal' else 'm2-5-development')/config['run_id']/'private.json','M2.5 journal path mismatch')
     with l.exclusive(args.root):
-        backend=AdmissionBackend(config,args.root,record);backend.chart_source=args.chart
+        backend=AdmissionBackend(config,args.root,record,phase=args.phase);backend.chart_source=args.chart
         if args.cleanup:
             return 0 if l.recover(backend)['verified_absent'] else 3
         result=AdmissionLifecycle(backend,c.load_json(c.ROOT/'locks/dependencies-v1.json')).execute()

@@ -138,7 +138,7 @@ class FinalizationFailureTests(unittest.TestCase):
         from unittest.mock import patch
         from integration.harness import lifecycle as l, contracts as c, m25
         with tempfile.TemporaryDirectory() as directory:
-            backend=SimpleNamespace(config={'run_id':'a'*32},evidence=Path(directory),
+            backend=SimpleNamespace(phase='development',config={'run_id':'a'*32},evidence=Path(directory),
                 data={'cleanup':{'verified_absent':True}},
                 admission={'cases':{'ADM-01':{'outcome':'NOT_RUN'}}})
             run=object.__new__(m25.AdmissionLifecycle);run.b=backend;run.candidate={}
@@ -147,3 +147,39 @@ class FinalizationFailureTests(unittest.TestCase):
             self.assertEqual(result['outcome'],'FAIL')
             self.assertTrue(result['cleanup_verified'])
             self.assertEqual(json.loads((Path(directory)/'m25.json').read_text())['finalization_error'],'record overflow')
+
+    def test_formal_requires_real_scenario_command_receipts(self):
+        import tempfile
+        from pathlib import Path
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from integration.harness import lifecycle as l, m25
+        from integration.tests.test_m24 import FluxTests
+        from integration.harness.runtime import write_private
+        flux,commands=FluxTests().fixture()
+        with tempfile.TemporaryDirectory() as directory:
+            evidence=Path(directory);write_private(evidence/'run.json',{})
+            admission=dict(checkpoints=['network-ready','kyverno-ready','flux-baseline','regressions'],
+                           scenario_complete=True,cases={x:dict(outcome='PASS',observations=[dict(
+                               exit_code=0,response='accepted',expected_policy=None,expected_reason=None,passed=True)])
+                               for x in m25.CASES})
+            backend=SimpleNamespace(phase='formal',config={'run_id':'a'*32},evidence=evidence,
+                                    data={'cleanup':{'verified_absent':True}},admission=admission,flux=flux)
+            run=object.__new__(m25.AdmissionLifecycle);run.b=backend
+            base=dict(outcome='PASS',execution=dict(candidate={},commands=commands),cleanup={'verified_absent':True})
+            with patch.object(l.Lifecycle,'finish',return_value=base):
+                self.assertTrue(run.finish()['command_receipts_validated'])
+                base['execution']['commands']=[]
+                failed=run.finish()
+            self.assertEqual(failed['outcome'],'FAIL')
+            self.assertFalse(failed['command_receipts_validated'])
+
+    def test_formal_namespace_bootstrap_keeps_flux_command_gate(self):
+        from integration.harness import contracts as c, m24
+        from integration.tests.test_m24 import FluxTests
+        result,commands=FluxTests().fixture()
+        commands.append(dict(commands[0],operation='m25-namespace'))
+        self.assertTrue(m24.validate_scenarios(result,commands))
+        commands[-1]['operation']='m23-apply-namespace.yaml'
+        with self.assertRaisesRegex(c.Invalid,'imperatively applied'):
+            m24.validate_scenarios(result,commands)
