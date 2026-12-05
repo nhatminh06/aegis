@@ -68,6 +68,25 @@ class FixtureResumeTests(unittest.TestCase):
 
 
 class DevelopmentMemoryTests(unittest.TestCase):
+    def test_monitored_contract_keeps_legacy_floor(self):
+        from copy import deepcopy
+        from integration.harness import contracts as c
+        from integration.tests.test_contracts import ContractsTest, NOW
+        f=ContractsTest();f.setUp()
+        try:
+            config=deepcopy(f.cfg);config['resources']['min_memory_bytes']=2*1024**3
+            with self.assertRaises(c.Invalid):c.validate_config(config,f.root)
+            config['m25_resource_contract']='monitored-memory-v1'
+            c.validate_config(config,f.root)
+            from integration.harness.lifecycle import Backend
+            with self.assertRaisesRegex(c.Invalid,'resource contract forbidden'):
+                Backend(config,f.root,f.root/'unused-record.json')
+            obs=deepcopy(f.resources);obs['available_memory_bytes']=obs['docker_available_memory_bytes']=3*1024**3
+            c.validate_resources(obs,config['resources'],NOW,config)
+            obs['available_memory_bytes']=obs['docker_available_memory_bytes']=1024**3
+            with self.assertRaises(c.Invalid):c.validate_resources(obs,config['resources'],NOW,config)
+        finally:f.doCleanups()
+
     def test_exception_preserves_formal_floor_and_other_resource_checks(self):
         from copy import deepcopy
         from integration.harness import contracts as c
@@ -113,7 +132,9 @@ class HealthMonitorTests(unittest.TestCase):
         from integration.harness.m25 import AdmissionBackend
         backend=object.__new__(AdmissionBackend)
         backend.config={'run_id':'a'*32}
-        backend.data={'node_uid':'node-uid','owner_uid':'owner-uid','state':'TESTING'}
+        backend.data={'node_uid':'node-uid','owner_uid':'owner-uid','state':'TESTING',
+                      'provision':{'node_id':'owned-node'}}
+        backend.docker=lambda *args:b'oom 0\noom_kill 0\n'
         backend.kubeconfig_identity=lambda:None
         backend.kube_argv=lambda *args:list(args)
         seen=[]
@@ -125,6 +146,10 @@ class HealthMonitorTests(unittest.TestCase):
             return b'OOMKilled'
         backend.invoke=invoke
         with patch.object(m24.FluxBackend,'probe',return_value={}):
+            backend.docker=lambda *args:b'oom 1\noom_kill 0\n'
+            with self.assertRaisesRegex(c.Invalid,'cgroup memory event'):
+                backend.probe()
+            backend.docker=lambda *args:b'oom 0\noom_kill 0\n'
             with self.assertRaisesRegex(c.Invalid,'Pod OOM'):
                 backend.probe()
         self.assertEqual(len(seen),3)

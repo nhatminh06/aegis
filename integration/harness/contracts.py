@@ -184,6 +184,10 @@ def validate_config(config, approved_root):
     require(config["docker_context"] != "default", "ambiguous Docker context")
     require(config["lock_reference"] == "integration/locks/dependencies-v1.json", "unknown lock reference")
     budgets = config["resources"]
+    if config.get("m25_resource_contract"):
+        require(budgets["min_memory_bytes"] == 2 * 1024**3, "M2.5 startup memory floor mismatch")
+    else:
+        require(budgets["min_memory_bytes"] >= 10 * 1024**3, "legacy startup memory floor")
     require(budgets["min_disk_bytes"] >= budgets["max_incremental_disk_bytes"] + budgets["reserve_disk_bytes"], "conflicting disk budget")
     timeouts = config["timeouts"]
     require(sum(v for k, v in timeouts.items() if k != "job_seconds") <= timeouts["job_seconds"], "timeout sum exceeds job")

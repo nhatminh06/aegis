@@ -33,8 +33,11 @@ def classify_response(code, text, policy=None, reason=None):
 
 class AdmissionBackend(m24.FluxBackend):
     allow_development_memory_exception = True
+    allow_m25_resource_contract = True
     def __init__(self, *args, phase='development', **kwargs):
         super().__init__(*args, phase=phase, **kwargs)
+        c.require(self.config.get('m25_resource_contract') == 'monitored-memory-v1',
+                  'M2.5 monitored resource contract required')
         c.require(phase == 'development' or not self.config.get('development_resource_exception'),
                   'formal M2.5 memory exception forbidden')
         if self.config.get('development_resource_exception'):
@@ -52,20 +55,17 @@ class AdmissionBackend(m24.FluxBackend):
 
     def reserve_creation(self):
         if self.phase == 'formal':
-            first=self.root/'.m2-5-formal-20261205.json'
-            retry=first.exists()
-            suffix='-retry' if retry else ''
-            gate=json.loads(read_private(self.evidence.parent/('formal-ready'+suffix+'-20261205.json')))
-            auth=json.loads(read_private(self.evidence.parent/('authorization-formal'+suffix+'-20261205.json')))
-            c.require(auth['purpose']==('M2.5 formal retry only' if retry else 'M2.5 formal qualification only') and auth['max_clusters']==1 and
+            gate=json.loads(read_private(self.evidence.parent/'formal-ready-consolidated-20261205.json'))
+            auth=json.loads(read_private(self.evidence.parent/'authorization-consolidated-20261205.json'))
+            c.require(auth['purpose']=='M2.5 consolidated completion' and auth['max_clusters']==5 and
                       auth['lifetime_seconds']==2100 and gate['static_pass'] is True and
                       gate['independent_review_pass'] is True and gate['candidate']==l.candidate_fingerprint(),
                       'M2.5 formal authorization or frozen candidate mismatch')
             c.require(not self.config.get('development_resource_exception'),'formal memory exception forbidden')
-            if retry:
-                previous=read_private(first)
-                c.require(hashlib.sha256(previous).hexdigest()==auth['previous_ledger_sha256'],
-                          'previous formal ledger changed')
+            for name in ('.m2-5-formal-20261205.json','.m2-5-formal-retry-20261205.json'):
+                previous=read_private(self.root/name)
+                c.require(hashlib.sha256(previous).hexdigest()==auth['historical_ledgers'][name],
+                          'historical formal ledger changed')
                 prior=Path(json.loads(previous)['evidence'])
                 c.require(json.loads(read_private(prior/'private.json'))['cleanup']['verified_absent'] and
                           json.loads(read_private(prior/'independent-absence.json'))['verified_absent'],
@@ -76,10 +76,16 @@ class AdmissionBackend(m24.FluxBackend):
                 c.require(json.loads(read_private(prior/'private.json'))['cleanup']['verified_absent'] and
                           json.loads(read_private(prior/'independent-absence.json'))['verified_absent'],
                           'prior M2.5 development cleanup unverified')
-            ledger=self.root/('.m2-5-formal-retry-20261205.json' if retry else '.m2-5-formal-20261205.json')
-            c.require(not ledger.exists(),'M2.5 formal creation allowance exhausted')
-            write_private(ledger,dict(run_id=self.config['run_id'],evidence=str(self.evidence),started_at=utc(),
-                                      purpose='M2.5 formal qualification only',max_clusters=1))
+            ledger=self.root/'.m2-5-consolidated-20261205.json'
+            attempts=json.loads(read_private(ledger)) if ledger.exists() else []
+            c.require(type(attempts) is list and len(attempts)<5, 'M2.5 consolidated creation allowance exhausted')
+            for attempt in attempts:
+                prior=Path(attempt['evidence'])
+                c.require(json.loads(read_private(prior/'private.json'))['cleanup']['verified_absent'] and
+                          json.loads(read_private(prior/'independent-absence.json'))['verified_absent'],
+                          'previous consolidated cleanup unverified')
+            attempts.append(dict(run_id=self.config['run_id'],evidence=str(self.evidence),started_at=utc()))
+            write_private(ledger,attempts)
             return
         auth=json.loads(read_private(self.evidence.parent/'authorization-fast-20261205.json'))
         c.require(auth['purpose']=='M2.5 fast runtime development only' and auth['max_clusters']==1 and
@@ -112,6 +118,12 @@ class AdmissionBackend(m24.FluxBackend):
         if self.data.get('node_uid') and self.data['state'] in {'OWNERSHIP_VERIFIED','READY','TESTING'}:
             # Query only safety fields; full Pod lists can exceed the command-output cap.
             self.kubeconfig_identity()
+            events=self.docker('m25-memory-events','exec',self.data['provision']['node_id'],
+                               'cat','/sys/fs/cgroup/memory.events').decode()
+            counters=dict(line.split() for line in events.splitlines())
+            c.require(all(k in counters and counters[k].isdecimal() for k in ('oom','oom_kill')) and
+                      int(counters['oom'])==0 and int(counters['oom_kill'])==0,
+                      'owned node cgroup memory event or monitoring failure')
             owner=json.loads(self.invoke('m25-health-owner',self.kube_argv('get','namespace',
                 'm2-owner-'+self.config['run_id'],'-o','json'),sampled=False))
             c.require(owner['metadata']['uid']==self.data['owner_uid'] and

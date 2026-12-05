@@ -104,7 +104,7 @@
         },
         "min_memory_bytes": {
           "type": "integer",
-          "minimum": 10737418240
+          "minimum": 2147483648
         },
         "min_disk_bytes": {
           "type": "integer",
@@ -207,6 +207,9 @@
       "enum": [
         "M2.5-development-memory-20261205"
       ]
+    },
+    "m25_resource_contract": {
+      "enum": ["monitored-memory-v1"]
     }
   },
   "required": [
