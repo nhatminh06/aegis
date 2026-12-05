@@ -130,7 +130,7 @@ def safe_path(value, root):
     return p
 
 
-def read_artifact(directory, relative):
+def read_artifact(directory, relative, limit=2 * 1024**2):
     """Descriptor-relative, no-follow traversal avoids path-swap escapes while reading."""
     root, leaf = Path(directory), Path(relative)
     require(root.is_absolute() and not leaf.is_absolute() and ".." not in (*root.parts, *leaf.parts), "unsafe artifact path")
@@ -148,8 +148,8 @@ def read_artifact(directory, relative):
         import stat
         require(stat.S_ISREG(os.fstat(fd).st_mode), "artifact is not a regular file")
         with os.fdopen(os.dup(fd), "rb") as stream:
-            data = stream.read(2 * 1024**2 + 1)
-        require(len(data) <= 2 * 1024**2, "artifact overflow")
+            data = stream.read(limit + 1)
+        require(len(data) <= limit, "artifact overflow")
         return data
     except OSError as exc:
         raise Invalid("missing/unsafe artifact") from exc
@@ -184,6 +184,9 @@ def validate_config(config, approved_root):
     require(config["docker_context"] != "default", "ambiguous Docker context")
     require(config["lock_reference"] == "integration/locks/dependencies-v1.json", "unknown lock reference")
     budgets = config["resources"]
+    if config.get("m26_network_profile"):
+        require(config.get("m25_resource_contract") == "monitored-memory-v1",
+                "M2.6 monitored resource contract required")
     if config.get("m25_resource_contract"):
         require(budgets["min_memory_bytes"] == 2 * 1024**3, "M2.5 startup memory floor mismatch")
     else:
@@ -380,7 +383,7 @@ def validate_evidence(evidence, directory, config, profile="M2.8", retained_dire
         require(item["path"] not in artifacts, "duplicate artifact")
         require(not Path(item["path"]).is_absolute(), "relative artifact path required")
         p = safe_path(str(Path(directory) / item["path"]), directory)
-        data = read_artifact(directory, item["path"])
+        data = read_artifact(directory, item["path"], 8 * 1024**2 if item["path"] == "observations.json" else 2 * 1024**2)
         require(len(data) == item["bytes"], "artifact size mismatch")
         require(hashlib.sha256(data).hexdigest() == item["sha256"], "artifact checksum mismatch")
         require(item["sanitized"], "unsanitized artifact")

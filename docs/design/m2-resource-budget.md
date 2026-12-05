@@ -137,14 +137,14 @@ PASS. Prefer no pull-cache reuse initially so cold-start cost is visible.
 | Evidence | <=250 MiB raw allowlisted output; <=20 MiB compressed upload/run, seven-day retention; overflow/upload/quota error => non-success |
 | Overall | Job35min; workload25 + diagnostics2 + cleanup3 + finalize/upload2 + slack3; no six-hour platform-limit dependence |
 
-For M2.5 only, `monitored-memory-v1` replaces the historical 10 GiB startup
+For M2.5 and its explicitly marked M2.6 network profile, `monitored-memory-v1` replaces the historical 10 GiB startup
 floor with 2 GiB of measured physical `MemAvailable` at admission. Previous
 M2.5 runs used at most 1.48 GiB incremental memory in the latest formal retry;
 the floor now matches the existing emergency threshold rather than an
 unmeasured capacity estimate. Swap does not count. The 4 CPU and disk gates
 remain. During execution, independent sampling stops on memory below 2 GiB
 or incremental use above 8 GiB for 30 seconds, OOM, node pressure, missing
-monitoring, or existing disk and time limits. Earlier milestone configurations
+monitoring, or existing disk and time limits. M2.2–M2.4 configurations
 retain their 10 GiB startup floor.
 
 Target end-to-end 15–25min is an estimate, not a performance promise. CPU

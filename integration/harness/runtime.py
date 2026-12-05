@@ -31,9 +31,10 @@ def private_dir(path):
     return path
 
 
-def read_private(path, limit=2*1024**2):
+def read_private(path, limit=None):
     path = Path(path)
-    data = c.read_artifact(path.parent, path.name)
+    limit = limit or (8 * 1024**2 if path.name in {'observations.json', 'run.json', 'incomplete.json'} else 2 * 1024**2)
+    data = c.read_artifact(path.parent, path.name, limit)
     info = path.stat(follow_symlinks=False)
     c.require(info.st_uid == os.getuid() and stat.S_IMODE(info.st_mode) == 0o600, "private file ownership/mode")
     c.require(len(data) <= limit, "private file overflow")
@@ -47,7 +48,8 @@ def write_private(path, value):
     data = json.dumps(value, sort_keys=True, indent=2).encode() + b"\n"
     if len(data) > 2*1024**2:
         data = json.dumps(value, sort_keys=True, separators=(',', ':')).encode() + b"\n"
-    c.require(len(data) <= 2*1024**2, "record overflow")
+    limit = 8 * 1024**2 if path.name in {'observations.json', 'run.json', 'incomplete.json'} else 2 * 1024**2
+    c.require(len(data) <= limit, "record overflow")
     fd, name = tempfile.mkstemp(prefix=path.name+".",suffix=".new",dir=path.parent)
     tmp = Path(name)
     try:

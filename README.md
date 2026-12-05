@@ -107,6 +107,12 @@ cases, followed by Flux/API deployment, Git update, drift correction and rollbac
 The [M2.5 acceptance report](docs/audits/m2-5-acceptance-report.md) records the
 formal evidence, measured timings, cleanup and policy coverage boundaries.
 
+The disposable M2.6 profile qualifies the Aegis API ingress NetworkPolicy with
+Cilium endpoint and Hubble evidence: six network cases passed, including allowed
+and denied clients, policy removal and reapplication, while Kyverno and Flux/API
+regressions remained green. The [M2.6 acceptance report](docs/audits/m2-6-acceptance-report.md)
+records timings, resource samples, cleanup and coverage boundaries.
+
 ## What I actually tested
 
 Configuration is not evidence. Every row below is a real command run against

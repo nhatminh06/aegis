@@ -224,7 +224,7 @@ record scope and results before the next; failed budget gates stop execution.
 | M2.3 | Cilium install/readiness and bounded app/probe baseline within budgets | `scripts/integration/bootstrap.sh`, `integration/manifests/workload/kustomization.yaml`, `integration/manifests/probes.yaml` |
 | M2.4 | Candidate-bound Flux source/application and automatic annotation drift correction | `integration/manifests/flux/`, `scripts/integration/test-flux.sh` |
 | M2.5 | Qualified in an owned disposable cluster: Kyverno 11/11 admission and 9/9 signature cases, Flux/API regression, valid evidence and verified cleanup | `integration/harness/m25.py`, `security/policies/`, `integration/locks/receipts/m25/`, `docs/audits/m2-5-acceptance-report.md` |
-| M2.6 | Network baseline/allow/deny/reversal with Cilium realization evidence | `scripts/integration/test-network.sh`, refinements to `integration/manifests/probes.yaml` |
+| M2.6 | Qualified in an owned disposable cluster: NET-01–NET-06 6/6, Cilium endpoint and Hubble denial attribution, Kyverno and Flux/API regression, verified cleanup | `apps/aegis-api/networkpolicy.yaml`, `integration/harness/m26.py`, `docs/audits/m2-6-acceptance-report.md` |
 | M2.7 | Evidence schema/collector/validator, expected-failure meta-tests, redaction and cleanup/resource fault controls | `integration/evidence/v1.schema.json`, `scripts/integration/evidence.py`, `scripts/tests/test_integration_evidence.py`, `integration/fixtures/faults/` |
 | M2.8 | Wire reviewed hosted workflow, exact-head runtime runs, bounded artifacts; retain every M1 static job | `.github/workflows/runtime-integration.yml`; update `scripts/verify-repo.sh`, `README.md`, and `docs/audits/m2-runtime-qualification.md` only after actual evidence |
 

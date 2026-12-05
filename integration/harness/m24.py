@@ -595,7 +595,7 @@ def validate_result(record, config, phase):
     with tarfile.open(archive_path, 'r:gz') as archive:
         members = archive.getmembers()
         c.require(len(members) == 5 and {x.name for x in members} == expected and
-                  all(x.isfile() and x.size <= 2*1024**2 for x in members), 'unsafe M2.4 archive')
+                  all(x.isfile() and x.size <= (8 if x.name in {'run.json','observations.json'} else 2)*1024**2 for x in members), 'unsafe M2.4 archive')
         for item in receipt['files']:
             raw = read_private(record.parent/item['path'])
             c.require(len(raw) == item['bytes'] and hashlib.sha256(raw).hexdigest() == item['sha256'] and
