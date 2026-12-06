@@ -3,6 +3,7 @@ import argparse
 from datetime import datetime
 import hashlib
 import json
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -123,16 +124,36 @@ class NetworkBackend(m25.AdmissionBackend):
 
     def reserve_creation(self):
         auth=json.loads(read_private(self.evidence.parent/'authorization.json'))
-        c.require(auth==dict(purpose='M2.6 disposable network qualification',max_clusters=4,
-                             lifetime_seconds=2100), 'M2.6 authorization mismatch')
+        if self.config.get('hosted_runtime'):
+            c.require(auth==dict(purpose='M2.8 hosted runtime qualification',max_clusters=5,
+                                 lifetime_seconds=2100) and
+                      os.environ.get('GITHUB_ACTIONS')=='true' and
+                      os.environ.get('GITHUB_EVENT_NAME')=='workflow_dispatch' and
+                      os.environ.get('GITHUB_REF')=='refs/heads/main' and
+                      os.environ.get('GITHUB_SHA')==self.config['candidate_commit'],
+                      'M2.8 trusted hosted authorization mismatch')
+        else:
+            c.require(auth==dict(purpose='M2.6 disposable network qualification',max_clusters=4,
+                                 lifetime_seconds=2100), 'M2.6 authorization mismatch')
         if self.phase=='formal':
-            gate=json.loads(read_private(self.evidence.parent/'qualified.json'))
-            c.require(gate['static_pass'] is True and gate['independent_review_pass'] is True and
-                      gate['candidate']==l.candidate_fingerprint() and
-                      not gate['candidate']['uncommitted'], 'M2.6 frozen formal candidate mismatch')
+            if self.config.get('hosted_runtime'):
+                gate=json.loads(read_private(self.evidence.parent/'hosted-gate.json'))
+                c.require(gate==dict(authority='reviewed-main-workflow_dispatch',
+                                     run_id=self.config['run_id'],
+                                     github_run_id=self.config['hosted_run_id'],
+                                     github_attempt=self.config['hosted_attempt'],
+                                     candidate=l.candidate_fingerprint()) and
+                          not gate['candidate']['uncommitted'],
+                          'M2.8 trusted-main candidate gate mismatch')
+            else:
+                gate=json.loads(read_private(self.evidence.parent/'qualified.json'))
+                c.require(gate['static_pass'] is True and gate['independent_review_pass'] is True and
+                          gate['candidate']==l.candidate_fingerprint() and
+                          not gate['candidate']['uncommitted'], 'M2.6 frozen formal candidate mismatch')
         ledger=self.root/'.m2-6-attempts.json'
         attempts=json.loads(read_private(ledger)) if ledger.exists() else []
-        c.require(type(attempts) is list and len(attempts)<4, 'M2.6 cluster allowance exhausted')
+        c.require(type(attempts) is list and len(attempts)<(5 if self.config.get('hosted_runtime') else 4),
+                  'M2.6 cluster allowance exhausted')
         self.prior_cleanup()
         attempts.append(dict(run_id=self.config['run_id'],phase=self.phase,evidence=str(self.evidence),
                              candidate=l.candidate_fingerprint(),started_at=utc()))

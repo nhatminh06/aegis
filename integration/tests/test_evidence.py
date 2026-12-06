@@ -148,6 +148,21 @@ class PublicEvidenceTest(unittest.TestCase):
         with self.assertRaisesRegex(c.Invalid, 'private bundle integrity mismatch'):
             e.validate_private_bundle(self.root, config)
 
+    def test_hosted_summary_requires_safe_runner_metadata(self):
+        self.summary['qualification'] = 'hosted-runtime-observation'
+        self.summary['github_run_id'] = '123456'
+        self.summary['github_attempt'] = 2
+        self.summary['runner'] = dict(image_version='ubuntu-24.04 ImageVersion=20261206.1',
+                                      kernel='6.8.0-1-generic', docker_version='29.0.1',
+                                      logical_cpus=4, available_memory_bytes=4*1024**3,
+                                      available_disk_bytes=12*1024**3)
+        self.make_archive()
+        self.assertEqual(e.verify_archive(self.archive)['qualification'], 'hosted-runtime-observation')
+        self.archive.unlink()
+        self.summary['runner']['image_version'] = 'ubuntu-24.04 ImageVersion=synthetic-secret/path'
+        with self.assertRaisesRegex(c.Invalid, 'hosted runner metadata invalid'):
+            self.make_archive()
+
 
 if __name__ == '__main__':
     unittest.main()

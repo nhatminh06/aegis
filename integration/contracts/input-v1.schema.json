@@ -213,6 +213,17 @@
     },
     "m26_network_profile": {
       "enum": ["cilium-ingress-v1"]
+    },
+    "hosted_runtime": {
+      "enum": ["reviewed-main-v1"]
+    },
+    "hosted_run_id": {
+      "type": "string",
+      "pattern": "[0-9]+"
+    },
+    "hosted_attempt": {
+      "type": "integer",
+      "minimum": 1
     }
   },
   "required": [

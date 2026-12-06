@@ -1,0 +1,138 @@
+name: runtime-integration
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: Full reviewed main commit SHA; must equal this workflow's SHA
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aegis-runtime-integration
+  cancel-in-progress: false
+
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Check out trusted harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: trusted
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+
+      - name: Check out exact candidate separately
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          path: candidate
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+
+      - name: Validate source, tools, render, dependencies and resources
+        id: prepare
+        working-directory: trusted
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+        run: |
+          python3 -B -m integration.harness.hosted prepare \
+            --candidate ../candidate --candidate-sha "$CANDIDATE_SHA" \
+            --root "$RUNNER_TEMP/aegis-integration-runs"
+
+      - name: Execute integrated disposable runtime
+        id: runtime
+        working-directory: trusted
+        timeout-minutes: 31
+        env:
+          GIT_AUTHOR_NAME: Aegis Integration
+          GIT_AUTHOR_EMAIL: integration@invalid.example
+        run: |
+          python3 -B -m integration.harness.m26 \
+            --config "${{ steps.prepare.outputs.config }}" \
+            --root "$RUNNER_TEMP/aegis-integration-runs" \
+            --record "${{ steps.prepare.outputs.record }}" \
+            --chart "${{ steps.prepare.outputs.chart }}" \
+            --phase formal --authorize-runtime
+
+      - name: Ownership-checked cleanup
+        id: cleanup
+        if: always() && steps.prepare.outcome == 'success'
+        working-directory: trusted
+        timeout-minutes: 3
+        run: |
+          if [ -f "${{ steps.prepare.outputs.record }}" ]; then
+            python3 -B -m integration.harness.m26 \
+              --config "${{ steps.prepare.outputs.config }}" \
+              --root "$RUNNER_TEMP/aegis-integration-runs" \
+              --record "${{ steps.prepare.outputs.record }}" \
+              --chart "${{ steps.prepare.outputs.chart }}" \
+              --phase formal --authorize-runtime --cleanup
+          fi
+
+      - name: Verify independent resource absence
+        id: absence
+        if: always() && steps.prepare.outcome == 'success'
+        working-directory: trusted
+        run: |
+          python3 -B -m integration.harness.hosted absence \
+            --record "${{ steps.prepare.outputs.record }}" \
+            --run-id "${{ steps.prepare.outputs.run_id }}"
+
+      - name: Validate raw evidence and export allowlisted archive
+        id: export
+        if: steps.runtime.outcome == 'success' && steps.cleanup.outcome == 'success' && steps.absence.outcome == 'success'
+        working-directory: trusted
+        run: |
+          python3 -B -m integration.harness.hosted publish \
+            --record "${{ steps.prepare.outputs.record }}" \
+            --output "$RUNNER_TEMP/aegis-public"
+
+      - name: Record sanitized attempt status
+        id: status
+        if: always() && steps.prepare.outcome == 'success'
+        working-directory: trusted
+        run: |
+          python3 -B -m integration.harness.hosted status \
+            --record "${{ steps.prepare.outputs.record }}" \
+            --output "$RUNNER_TEMP/aegis-public"
+
+      - name: Upload sanitized evidence only
+        id: upload
+        if: always() && steps.prepare.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: aegis-runtime-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/aegis-public/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+      - name: Require every runtime and evidence gate
+        if: always()
+        env:
+          PREPARE: ${{ steps.prepare.outcome }}
+          RUNTIME: ${{ steps.runtime.outcome }}
+          CLEANUP: ${{ steps.cleanup.outcome }}
+          ABSENCE: ${{ steps.absence.outcome }}
+          EXPORT: ${{ steps.export.outcome }}
+          STATUS: ${{ steps.status.outcome }}
+          UPLOAD: ${{ steps.upload.outcome }}
+        run: |
+          test "$PREPARE" = success
+          test "$RUNTIME" = success
+          test "$CLEANUP" = success
+          test "$ABSENCE" = success
+          test "$EXPORT" = success
+          test "$STATUS" = success
+          test "$UPLOAD" = success
