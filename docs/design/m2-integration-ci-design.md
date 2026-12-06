@@ -225,7 +225,7 @@ record scope and results before the next; failed budget gates stop execution.
 | M2.4 | Candidate-bound Flux source/application and automatic annotation drift correction | `integration/manifests/flux/`, `scripts/integration/test-flux.sh` |
 | M2.5 | Qualified in an owned disposable cluster: Kyverno 11/11 admission and 9/9 signature cases, Flux/API regression, valid evidence and verified cleanup | `integration/harness/m25.py`, `security/policies/`, `integration/locks/receipts/m25/`, `docs/audits/m2-5-acceptance-report.md` |
 | M2.6 | Qualified in an owned disposable cluster: NET-01–NET-06 6/6, Cilium endpoint and Hubble denial attribution, Kyverno and Flux/API regression, verified cleanup | `apps/aegis-api/networkpolicy.yaml`, `integration/harness/m26.py`, `docs/audits/m2-6-acceptance-report.md` |
-| M2.7 | Evidence schema/collector/validator, expected-failure meta-tests, redaction and cleanup/resource fault controls | `integration/evidence/v1.schema.json`, `scripts/integration/evidence.py`, `scripts/tests/test_integration_evidence.py`, `integration/fixtures/faults/` |
+| M2.7 | Retained M2.2–M2.6 evidence replayed offline; copied-record faults rejected; bounded allowlisted archive verified; no new cluster | Existing `integration/contracts/` and `integration/harness/`, `integration/harness/evidence.py`, `integration/tests/test_evidence.py`, `docs/audits/m2-7-acceptance-report.md` |
 | M2.8 | Wire reviewed hosted workflow, exact-head runtime runs, bounded artifacts; retain every M1 static job | `.github/workflows/runtime-integration.yml`; update `scripts/verify-repo.sh`, `README.md`, and `docs/audits/m2-runtime-qualification.md` only after actual evidence |
 
 The evidence field contract and basic records are prerequisites from M2.1;

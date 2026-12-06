@@ -113,6 +113,11 @@ and denied clients, policy removal and reapplication, while Kyverno and Flux/API
 regressions remained green. The [M2.6 acceptance report](docs/audits/m2-6-acceptance-report.md)
 records timings, resource samples, cleanup and coverage boundaries.
 
+M2.7 [consolidates the retained local qualification evidence](docs/audits/m2-7-acceptance-report.md)
+and adds a bounded, allowlisted archive for later hosted CI publication. Copied-record
+fault tests reject corrupt, incomplete and unsafe evidence. This is offline evidence
+validation; M2.8 hosted runtime execution remains pending.
+
 ## What I actually tested
 
 Configuration is not evidence. Every row below is a real command run against
