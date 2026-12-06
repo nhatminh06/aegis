@@ -94,6 +94,12 @@ def validate_node_image_identity(node, receipt, index_facts, platform_facts):
     return platform_facts['id']
 
 
+def supports_platform_image_inspect(version):
+    match = re.fullmatch(r'(\d+)\.(\d+)\.\d+(?:[-+][A-Za-z0-9.-]+)?', version)
+    c.require(match is not None, 'Docker server version unrecognized')
+    return (int(match[1]), int(match[2])) >= (28, 1)
+
+
 class Backend:
     """Only fixed lifecycle operations; never imports normal Kubernetes configuration."""
     allow_development_memory_exception = False
@@ -347,7 +353,9 @@ class Backend:
         self.save()
 
     def image(self, image, missing_ok=False, platform=None):
-        args = ("image","inspect",*(('--platform',platform) if platform else ()),image,"--format",'{"id":{{json .Id}},"digests":{{json .RepoDigests}},"os":{{json .Os}},"arch":{{json .Architecture}}}')
+        # Docker 28.0 lacks API 1.49; the pinned-platform pull and identity/arch checks still bind the image.
+        flag = ('--platform',platform) if platform and supports_platform_image_inspect(self.data['docker_version']) else ()
+        args = ("image","inspect",*flag,image,"--format",'{"id":{{json .Id}},"digests":{{json .RepoDigests}},"os":{{json .Os}},"arch":{{json .Architecture}}}')
         raw = self.docker("image-identity",*args,allow_failure=missing_ok)
         if next(r for r in reversed(self.executor.records) if r["operation"] == "image-identity")["exit_code"]:
             c.require(missing_ok and b"No such image" in raw,"image inspection failed")

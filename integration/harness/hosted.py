@@ -80,8 +80,13 @@ def prepare(args):
               set(receipt['helm_flags']) == {'--include-crds', '--skip-tests', '--no-hooks'},
               'locked Kyverno render mismatch')
     docker = json.loads(command('/usr/bin/docker', 'info', '--format',
-                                '{"id":{{json .ID}},"cpus":{{json .NCPU}},"memory":{{json .MemTotal}},"root":{{json .DockerRootDir}},"os":{{json .OSType}},"arch":{{json .Architecture}}}'))
+                                '{"id":{{json .ID}},"cpus":{{json .NCPU}},"memory":{{json .MemTotal}},"root":{{json .DockerRootDir}},"os":{{json .OSType}},"arch":{{json .Architecture}},"version":{{json .ServerVersion}}}'))
     c.require(docker['os'] == 'linux' and docker['arch'] == 'x86_64', 'unsupported Docker daemon')
+    flags = ['--platform','linux/amd64'] if l.supports_platform_image_inspect(docker['version']) else []
+    probe = subprocess.run(['/usr/bin/docker','image','inspect',*flags,'sha256:'+'0'*64,
+                            '--format','{{.Id}}'], capture_output=True, timeout=10)
+    c.require(probe.returncode == 1 and b'No such image' in probe.stdout+probe.stderr,
+              'Docker image inspection mode incompatible')
     root = private_dir(args.root)
     run_id = uuid4().hex
     config = l.config_for(root, run_id, hashlib.sha256(docker['id'].encode()).hexdigest(), m25=True)
@@ -123,6 +128,7 @@ def prepare(args):
     print(json.dumps(dict(preflight='PASS', run_id=run_id, candidate_commit=sha,
                           candidate_tree=config['candidate_tree'], lock_sha256=config['lock_sha256'],
                           runner_image=os.environ.get('ImageVersion','unknown'),
+                          docker_version=docker['version'],
                           logical_cpus=observation['logical_cpus'],
                           available_memory_bytes=observation['available_memory_bytes'],
                           available_disk_bytes=min(observation['available_disk_bytes'],observation['docker_available_disk_bytes'])),
