@@ -3,7 +3,8 @@
 Status: original M2.0 assertion design, not a current run record. Retained local
 M2.2–M2.6 outcomes are summarized in the
 [M2.7 acceptance report](../audits/m2-7-acceptance-report.md). Hosted M2.8
-runtime remains **NOT_RUN**. [Architecture](m2-integration-ci-design.md)
+results are in the [runtime qualification report](../audits/m2-runtime-qualification.md).
+[Architecture](m2-integration-ci-design.md)
 defines the reduced topology; [evidence](m2-evidence-contract.md) defines qualification.
 
 ## Common oracle

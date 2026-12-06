@@ -116,7 +116,14 @@ records timings, resource samples, cleanup and coverage boundaries.
 M2.7 [consolidates the retained local qualification evidence](docs/audits/m2-7-acceptance-report.md)
 and adds a bounded, allowlisted archive for later hosted CI publication. Copied-record
 fault tests reject corrupt, incomplete and unsafe evidence. This is offline evidence
-validation; M2.8 hosted runtime execution remains pending.
+validation. M2.8 runs the full disposable integration scenario on a standard
+GitHub-hosted `ubuntu-24.04` runner through the reviewed, manually dispatched
+[`runtime-integration` workflow](.github/workflows/runtime-integration.yml).
+The [hosted runtime qualification report](docs/audits/m2-runtime-qualification.md)
+records fresh ADM, SIG, NET, Flux/API, evidence and cleanup results. Hosted
+qualification uses a reviewed `main` commit as both trusted harness and exact
+candidate; the in-cluster read-only Git fixture tests controlled update and
+rollback revisions derived from that candidate's manifests.
 
 ## What I actually tested
 

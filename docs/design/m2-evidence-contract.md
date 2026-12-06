@@ -3,7 +3,8 @@
 Status: original M2.0 design. Implemented local evidence uses
 `integration/contracts/`, `integration/harness/` and the
 [M2.7 acceptance report](../audits/m2-7-acceptance-report.md); the schema and
-file names below describe the original proposal. Hosted M2.8 runtime is pending.
+file names below describe the original proposal. Hosted M2.8 results are in the
+[runtime qualification report](../audits/m2-runtime-qualification.md).
 See [test IDs](m2-runtime-test-matrix.md) and [architecture](m2-integration-ci-design.md).
 
 ## Identity and required records
