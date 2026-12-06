@@ -189,10 +189,22 @@ def status(args):
         outcomes[name] = json.loads(read_private(path)).get('outcome','UNVERIFIED') if path.exists() else 'NOT_RUN'
     absence_path = directory/'independent-absence.json'
     absent = json.loads(read_private(absence_path)).get('verified_absent') if absence_path.exists() else False
+    execution_path = directory/'run.json'
+    failure = None
+    if execution_path.exists():
+        execution = json.loads(read_private(execution_path))
+        detail = execution.get('execution', {}).get('failure_detail')
+        if detail:
+            failure = {key: detail[key] for key in ('category','operation','source','exit_code')}
+            c.require(re.fullmatch(r'[A-Za-z]+', failure['category']) and
+                      re.fullmatch(r'[a-z0-9-]+', failure['operation']) and
+                      re.fullmatch(r'integration/harness/[a-z0-9_]+\.py:[0-9]+|external', failure['source']) and
+                      (failure['exit_code'] is None or type(failure['exit_code']) is int),
+                      'unsafe hosted failure diagnostic')
     write_private(output/'status.json', dict(schema_version='aegis.integration.hosted-status/v1',
                run_id=config['run_id'], candidate_commit=config['candidate_commit'],
                candidate_tree=config['candidate_tree'], harness_revision=config['harness_revision'],
-               outcomes=outcomes, independent_absence=absent))
+               outcomes=outcomes, independent_absence=absent, failure=failure))
 
 
 if __name__ == '__main__':
