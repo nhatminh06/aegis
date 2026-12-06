@@ -1,8 +1,10 @@
 # M2 planned runtime test matrix
 
-Status: all runtime cases **NOT_RUN**. This is an assertion design, not retained
-experimental evidence. [Architecture](m2-integration-ci-design.md) defines the
-reduced topology; [evidence](m2-evidence-contract.md) defines qualification.
+Status: original M2.0 assertion design, not a current run record. Retained local
+M2.2–M2.6 outcomes are summarized in the
+[M2.7 acceptance report](../audits/m2-7-acceptance-report.md). Hosted M2.8
+runtime remains **NOT_RUN**. [Architecture](m2-integration-ci-design.md)
+defines the reduced topology; [evidence](m2-evidence-contract.md) defines qualification.
 
 ## Common oracle
 

@@ -1,9 +1,10 @@
 # M2 evidence contract v1
 
-Status: proposed format and validation rules, not implemented. Runtime:
-**NOT_RUN**. The future schema file is `integration/evidence/v1.schema.json`;
-M2.0 creates only this document. See [test IDs](m2-runtime-test-matrix.md) and
-[architecture](m2-integration-ci-design.md).
+Status: original M2.0 design. Implemented local evidence uses
+`integration/contracts/`, `integration/harness/` and the
+[M2.7 acceptance report](../audits/m2-7-acceptance-report.md); the schema and
+file names below describe the original proposal. Hosted M2.8 runtime is pending.
+See [test IDs](m2-runtime-test-matrix.md) and [architecture](m2-integration-ci-design.md).
 
 ## Identity and required records
 
