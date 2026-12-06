@@ -85,6 +85,11 @@ This initial model tests head behavior, not compatibility of a synthetic PR
 merge; that distinction must appear in evidence. Unpushed/dirty local candidates
 are BLOCKED for this source mode, never quietly substituted with main.
 
+M2.8's implemented initial mode is narrower: manual dispatch from reviewed
+`main` with H=C and separate clean checkouts. Flux tests an isolated read-only
+Git fixture derived from C's manifests, with generated revisions for update and
+rollback. See the [hosted qualification report](../audits/m2-runtime-qualification.md).
+
 The future `integration/manifests/flux/` fixture declares a GitRepository at
 the public head-repository HTTPS URL, without secretRef, with `ref.commit: C`.
 There is no branch-following fallback. Confirm the commit is fetchable; a
@@ -214,8 +219,8 @@ explicit owned-resource recovery after hard failure. See the
 
 ## Implementation sequence and proposed files
 
-All paths below are **future**, not created in M2.0. Milestone completion must
-record scope and results before the next; failed budget gates stop execution.
+This table began as the M2.0 plan. M2.5–M2.8 rows now point to the implemented
+profiles and acceptance reports; failed budget gates still stop execution.
 
 | Milestone | Work and exit criteria | Proposed files introduced/modified |
 |---|---|---|
@@ -226,7 +231,7 @@ record scope and results before the next; failed budget gates stop execution.
 | M2.5 | Qualified in an owned disposable cluster: Kyverno 11/11 admission and 9/9 signature cases, Flux/API regression, valid evidence and verified cleanup | `integration/harness/m25.py`, `security/policies/`, `integration/locks/receipts/m25/`, `docs/audits/m2-5-acceptance-report.md` |
 | M2.6 | Qualified in an owned disposable cluster: NET-01–NET-06 6/6, Cilium endpoint and Hubble denial attribution, Kyverno and Flux/API regression, verified cleanup | `apps/aegis-api/networkpolicy.yaml`, `integration/harness/m26.py`, `docs/audits/m2-6-acceptance-report.md` |
 | M2.7 | Retained M2.2–M2.6 evidence replayed offline; copied-record faults rejected; bounded allowlisted archive verified; no new cluster | Existing `integration/contracts/` and `integration/harness/`, `integration/harness/evidence.py`, `integration/tests/test_evidence.py`, `docs/audits/m2-7-acceptance-report.md` |
-| M2.8 | Wire reviewed hosted workflow, exact-head runtime runs, bounded artifacts; retain every M1 static job | `.github/workflows/runtime-integration.yml`; update `scripts/verify-repo.sh`, `README.md`, and `docs/audits/m2-runtime-qualification.md` only after actual evidence |
+| M2.8 | Reviewed `workflow_dispatch` on standard `ubuntu-24.04`; exact reviewed-main candidate, integrated ADM/SIG/NET/Flux/API runs, bounded sanitized artifacts and independent cleanup; all nine M1 static jobs retained | `.github/workflows/runtime-integration.yml`, existing harness/evidence integration, `README.md`, `docs/audits/m2-runtime-qualification.md` |
 
 The evidence field contract and basic records are prerequisites from M2.1;
 M2.7 hardens them, rather than postponing all evidence until after experiments.

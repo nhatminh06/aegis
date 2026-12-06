@@ -128,7 +128,7 @@ PASS. Prefer no pull-cache reuse initially so cold-start cost is visible.
 
 | Gate | Proposed hard limit / reaction |
 |---|---|
-| Preflight | >=4 vCPU, >=10 GiB available RAM, >=12 GiB free disk on relevant filesystem; else BLOCKED before creation |
+| Preflight | >=4 available CPUs, >=2 GiB measured physical `MemAvailable` for the monitored M2.5/M2.6/M2.8 profile, >=12 GiB free disk on relevant filesystem; else BLOCKED before creation |
 | Workload footprint | >8 GiB incremental memory for 30s, available RAM <2 GiB for 30s, OOM kill or node pressure => FAIL resource gate and cleanup |
 | Disk | Incremental >9 GiB or free space <3 GiB => stop allocation/pulls, diagnostics bounded, cleanup |
 | Startup | 12 min total; node <=5 min, Cilium <=5 min, later controllers within remaining bounded deadline; independent phase maxima are not all additive allowances |
@@ -158,5 +158,6 @@ figures or infer capacity from Kubernetes requests.
 At one 20 MiB artifact/day retained seven days, projected steady-state use is
 140 MiB; reruns/lanes and existing artifacts add to that. This is a quota
 planning example, not inspection of account usage. No paid service is selected.
-M2.1 must inventory actual dependency sizes; M2.2/3 must measure cold startup
-on an authorized disposable host before M2.8 can qualify hosted feasibility.
+M2.8 measured the completed hosted scenario on standard `ubuntu-24.04`; see the
+[runtime qualification report](../audits/m2-runtime-qualification.md) for two
+actual runner resource observations and the retained 35-minute ceiling.
