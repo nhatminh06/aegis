@@ -1,12 +1,47 @@
 # Architecture
 
-Current state of Aegis's two environments. Most of this document
-describes `dev-kind`, the disposable engineering environment where every
-control here was built and tested; `home-k3s`, the newer persistent
-environment, is covered in its own section below rather than duplicated
-throughout. `architecture.png` (embedded in the top-level README) is now
-the historical overview (see the M1 scope qualifications); this file is the detailed text/ASCII
-companion — keep both updated together as the platform changes.
+Current architecture of the application supply chain, two separately operated
+platform environments, and the reduced GitHub-hosted integration profile.
+The Mermaid source below is the maintained diagram. The older
+[`architecture.png`](architecture.png) is retained as historical design evidence;
+its Flux version and recovery labels are superseded here.
+
+```mermaid
+flowchart TB
+  subgraph supply[Application supply chain]
+    source[aegis-api tagged source] --> checks[Go tests and vet]
+    checks --> build[amd64 and arm64 images]
+    build --> staging[GHCR staging digest]
+    staging --> scan[Trivy scans and Syft SBOMs]
+    scan --> sign[Cosign keyless sign and verify]
+    sign --> ghcr[GHCR semver tag on same digest]
+  end
+  subgraph platform[Existing platform environments - separate control planes]
+    desired[aegis Git desired state] --> dev[dev-kind: Flux, Cilium Gateway, Kyverno, SOPS-age]
+    desired --> home[home-k3s: Flux, Cilium, nginx, Kyverno, SOPS-age]
+    ghcr --> dev
+    ghcr --> home
+    dev --> devservices[Ephemeral identity, observability, API; image automation]
+    home --> homeservices[Persistent identity, PostgreSQL, observability, API; backups]
+  end
+  subgraph hosted[Hosted integration profile - one disposable kind cluster]
+    reviewed[Reviewed main SHA: harness H = candidate C] --> runner[Standard GitHub Ubuntu runner]
+    runner --> locked[Locked kind, Cilium, Flux, Kyverno and Aegis API]
+    locked --> fixture[Read-only in-cluster Git fixture from C manifests]
+    fixture --> cases[ADM 11 + SIG 9 + NET 6; Flux update, drift, rollback]
+    cases --> proof[Resource monitor, receipt validation, sanitized evidence]
+    proof --> cleanup[Owned teardown and independent absence]
+  end
+```
+
+The hosted profile does not deploy Authentik, persistent databases, ingress
+TLS, monitoring stacks or the complete home-k3s root. Its fixture generates
+test revisions distinct from public commit C. Platform runtime observations,
+historical recovery experiments and hosted qualification are separate scopes.
+
+Most of the detailed text below describes `dev-kind`; `home-k3s` has its own
+section. The hosted profile is specified in the
+[M2.8 report](../audits/m2-runtime-qualification.md).
 
 ## Runtime
 
@@ -35,8 +70,8 @@ companion — keep both updated together as the platform changes.
      |            +----------------+-----+------+----------------+
      |            v                v            v                v
      |         apps          observability   kyverno          identity
-     |       (podinfo)      (Prometheus,    + kyverno-      (Authentik +
-     |                       Grafana)        policies        Postgres)
+     |   (aegis-api,       (Prometheus,    + kyverno-      (Authentik +
+     |      podinfo)         Grafana)        policies        Postgres)
      |                                          |                |
      v                                          |                v
   Kubernetes API  <---- admission control ------+          Grafana OIDC

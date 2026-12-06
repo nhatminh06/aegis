@@ -1,119 +1,24 @@
-# Demo: a 5–10 minute walkthrough
+# Aegis: five-to-ten-minute evidence demo
 
-A 5–10 minute walkthrough of home-k3s. Sections 1–4, 7, and 8 are
-read-only inspection. Section 5 contacts admission via server-side dry run;
-section 6 creates and deletes a temporary Pod and is not read-only. Run
-those optional sections only with explicit operator authorization. Do not
-run backup-status or live checks during a repository-only audit. For the deeper destructive-recovery
-proofs (PVC/PV destruction, host reboot, K3s rollback), read the linked
-runbooks instead of re-running them live — those are one-way experiments,
-not demo material.
+This walkthrough uses public GitHub pages, the repository and retained sanitized evidence. It needs **no Kubernetes access, credentials or new cluster**. Open the [current architecture diagram](architecture/README.md), [hosted qualification report](audits/m2-runtime-qualification.md), [run 1](https://github.com/nhatminh06/aegis/actions/runs/47626798378) and [run 2](https://github.com/nhatminh06/aegis/actions/runs/47627770945) in separate tabs.
 
-Assumes `KUBECONFIG` points at `home-k3s` and you're on the same network
-(or over the Tailscale path this project uses).
+| Time | Show | Explain and verify |
+| --- | --- | --- |
+| 0–1 min | [README overview](../README.md) and [architecture](architecture/README.md) | Aegis tests GitOps and security controls across disposable `dev-kind`, persistent `home-k3s`, and a smaller hosted integration cluster. These are separate scopes. |
+| 1–2 min | Both successful hosted workflow pages | The reviewed workflow used exact candidate and harness commit `2073543a05cd7cfa13783586f624837bf463feac`. Both jobs completed; the second is a fresh run on the same executable inputs. |
+| 2–4 min | [Qualification table](audits/m2-runtime-qualification.md) | Point to ADM 11/11, SIG 9/9 and NET 6/6 in **each** run. ADM/SIG cover signed, unsigned and wrong-signer images plus privileged and tag policies. A named policy and reason were required; generic API or network failure was never a denial. |
+| 4–5 min | [Network controls](audits/m2-runtime-qualification.md) and [M2.6 report](audits/m2-6-acceptance-report.md) | Show authorized traffic, denied label/namespace combinations, Cilium endpoint realization and fresh Hubble `POLICY_DENIED` tuples. Policy removal restored connectivity; reapplication restored isolation. |
+| 5–6 min | [Flux/API result](audits/m2-runtime-qualification.md) | Three generated Git revisions drove deployment, port update and rollback. Annotation drift corrected automatically in 8.7s and 9.9s. Rollback recovery took 64.3s and 82.9s. The revisions belong to an isolated read-only in-cluster fixture derived from the candidate, not public Git history. |
+| 6–7 min | [Evidence and cleanup](audits/m2-runtime-qualification.md) | 4,593 and 4,663 receipts were validated. Both jobs exported allowlisted archives, uploaded them, then the archives were downloaded, safely extracted and independently revalidated. Owned nodes, networks, volumes, API listeners and scratch were absent after cleanup. |
+| 7–8 min | [Signed-but-bad release](runbooks/aegis-api-bad-release.md) and [identity recovery](runbooks/home-k3s-authentik.md) | Signing confirms provenance, not performance. Git rebuilds desired infrastructure, not lost database rows; the historical identity recovery needed an encrypted backup. These are separate earlier lab experiments. |
+| 8–10 min | [Decisions](decisions/) and [limits](../README.md#limitations) | Discuss why home-k3s uses nginx after a Cilium Gateway datapath failure, why image promotion is manual there, and why two hosted runs are observations rather than production benchmarks. |
 
-## 1. Flux health
+## Recheck the durable public evidence
 
-```
-export KUBECONFIG=~/.kube/home-k3s.yaml
-flux get kustomizations
-```
+The repository retains the exact [initial](evidence/m2-8/initial-sanitized.tar.gz) and [reproducibility](evidence/m2-8/reproducibility-sanitized.tar.gz) sanitized archives after independent review. Their SHA-256 hashes are `e0a07c33792bfe46d1496e234dab75287bdfd9606be30b1acb3ca7d64715ae52` and `ef2c0c9509bcd41ec27b8870e2d4243fe1898148ea0468f27e1dd764c149784e`. The original GitHub Actions artifacts have seven-day retention and may expire. Private raw hosted records were validated inside the jobs but were not durably retained.
 
-Expect all 9 Kustomizations `Ready=True`, all at the same Git revision —
-proof that every layer (Authentik, cert-manager, ingress, Kyverno,
-observability, stateful-lab, aegis-api) is reconciled from the same
-commit.
+An operator can run the repository's existing `integration.harness.evidence.verify_archive` against a downloaded archive; its extractor rejects unsafe paths, unexpected members and checksum mismatches. The [M2.8 report](audits/m2-runtime-qualification.md) records the corresponding GitHub artifact ZIP IDs, digests and measured results.
 
-## 2. HTTPS aegis-api
+## Optional fresh reproducibility run
 
-```
-curl -sk -H "Host: api.aegis.home.arpa" https://<node-ip>:30443/healthz
-curl -sk -H "Host: api.aegis.home.arpa" https://<node-ip>:30443/api/v1/info
-```
-
-Expect `200` and a small JSON body. Add `--cacert
-~/.config/aegis/pki/ca.crt` (drop `-k`) to show the connection is
-genuinely trust-verified against the development CA, not just
-`-k`-ignored.
-
-## 3. Grafana
-
-Open `https://grafana.aegis.home.arpa:30443` in a browser (import the
-development CA first, or accept the browser warning). Show the
-dashboards under kube-prometheus-stack — node/pod resource usage and, if
-still present, the `aegis-api` SLO panels from the reliability-lab
-experiment.
-
-## 4. Authentik login
-
-From Grafana's login page, click "Sign in with Authentik" and complete
-the OIDC flow. This demonstrates the identity stack live — Authentik
-issuing a token, Grafana accepting it — without touching credentials in
-the terminal.
-
-## 5. Signed image admission
-
-```
-kubectl apply --dry-run=server -f - <<'EOF'
-apiVersion: v1
-kind: Pod
-metadata:
-  name: demo-signed-check
-  namespace: aegis-api
-  labels:
-    app: aegis-api
-spec:
-  containers:
-    - name: aegis-api
-      image: ghcr.io/nhatminh06/aegis-api:v0.1.5@sha256:71404813fa3521ebbb1ff25ae2e8ab67613ab40f6939612c9af775db3c044e77
-EOF
-```
-
-Expect `pod/demo-signed-check created (server dry run)` — the real,
-currently-running signed digest is admitted. To show a denial instead,
-substitute any digest under the same image path that was never signed —
-Kyverno's error names the exact Sigstore verification failure.
-
-## 6. Optional mutating NetworkPolicy attacker test
-
-```
-kubectl -n aegis-api run demo-attacker -i --rm --restart=Never \
-  --image=busybox:1.36 --command --timeout=10s -- \
-  sh -c 'nc -zv -w3 authentik-postgresql.authentik.svc.cluster.local 5432; echo EXIT:$?'
-```
-
-Expect a connection timeout and `EXIT:1` — an unrelated workload cannot
-reach Authentik's database, enforced by NetworkPolicy, not assumed from
-the YAML.
-
-## 7. Backup status
-
-```
-./scripts/backup-status.sh
-```
-
-Expect `stateful-lab: HEALTHY` and `authentik: HEALTHY`, each reporting
-its own last-backup and last-restore-verification age independently —
-one family's health never hides the other's.
-
-## 8. Recovery evidence
-
-Point to, rather than re-run:
-
-- [`docs/runbooks/home-k3s-authentik.md`](runbooks/home-k3s-authentik.md#destructive-identity-recovery)
-  — destructive PostgreSQL restore with the same identity UUID returned
-- [`docs/decisions/0014-home-k3s-gateway-blocked-by-cilium-ingress-identity-bug.md`](decisions/0014-home-k3s-gateway-blocked-by-cilium-ingress-identity-bug.md)
-  — the Cilium Gateway datapath investigation, with live `cilium-dbg`
-  capture evidence
-- [`docs/runbooks/aegis-api-bad-release.md`](runbooks/aegis-api-bad-release.md)
-  — the signed-but-bad release incident timeline
-
-## Notes for whoever is watching
-
-- Section 6 creates/deletes a temporary workload; section 5 contacts the
-  live admission path. Neither is part of a read-only repository review.
-- Recovery and identity observations below refer to historical qualification;
-  the 2026-09-28 secret/CA reset requires fresh authorized home-k3s validation.
-- If asked "what happens if you actually destroy the database" — that's
-  the [identity recovery story](../README.md#the-identity-recovery-story)
-  in the README, proven once, deliberately not repeated live in a demo.
+A new hosted runtime run is a new experiment. Only an authorized repository operator should manually dispatch [runtime-integration.yml](../.github/workflows/runtime-integration.yml) from reviewed `main`, supplying that exact full commit SHA as `candidate_sha`. The workflow requires a standard GitHub-hosted `ubuntu-24.04` runner with at least four available CPUs, 2 GiB measured available physical memory and 12 GiB free disk. It has a 35-minute ceiling, continuous resource monitoring, ownership-checked cleanup and sanitized-only upload. Do not use an operational cluster or personal credentials for this demo.

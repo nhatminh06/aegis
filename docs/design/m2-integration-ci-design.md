@@ -1,9 +1,11 @@
 # M2 runtime integration CI design
 
-Status: design only, 2026-12-01. Runtime qualification: **NOT_RUN**.
+Status: original design snapshot dated 2026-12-01; its then-current runtime
+status was **NOT_RUN**. The implemented M2.8 hosted profile subsequently
+qualified twice; see the [acceptance report](../audits/m2-runtime-qualification.md).
 Baseline main `78ef7e032d9dd218cddf226bb9ce52919969b231`, tree
 `71560ec2fbea1ca89433bb6b4d17d426e4c1127f`. No runtime implementation is
-included. See the [test matrix](m2-runtime-test-matrix.md), [budget](m2-resource-budget.md), and
+included in that baseline. See the [test matrix](m2-runtime-test-matrix.md), [budget](m2-resource-budget.md), and
 [evidence contract](m2-evidence-contract.md).
 
 ## Decision and boundaries
