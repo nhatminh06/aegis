@@ -25,6 +25,8 @@ SUMMARY_FIELDS = {'schema_version', 'qualification', 'outcome', 'run_id',
                   'connectivity_restoration_ms', 'isolation_restoration_ms',
                   'sampled_memory_peak_bytes', 'sampled_disk_peak_bytes',
                   'command_receipt_count', 'cleanup_verified', 'independent_absence'}
+RUNNER_FIELDS = {'image_version', 'kernel', 'docker_version', 'logical_cpus',
+                 'available_memory_bytes', 'available_disk_bytes'}
 
 
 def encoded(value):
@@ -137,8 +139,8 @@ def summary(directory):
     samples = run['execution']['samples']
     c.require(samples and all(type(s['incremental_memory_bytes']) is int and
               type(s['incremental_disk_bytes']) is int for s in samples), 'resource samples missing')
-    return dict(schema_version='aegis.integration.public-summary/v1',
-                qualification='historical-local-M2.6', outcome='PASS',
+    result = dict(schema_version='aegis.integration.public-summary/v1',
+                qualification='hosted-runtime-observation' if config.get('hosted_runtime') else 'historical-local-M2.6', outcome='PASS',
                 run_id=config['run_id'], candidate_commit=config['candidate_commit'],
                 candidate_tree=config['candidate_tree'], harness_revision=config['harness_revision'],
                 candidate_sha256=run['execution']['candidate']['candidate_sha256'],
@@ -155,6 +157,23 @@ def summary(directory):
                 sampled_disk_peak_bytes=max(s['incremental_disk_bytes'] for s in samples),
                 command_receipt_count=len(run['execution']['commands']), cleanup_verified=True,
                 independent_absence=True)
+    if config.get('hosted_runtime'):
+        resource = run['resource_observations'][0]
+        c.require(re.fullmatch(r'ubuntu-24\.04 ImageVersion=[A-Za-z0-9._-]{1,60}',
+                               run['environment']['runner_image']) and
+                  re.fullmatch(r'[A-Za-z0-9._+-]{1,100}', run['environment']['kernel']) and
+                  re.fullmatch(r'[A-Za-z0-9._+-]{1,80}', run['environment']['docker_version']),
+                  'hosted runner image metadata missing')
+        result['runner'] = dict(image_version=run['environment']['runner_image'],
+                                kernel=run['environment']['kernel'],
+                                docker_version=run['environment']['docker_version'],
+                                logical_cpus=resource['logical_cpus'],
+                                available_memory_bytes=resource['available_memory_bytes'],
+                                available_disk_bytes=resource['available_disk_bytes'])
+        c.require(run['attempt'] == config['hosted_attempt'], 'hosted attempt identity mismatch')
+        result['github_run_id'] = config['hosted_run_id']
+        result['github_attempt'] = config['hosted_attempt']
+    return result
 
 
 def export(directory, archive):
@@ -196,9 +215,10 @@ def verify_archive(archive, destination=None):
                                    for name in ('summary.json', 'commands.json')]),
               'public artifact checksum/length mismatch')
     result = json.loads(files['summary.json'])
-    c.require(set(result) == SUMMARY_FIELDS and
+    hosted = result.get('qualification') == 'hosted-runtime-observation'
+    c.require(set(result) == SUMMARY_FIELDS | ({'runner','github_run_id','github_attempt'} if hosted else set()) and
               result['schema_version'] == 'aegis.integration.public-summary/v1' and
-              result['qualification'] == 'historical-local-M2.6' and result['outcome'] == 'PASS' and
+              result['qualification'] in {'historical-local-M2.6', 'hosted-runtime-observation'} and result['outcome'] == 'PASS' and
               re.fullmatch(r'[0-9a-f]{32}', result['run_id']) and
               re.fullmatch(c.SHA, result['candidate_commit']) and
               re.fullmatch(c.SHA, result['candidate_tree']) and
@@ -214,6 +234,17 @@ def verify_archive(archive, destination=None):
                    'sampled_memory_peak_bytes', 'sampled_disk_peak_bytes', 'command_receipt_count')) and
               result['cleanup_verified'] is True and result['independent_absence'] is True,
               'public summary invalid')
+    if hosted:
+        runner = result['runner']
+        c.require(re.fullmatch(r'[0-9]+', result['github_run_id']) and
+                  type(result['github_attempt']) is int and result['github_attempt'] >= 1 and
+                  set(runner) == RUNNER_FIELDS and
+                  re.fullmatch(r'ubuntu-24\.04 ImageVersion=[A-Za-z0-9._-]{1,60}', runner['image_version']) and
+                  re.fullmatch(r'[A-Za-z0-9._+-]{1,100}', runner['kernel']) and
+                  re.fullmatch(r'[A-Za-z0-9._+-]{1,80}', runner['docker_version']) and
+                  all(type(runner[k]) is int and runner[k] > 0 for k in
+                      ('logical_cpus','available_memory_bytes','available_disk_bytes')),
+                  'hosted runner metadata invalid')
     commands = json.loads(files['commands.json'])
     c.require(len(commands) == result['command_receipt_count'] and all(
               set(row) == set(COMMAND_FIELDS) and re.fullmatch(r'[a-z0-9-]+', row['operation']) and

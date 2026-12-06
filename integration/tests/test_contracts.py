@@ -97,6 +97,19 @@ class ContractsTest(unittest.TestCase):
     def test_valid_config(self):
         c.validate_config(self.cfg, self.root)
 
+    def test_hosted_requires_reviewed_main_candidate_and_network_profile(self):
+        self.cfg['hosted_runtime'] = 'reviewed-main-v1'
+        self.reject_config()
+        self.cfg['m25_resource_contract'] = 'monitored-memory-v1'
+        self.cfg['m26_network_profile'] = 'cilium-ingress-v1'
+        self.cfg['resources']['min_memory_bytes'] = 2 * 1024**3
+        self.reject_config()
+        self.cfg['harness_revision'] = self.cfg['candidate_commit']
+        self.reject_config()
+        self.cfg['hosted_run_id'] = '123456'
+        self.cfg['hosted_attempt'] = 2
+        c.validate_config(self.cfg, self.root)
+
     def test_missing_and_unknown_fields(self):
         for key in tuple(self.cfg):
             cfg = deepcopy(self.cfg)

@@ -187,6 +187,13 @@ def validate_config(config, approved_root):
     if config.get("m26_network_profile"):
         require(config.get("m25_resource_contract") == "monitored-memory-v1",
                 "M2.6 monitored resource contract required")
+    if config.get("hosted_runtime"):
+        require(config.get("m26_network_profile") == "cilium-ingress-v1" and
+                config["candidate_commit"] == config["harness_revision"] and
+                type(config.get("hosted_run_id")) is str and
+                re.fullmatch(r"[0-9]+", config["hosted_run_id"]) and
+                type(config.get("hosted_attempt")) is int and config["hosted_attempt"] >= 1,
+                "hosted reviewed-main source contract required")
     if config.get("m25_resource_contract"):
         require(budgets["min_memory_bytes"] == 2 * 1024**3, "M2.5 startup memory floor mismatch")
     else:
