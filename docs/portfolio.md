@@ -1,230 +1,87 @@
-# Portfolio materials
+# Aegis portfolio and interview guide
 
-Supporting copy for résumés, interviews, and a portfolio site. Historical
-measurements here are traced to recorded experiments documented elsewhere in this
-repository — see the linked evidence, not this file, as the source of
-truth.
+## 60-second introduction
 
-## 60-second pitch
-
-Aegis is a self-hosted GitOps Kubernetes platform I built to answer one
-question: not "can I deploy this stack," but "what actually happens when
-each layer fails." It runs two environments — a disposable local cluster
-for experimentation and a persistent home server for host-lifecycle
-proof — with one owned Go application carrying a full signed-release
-pipeline: Trivy scan, SBOM, Cosign keyless signature, Kyverno admission.
-
-The strongest proof isn't that the controls exist — it's that I broke
-them on purpose and watched what happened. A signed, fully-admitted
-release with a real latency regression got auto-deployed and was caught
-only by Prometheus, not by any security control, in about two minutes. I
-destroyed a PostgreSQL volume backing a Kubernetes-native identity
-provider and proved Git alone couldn't rebuild the missing user — only an
-encrypted, verified backup could, and the restored identity kept its
-original UUID and could still log in. And when I tried to reuse
-identical Kubernetes networking architecture across environments, real
-packet-level evidence disagreed with the plan, so I changed the
-architecture instead of forcing it to match.
-
-## 5-minute technical explanation
-
-**1. Goal.** Prove Kubernetes controls under real failure, not just
-configure them. Everything in the repo maps to a specific proven claim.
-
-**2. dev-kind.** Disposable `kind` cluster, Cilium CNI + Gateway API,
-Flux with full image automation — a new signed aegis-api release is
-discovered, selected, and committed to Git automatically, with Kyverno's
-signature check as an independent gate `ImagePolicy` cannot bypass. This
-is where the security and reliability labs live: leaked-credential
-detection, unsigned/wrong-signer image denial, lateral-movement
-blocking, and the signed-but-bad-release SLO experiment.
-
-**3. home-k3s.** Persistent K3s on a real Linux host. No image
-automation — release promotion is a deliberate human Git commit, by
-design, to keep the persistent environment's blast radius small. This is
-where every destructive-recovery experiment lives: Pod loss, host
-reboot, PVC/PV destruction and restore, full replacement-host
-reconstruction, and a real K3s version rollback.
-
-**4. Supply chain.** Three independent layers, proven separately:
-`ImagePolicy` selects a version, Kyverno decides if it's *trusted*
-(signature identity, not just presence), Prometheus decides if a trusted
-release actually *works*. No layer defers trust to the one before it —
-proven by feeding `ImagePolicy` a real unsigned digest and watching
-Kyverno deny it anyway.
-
-**5. Security boundaries.** SOPS+age for Git-managed Secret values;
-runtime trust roots are provisioned separately. Selected ingress policies, Cilium +
-NetworkPolicy for lateral movement (proven with a real before/after
-Hubble capture), cert-manager TLS from a shared development CA, Authentik
-OIDC for identity in both environments.
-
-**6. Failure and recovery.** The strongest section. A signed release with
-a real bug, caught by SLOs, not admission control. A destroyed database
-identity, recovered from an encrypted off-host backup with the exact
-same UUID. A Kubernetes networking assumption that turned out to be
-wrong on real hardware, disproven with packet captures, and the
-architecture changed as a result.
-
-**7. Lesson.** Configuration is a claim. A test against real failure is
-evidence. Aegis is built around making every claim it makes falsifiable
-and, where possible, already falsified and fixed once.
+Aegis is a security-focused Kubernetes GitOps platform with two separate environments and a reduced GitHub-hosted qualification cluster. I built a signed Go application pipeline and used Flux, Kyverno and Cilium to test real admission, network and reconciliation behavior. Two independent hosted runs passed 11 admission, 9 signature and 6 network cases each, with validated command receipts and verified cleanup. Earlier home-k3s experiments showed where GitOps stops: it can rebuild desired infrastructure, but an encrypted backup is needed to recover deleted database identity. [Architecture](architecture/README.md) · [hosted evidence](audits/m2-runtime-qualification.md)
 
 ## Interview stories
 
-### A. The Cilium Gateway datapath failure
+### A. Secure software supply chain
 
-- **Situation**: home-k3s was meant to reuse dev-kind's Cilium Gateway
-  API for ingress — same CNI, same version.
-- **Problem**: every request through the Gateway returned 503. No
-  NetworkPolicy, firewall rule, or config change fixed it.
-- **Action**: captured live packet traces with `cilium-dbg monitor
-  --type trace`, found connections tagged with Cilium's
-  `reserved:ingress` identity got a SYN-ACK back but never completed the
-  handshake. Built a control experiment (a plain nginx proxy, pod-to-pod
-  then via NodePort) to isolate whether this was Gateway-specific or a
-  general host networking problem.
-- **Evidence**: the control path succeeded 20/20 on every request, both
-  legs, full clean handshakes every time; the Gateway path failed 100%
-  of requests with the identical symptom reproduced on two Cilium
-  versions.
-- **Lesson**: don't force an architecture to match a plan when live
-  evidence disagrees — home-k3s now runs nginx by design, documented as
-  an ADR, not silently patched around.
+- **Problem:** A selected image may be unsigned, signed by an unauthorized workflow, vulnerable, or simply defective; one control cannot answer all four questions.
+- **Approach:** A tagged `aegis-api` release runs Go tests and `go vet`, pushes an amd64/arm64 staging digest, scans both platform digests with Trivy, produces Syft SBOMs, signs the index digest with Cosign keyless identity, verifies that signer, and promotes the same digest. Flux selects desired state; Kyverno enforces signature identity for the selected workload.
+- **Measured result:** Hosted ADM 11/11 and SIG 9/9 passed twice. Historical lab tests distinguished unsigned from wrong-signer denials. A separately signed but slow release passed provenance gates and was caught by Prometheus after about 1m59s of generated traffic.
+- **Trade-off:** Keep selection, vulnerability scanning, provenance and behavior monitoring as separate decisions. The policy intentionally covers selected images and namespaces.
+- **Limit:** A signature does not prove application correctness or future-image safety. The historical latency incident is one lab observation, not MTTR.
+- **Likely follow-ups:** What identity does Kyverno trust? Why scan both platform images? What would catch a signed performance bug?
 
-### B. The ignored Helm value that defeated a NetworkPolicy
+### B. GitOps reliability
 
-- **Situation**: wrote a restrictive NetworkPolicy to block lateral
-  movement to Authentik's PostgreSQL.
-- **Problem**: the policy existed, was applied, and still didn't block
-  traffic in testing.
-- **Action**: traced it to the bundled Bitnami PostgreSQL subchart
-  shipping its own permissive NetworkPolicy (open from `<any>` source) —
-  NetworkPolicies are additive, so the permissive one silently canceled
-  the restrictive one.
-- **Evidence**: Hubble showed `INGRESS ALLOWED` before disabling the
-  subchart's own policy (`postgresql.primary.networkPolicy.enabled:
-  false`), `INGRESS DENIED / DROPPED` after.
-- **Lesson**: a chart's default values are part of your security
-  posture whether you read them or not — verify the actual applied
-  policy, not just the one you wrote.
+- **Problem:** Applying manifests once does not prove that the system follows Git after drift, update or rollback.
+- **Approach:** A reviewed harness created an isolated read-only Git fixture from the candidate manifests. Flux fetched exact generated revisions, deployed the API, changed its port through Git, corrected an out-of-band annotation change and recovered after a Git rollback.
+- **Measured result:** Both hosted runs passed the Flux/API regression. Drift corrected in 8.7s and 9.9s; rollback recovery took 64.3s and 82.9s, including readiness and connectivity checks.
+- **Trade-off:** The isolated fixture permits controlled revisions without write access to the public repository or personal credentials. home-k3s promotion remains a deliberate human Git commit.
+- **Limit:** Fixture commits are not the public candidate SHA, and two timings are not a production recovery guarantee. Flux cannot restore deleted database rows.
+- **Likely follow-ups:** How did you bind applied revision to the test? What happens if Flux is healthy but the application is slow?
 
-### C. The signed-but-bad release
+### C. Network isolation
 
-- **Situation**: Flux selects compatible release versions and writes their
-  digests to Git; Kyverno independently verifies matching images at admission.
-- **Problem**: proving that "signed and admitted" doesn't mean
-  "correct."
-- **Action**: shipped a real algorithmic regression (recursive instead
-  of iterative Fibonacci) through the complete pipeline — tests, Trivy,
-  SBOM, Cosign, Kyverno — deliberately, then watched what actually
-  caught it.
-- **Evidence**: p95 latency went from a 4.75ms baseline to 237ms against
-  a 100ms objective, detected in about two minutes by Prometheus alone
-  — Kubernetes, Kyverno, and Hubble all reported the workload healthy
-  throughout. These are documented histogram estimates, with work input
-  10 for baseline and 34 for regression, not a same-input 50× benchmark.
-  Traffic start → firing was ~1m59s; firing → rollback commit ~3m08s;
-  documented push → replacement pod Ready ~22s with forced Flux reconcile;
-  Ready → alert inactive ~3m45s; firing → inactive ~7m15s; traffic start →
-  inactive ~9m14s. This one incident does not establish generalized MTTR,
-  a production SLA, or guaranteed recovery; raw query/event output was not
-  found in M1. Readiness alone does not prove latency recovery.
-- **Lesson**: security admission and application correctness are
-  different failure domains that need different detection mechanisms —
-  neither substitutes for the other.
+- **Problem:** A failed connection alone could be DNS, routing, refusal or policy; it cannot prove isolation.
+- **Approach:** Use selected namespace and pod labels, an authorized client, denied label/namespace combinations, Cilium endpoint realization and fresh Hubble `POLICY_DENIED` tuples. Remove and reapply the policy to test both directions.
+- **Measured result:** NET 6/6 passed in both hosted runs. Connectivity returned after removal in 8.6s and 9.6s; isolation returned after reapplication in 49.3s and 49.2s. The historical home-k3s lab also showed lateral traffic to Authentik PostgreSQL change from allowed to denied.
+- **Trade-off:** A narrow ingress policy with positive and negative controls gives a defensible claim about that traffic path.
+- **Limit:** The hosted policy does not prove egress isolation, every namespace or port, or the complete home-k3s deployment.
+- **Likely follow-ups:** Why are NetworkPolicies additive? Which Hubble fields attribute a denied flow to this policy?
 
-### D. Authentik destructive identity recovery
+### D. Reproducible hosted qualification
 
-- **Situation**: needed to prove Git-based GitOps recovery and
-  database-backed identity recovery are genuinely different things, not
-  just claim it.
-- **Problem**: designing a test where Git reconstruction *could* look
-  like it recovered identity, if not carefully separated.
-- **Action**: created a test user directly through Authentik's API,
-  deliberately never declared in any Git-managed blueprint, then
-  destroyed the PVC/PV backing its PostgreSQL and confirmed — before
-  touching any backup — that the user was genuinely absent after Flux
-  and Django's own migrations rebuilt everything else.
-- **Evidence**: restored from an encrypted off-host backup, the same
-  UUID returned, a real interactive OAuth login succeeded, and it
-  survived a full host reboot performed afterward.
-- **Lesson**: "GitOps recovers everything" is a claim that needs a
-  negative-space test — proving what *doesn't* come back from Git is as
-  important as proving what does.
+- **Problem:** A green static workflow cannot establish that Cilium, Flux, Kyverno and the API interact correctly on a real runner.
+- **Approach:** Manual trusted-main dispatch uses separate clean harness and candidate checkouts at the same exact SHA, immutable dependency locks, a single disposable kind cluster, sequential runtime assertions, five-second resource sampling, exact command receipts and independent owned-resource absence checks. Only sanitized evidence is uploaded.
+- **Measured result:** Two standard `ubuntu-24.04` jobs passed the full 26-case live matrix in 10m28s and 11m40s. They validated 4,593 and 4,663 command receipts; downloaded archives passed independent checks of members, byte lengths and SHA-256 hashes.
+- **Trade-off:** A reduced hosted profile makes integrated behavior repeatable within the standard runner budget while keeping home-k3s and its data out of CI.
+- **Limit:** Two runs do not establish statistical performance. Private raw records were validated in-job but not durably retained; the repository keeps reviewed sanitized archives.
+- **Likely follow-ups:** How do you prevent a stale candidate? What does independent cleanup verify? Why keep the raw records private?
 
-### E. Flux credential hardening
+### E. Debugging and compatibility
 
-- **Situation**: the token used to bootstrap Flux (write access via the
-  GitHub API) defaults to also becoming the ongoing runtime credential
-  Flux uses for every subsequent Git fetch.
-- **Problem**: this repository is public and read-only for Flux's core
-  reconciliation — an indefinitely-held write-capable token was
-  unnecessary exposure.
-- **Action**: removed the `GitRepository`'s `secretRef` entirely after
-  bootstrap and verified anonymous HTTPS reconciliation still works;
-  later, when Image Automation needed genuine write access, gave it its
-  own dedicated, repository-scoped, fine-grained PAT instead of reusing or
-  widening the original one.
-- **Evidence**: live-verified reconciliation with no credential present;
-  a separate ADR (0012) records repository-level authorization, the configured update path,
-  shared-repository risk to home-k3s, and the unprotected main assessment for the one
-  place a write credential is actually needed.
-- **Lesson**: a bootstrap credential and a runtime credential are
-  different concerns with different lifetimes — don't let the
-  convenience of "it already has a token" become a lingering privilege.
+- **Problem:** Qualification failures can come from the harness or runner rather than the Kubernetes behavior under test.
+- **Approach:** Reproduced an exact Helm render with locked Helm 3.21.0 after ambient Helm 4.3.0 produced a mismatched receipt; separated measured startup resource admission from continuous emergency monitoring; corrected cluster-scoped command arguments and bounded evidence record sizes. Hosted failure status exposed only safe operation/category/source/exit fields. That identified Docker `image-identity` exit 125 on the standard runner: Docker 28.0.4 API 1.48 lacks `image inspect --platform` (API 1.49). The fix retained digest-pinned platform pull and identity checks and added a preallocation probe.
+- **Measured result:** After two failed hosted attempts before cluster creation, two fresh runs passed all runtime and cleanup gates on unchanged Docker 28.0.4. Historical failed attempts remain recorded.
+- **Trade-off:** Prefer precise compatibility handling and diagnostics over a dependency upgrade or weakened checks.
+- **Limit:** A safe public failure classification omits raw command output; deeper diagnosis of future failures may need a new reviewed correction.
+- **Likely follow-ups:** Why must the render receipt use the locked binary? What is the difference between a startup floor and a runtime stop? How was Docker 28 handled without changing the image-integrity oracle?
 
-## Resume bullets
+### F. Reliability and security boundaries
 
-**A. DevOps / Platform Engineering**
-- Built and operated a two-environment GitOps Kubernetes platform (Flux, Kyverno, Cilium) with a full signed-release supply chain (Trivy → SBOM → Cosign → admission) and automated image promotion gated independently by policy.
-- Proved destructive-recovery claims live, not just documented: PVC/PV destruction and restore, full replacement-host reconstruction, and a real K3s version rollback, each with exact before/after data fingerprints.
-- Designed and scheduled an encrypted, verified PostgreSQL backup system (age encryption, checksum + scratch-restore verification, launchd scheduling) covering two independent database families.
+- **Problem:** A signed release can be unhealthy, and desired-state restoration can leave mutable data missing.
+- **Approach:** Deliberately shipped a signed latency regression, monitored the SLO, and rolled back through Git. Separately destroyed the PVC/PV backing Authentik PostgreSQL, confirmed the test identity absent after Kubernetes reconstruction, then restored an encrypted backup.
+- **Measured result:** The historical alert fired about 1m59s after generated traffic began; the backup restored the exact identity UUID and an interactive OAuth login. A separate Gateway failure was isolated with packet traces and an nginx control path.
+- **Trade-off:** Monitoring, backups and controlled human recovery complement GitOps and admission. home-k3s uses nginx because that host's Cilium Gateway path failed a controlled comparison.
+- **Limit:** Historical incident timing lacks retained raw query/event artifacts and is not generalized MTTR. Single-node home-k3s has no HA; the Gateway finding is host-specific.
+- **Likely follow-ups:** Why did Kyverno allow the slow image? What state lives outside Git? Which experiment ruled out a general network outage?
 
-**B. DevSecOps / Security Engineering**
-- Implemented and live-tested a Kubernetes admission supply chain (Cosign keyless signing + Kyverno `verifyImages`) that denies both unsigned and wrong-signer images with distinct, auditable error messages.
-- Ran deliberate attack experiments (leaked credential, lateral network movement, unsigned image) against real controls, each with before/after evidence via Gitleaks and Cilium/Hubble packet-verdict capture, not policy inspection alone.
-- Proved destructive identity recovery for an OIDC provider's own database: confirmed identity absence post-Git-reconstruction, then restored the exact UUID from an encrypted off-host backup with a real OAuth login proof.
+## Resume-ready achievements
 
-**C. Systems / Infrastructure Engineering**
-- Diagnosed a Cilium Gateway API datapath defect down to the TCP handshake level using live eBPF-based packet tracing (`cilium-dbg`), isolated it with a controlled experiment (20/20 reproducible pass/fail split), and re-architected ingress around the evidence.
-- Operated a persistent single-node K3s host through service restarts, a full reboot, and a real K3s binary version change/rollback, verifying application, identity, networking, and TLS state at every step.
-- Built a Prometheus SLO pipeline that caught a real latency regression in a fully signed, policy-admitted release about 2 minutes after generated traffic began in one controlled incident, when every security/orchestration signal reported the workload healthy.
+Choose one three-bullet variant for the target role; the counts describe overlapping checks and should not be added together.
 
-## Website copy
+### DevOps / platform engineering
 
-**One-line summary**: A self-hosted GitOps Kubernetes platform built to
-prove security and reliability controls under real, deliberate failure —
-not just to configure them.
+- Built a Flux-managed Kubernetes GitOps platform across disposable and persistent environments, with a reduced GitHub-hosted integration profile that passed two complete 26-case live security/network runs.
+- Verified automatic drift correction in 8.7s and 9.9s and Git-driven rollback recovery in 64.3s and 82.9s across two isolated hosted runs, with API connectivity checked after each transition.
+- Implemented immutable dependency checks, continuous resource monitoring, 4,593/4,663 validated runtime command receipts, sanitized evidence export and independently verified cluster cleanup.
 
-**50-word summary**: Aegis runs two Kubernetes environments — disposable
-and persistent — with a full signed-release supply chain, GitOps-managed
-secrets and identity, and a library of deliberate failure experiments:
-leaked credentials, unsigned images, lateral network movement, a
-signed-but-broken release, database destruction, and a real host reboot,
-each proven with live evidence.
+### Systems / software engineering
 
-**150-word description**: Aegis is a security-focused GitOps platform
-spanning two Kubernetes environments: a disposable local cluster for
-experimentation and a persistent home server for proving host-lifecycle
-recovery. Every component — Flux, Kyverno, Cilium, cert-manager,
-Authentik, Prometheus — is wired together around one owned Go
-application with a complete signed-release pipeline (Trivy scan, SBOM
-attestation, Cosign keyless signing, independent Kyverno admission).
+- Developed and tested a Go API release path with tag-ancestry checks, tests, multi-architecture builds, Trivy scans, Syft SBOMs and Cosign keyless signing tied to the release workflow.
+- Diagnosed Docker 28 API compatibility in hosted integration and preserved exact image digest/platform verification; the corrected workflow completed twice on standard Ubuntu runners.
+- Investigated a signed application latency regression and added a guard after a historical Prometheus alert, while distinguishing readiness from performance recovery.
 
-What sets the project apart is its evidence discipline: every major
-claim links to recorded experiments. Some retain command output; the
-bad-release timing and latency results are qualification summaries without
-retained raw runtime artifacts. A signed, fully-admitted release
-with a genuine latency regression was caught only by Prometheus SLOs,
-not by any security control. A PostgreSQL volume backing an identity
-provider was destroyed on purpose to prove Git alone can't rebuild
-missing data — only an encrypted, verified backup can. When two
-environments' identical network architecture disagreed with live packet
-evidence, the architecture changed, not the evidence.
+### Cloud security engineering
 
-**Key lesson**: Configuration is a claim; a test against real failure is
-evidence.
+- Enforced Kyverno admission and image-signature identity in two live hosted runs: 11/11 admission and 9/9 signature cases each, including distinct unsigned and wrong-signer denials.
+- Validated Cilium ingress isolation with 6/6 network cases per run, positive controls, endpoint realization and Hubble denial attribution instead of treating generic connection failures as policy proof.
+- Protected Git-managed secrets with SOPS and age and demonstrated encrypted database and identity recovery after destructive historical lab tests, with documented key and single-host limitations.
 
-**GitHub CTA**: See the full platform, evidence, and recovery
-experiments: [github.com/nhatminh06/aegis](https://github.com/nhatminh06/aegis)
+## Evidence boundaries
+
+[The M2.8 report](audits/m2-runtime-qualification.md) and [retained sanitized archives](evidence/m2-8/) are the durable public sources for hosted claims. The [historical runbooks](runbooks/) preserve earlier experiments. Hosted CI validates private raw records but does not retain them durably. Two disposable runs, a single-node home host and selected policies do not justify production availability, generalized recovery or comprehensive security claims.

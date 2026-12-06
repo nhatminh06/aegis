@@ -1,7 +1,7 @@
 # Final architecture diagram — specification
 
-`docs/architecture/architecture.png` now exists as a current, 1:1
-diagram (embedded in the top-level README) and covers this same ground,
+`docs/architecture/architecture.png` is retained as a historical raster
+diagram and covers the original design ground,
 organized somewhat differently — three numbered layers (application
 supply chain, GitOps control plane, policy/secrets/trust), a dev-kind/
 home-k3s side-by-side split, and a bottom evidence/recovery/feature-freeze
@@ -9,7 +9,8 @@ strip, rather than the top/left/right/center/bottom layout sketched
 below. This document is kept as the original design rationale — the
 *why* behind what belongs together and what must stay visually separate
 — for whoever revises the diagram next; it is not a gap to fill.
-`architecture.png` itself is not touched by this specification.
+The maintained current diagram is the Mermaid source in
+[`README.md`](README.md); this specification preserves the original rationale.
 
 M1 inspection: no old repository URL was legible in the raster. The image
 does contain historical Flux 2.9.4, blanket signed-image language, an

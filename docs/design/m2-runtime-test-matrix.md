@@ -193,5 +193,6 @@ failure or mark the injected runtime behavior healthy.
 NEG-12 cannot create an unconditional cleanup guarantee; deliberately destructive
 hard-kill qualification belongs on an ephemeral hosted runner/disposable host,
 not the operator's personal Docker host. All policy and network faults are
-confined to the one named disposable cluster. Every runtime row remains NOT_RUN
-until separately authorized and backed by the evidence contract.
+confined to the one named disposable cluster. At M2.0, every runtime row was
+NOT_RUN; the later hosted outcomes are recorded in the
+[M2.8 acceptance report](../audits/m2-runtime-qualification.md).

@@ -3,14 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aegis — a Kubernetes security lab</title>
-  <meta name="description" content="A security-focused GitOps platform that proves controls by breaking, observing, recovering, and measuring real Kubernetes systems.">
+  <title>Aegis — Kubernetes GitOps and security engineering</title>
+  <meta name="description" content="A security-focused Kubernetes GitOps platform with two verified GitHub-hosted integration runs, live admission, signature and network tests, and documented recovery boundaries.">
   <meta name="theme-color" content="#f4f0e8">
-  <meta property="og:title" content="Aegis — a Kubernetes security lab">
-  <meta property="og:description" content="What I built, what I broke, and what the evidence taught me.">
+  <meta property="og:title" content="Aegis — Kubernetes GitOps and security engineering">
+  <meta property="og:description" content="Two hosted runtime qualifications; 26 live security and network cases per run; measured GitOps recovery and verified cleanup.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://nhatminh06.github.io/aegis/">
-  <meta property="og:image" content="https://raw.githubusercontent.com/nhatminh06/aegis/main/docs/architecture/architecture.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -35,53 +34,48 @@
     <section class="hero" id="top">
       <div class="shell hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">Personal infrastructure project · 2025–2026</p>
-          <h1>I built a Kubernetes platform<br><span>to test the unhappy path.</span></h1>
-          <p class="lede">Aegis is my hands-on lab for GitOps, security, observability, identity, and recovery. I built it to answer questions that a successful install cannot.</p>
+          <p class="eyebrow">Kubernetes · GitOps · security engineering</p>
+          <h1>Build the control.<br><span>Prove it under failure.</span></h1>
+          <p class="lede">Aegis is a security-focused GitOps platform. Two independent GitHub-hosted runs verified live admission, image signatures, network isolation, deployment reconciliation and cleanup in a disposable cluster.</p>
           <div class="hero-actions">
-            <a class="button primary" href="#proof">Read the case study</a>
-            <a class="button secondary" href="https://github.com/nhatminh06/aegis/blob/main/docs/demo.md">5–10 min demo</a>
+            <a class="button primary" href="https://github.com/nhatminh06/aegis/blob/main/docs/audits/m2-runtime-qualification.md">Read the verified results</a>
+            <a class="button secondary" href="https://github.com/nhatminh06/aegis/blob/main/docs/demo.md">5–10 min evidence demo</a>
           </div>
           <p class="loop">Build <b>→</b> Secure <b>→</b> Observe <b>→</b> Break <b>→</b> Recover <b>→</b> Prove</p>
         </div>
 
         <aside class="hero-panel" aria-label="Project highlights">
-          <div class="terminal-head"><span></span><span></span><span></span><em>evidence.log</em></div>
-          <p>Historical qualification excerpts; not a live status feed. Runtime timing summaries lack retained raw query/event artifacts.</p>
-          <pre><code>$ flux get kustomizations
-READY  True
+          <div class="terminal-head"><span></span><span></span><span></span><em>Hosted evidence · December 2026</em></div>
+          <p>Completed qualification records, not live system status.</p>
+          <pre><code>RUN 1   ADM 11/11 · SIG 9/9 · NET 6/6
+        4,593 validated receipts · 10m28s
+RUN 2   ADM 11/11 · SIG 9/9 · NET 6/6
+        4,663 validated receipts · 11m40s
 
-$ kyverno test security/policies/tests
-Test Summary: 20 passed, 0 failed
-
-$ signed-bad-release
-p95: 4.75ms → 237ms
-DETECTED: ~1m59s
-PUSH → POD READY: ~22s
-FIRING → INACTIVE: ~7m15s
-
-$ restore identity
-UUID: preserved
-STATUS: PROVEN</code></pre>
+FLUX   drift corrected 8.7s / 9.9s
+        rollback 64.3s / 82.9s
+SAFE   sanitized archives validated
+        owned resource absence verified</code></pre>
+          <p><a class="text-link" href="https://github.com/nhatminh06/aegis/actions/runs/47626798378">Run 1 →</a> <a class="text-link" href="https://github.com/nhatminh06/aegis/actions/runs/47627770945">Run 2 →</a></p>
         </aside>
       </div>
     </section>
 
     <section class="metrics" aria-label="Key metrics">
       <div class="shell metric-grid">
-        <article><strong>2</strong><span>Kubernetes environments</span></article>
-        <article><strong>20/20</strong><span>Kyverno policy tests</span></article>
-        <article><strong>~1m59s</strong><span>test traffic → alert firing</span></article>
-        <article><strong>~7m15s</strong><span>alert firing → inactive (lab)</span></article>
+        <article><strong>2</strong><span>successful hosted runtime runs</span></article>
+        <article><strong>26/26</strong><span>live ADM + SIG + NET cases per run</span></article>
+        <article><strong>252</strong><span>integration regression tests</span></article>
+        <article><strong>20/20</strong><span>static Kyverno semantic expectations</span></article>
       </div>
     </section>
 
     <section class="section" id="proof">
       <div class="shell">
         <div class="section-heading">
-          <p class="eyebrow">Selected experiments</p>
-          <h2>Four things I deliberately broke.</h2>
-          <p>Every headline claim below maps to commands, logs, runbooks, or preserved incident evidence in the repository.</p>
+          <p class="eyebrow">Evidence beyond configuration</p>
+          <h2>Controlled tests, measured recovery.</h2>
+          <p>The hosted qualification is separate from the historical platform labs below. Every claim links to a run or documented experiment.</p>
         </div>
 
         <div class="card-grid">
@@ -102,7 +96,7 @@ STATUS: PROVEN</code></pre>
           <article class="proof-card accent">
             <div class="card-index">03</div>
             <h3>Trusted release, bad behavior</h3>
-            <p>I deliberately released a latency regression. Recorded histogram p95 rose from ~4.75ms to 237ms with different work inputs (10 → 34). Traffic → firing: ~1m59s; firing → rollback commit: ~3m08s; push → replacement pod Ready: ~22s with forced Flux reconcile; Ready → inactive: ~3m45s; firing → inactive: ~7m15s; traffic → inactive: ~9m14s. One lab incident, not MTTR or a recovery guarantee; readiness alone does not prove latency recovery.</p>
+            <p>A signed, admitted release still carried a latency regression. Prometheus fired after about 1m59s of generated traffic; a human rolled back through Git. This was one historical lab incident, not a production recovery benchmark.</p>
             <a href="https://github.com/nhatminh06/aegis/blob/main/docs/runbooks/aegis-api-bad-release.md">Read the incident →</a>
           </article>
 
@@ -121,20 +115,22 @@ STATUS: PROVEN</code></pre>
         <div class="section-heading split-heading">
           <div>
             <p class="eyebrow">Architecture</p>
-            <h2>One operating model.<br>Two environments.</h2>
+            <h2>Three scopes.<br>Clear boundaries.</h2>
           </div>
-          <p>Disposable <b>dev-kind</b> is optimized for experiments. Persistent <b>home-k3s</b> exists to prove host lifecycle, data recovery, and reconstruction.</p>
+          <p>The application release pipeline, two operated platform environments and hosted integration profile answer different engineering questions.</p>
         </div>
 
-        <div class="architecture-frame">
-          <img src="architecture.png" alt="Aegis architecture diagram showing GitOps, supply chain, security, identity, observability, and two Kubernetes environments">
+        <div class="architecture-grid" aria-label="Aegis architecture scopes">
+          <article><span>01 / Supply chain</span><h3>Source → verified release</h3><p>Tagged Go source → tests and vet → amd64/arm64 GHCR staging digest → Trivy scans and Syft SBOMs → Cosign keyless signature and identity check → semver promotion of the same digest.</p></article>
+          <article><span>02 / Platform</span><h3>Two separate clusters</h3><p><b>dev-kind:</b> disposable Cilium Gateway, Flux image automation and experiments. <b>home-k3s:</b> persistent Cilium with nginx ingress, manual promotion, identity, observability and backups.</p></article>
+          <article><span>03 / Qualification</span><h3>One disposable runner cluster</h3><p>Reviewed main SHA → locked kind, Cilium, Flux, Kyverno and Aegis API → synthetic network clients → 26 live cases → evidence validation and owned teardown.</p></article>
         </div>
-        <p>Historical diagram: its Flux version, blanket signature wording, automated-revert label, and recovery-key redundancy labels are superseded by the current architecture notes and M1 audit. Image verification is workload-specific; rollback is manual; replacement SOPS and development CA identities have protected second copies. Home-cluster validation after the reset remains separate.</p>
+        <p><a class="text-link" href="https://github.com/nhatminh06/aegis/blob/main/docs/architecture/README.md">Read the maintained architecture diagram →</a> The hosted profile does not deploy the full home-k3s environment or its persistent data.</p>
 
         <div class="stack-strip" aria-label="Technology stack">
           <span>Flux 2.9.5</span>
           <span>Cilium 1.20.0</span>
-          <span>Kyverno 1.19.1</span>
+          <span>Kyverno 1.20.0</span>
           <span>SOPS + age</span>
           <span>cert-manager</span>
           <span>Authentik</span>
@@ -150,31 +146,31 @@ STATUS: PROVEN</code></pre>
       <div class="shell demo-grid">
         <div class="section-heading sticky-heading">
           <p class="eyebrow">Interview demo</p>
-          <h2>Show the system in five minutes.</h2>
-          <p>The live cluster stays private. The public site shows the evidence; the guide separates read-only inspection from optional, operator-authorized live admission and temporary-pod checks.</p>
+          <h2>Show the evidence in five minutes.</h2>
+          <p>No live cluster or credentials are needed. Follow two completed hosted runs, then compare earlier security and recovery experiments.</p>
           <a class="text-link" href="https://github.com/nhatminh06/aegis/blob/main/docs/demo.md">Open the full demo guide →</a>
         </div>
 
         <ol class="timeline">
           <li>
             <span>01</span>
-            <div><h3>Flux health</h3><p>Show the same Git revision reconciled through the platform.</p><code>flux get kustomizations</code></div>
+            <div><h3>Architecture and scope</h3><p>Separate the signed application pipeline, operated environments and reduced hosted test cluster.</p><code>Current diagram</code></div>
           </li>
           <li>
             <span>02</span>
-            <div><h3>Trusted HTTPS + Grafana</h3><p>Open the observability stack and show application SLO data.</p><code>curl --cacert ... /healthz</code></div>
+            <div><h3>Two successful runs</h3><p>Open the exact candidate-bound workflow runs and see the completed jobs.</p><code>Run 1 · Run 2</code></div>
           </li>
           <li>
             <span>03</span>
-            <div><h3>Authentik OIDC</h3><p>Complete a real Grafana → Authentik → Grafana login.</p><code>OIDC: interactive proof</code></div>
+            <div><h3>Twenty-six live cases</h3><p>Explain signed versus unsigned images, named policy denials, authorized traffic and Hubble-attributed drops.</p><code>ADM 11 · SIG 9 · NET 6</code></div>
           </li>
           <li>
             <span>04</span>
-            <div><h3>Admission control</h3><p>Show a trusted image accepted and an invalid workload denied.</p><code>kubectl apply --dry-run=server</code></div>
+            <div><h3>Reconciliation and recovery</h3><p>Compare automatic drift correction and Git-driven rollback in both runs.</p><code>8.7s / 9.9s drift</code></div>
           </li>
           <li>
             <span>05</span>
-            <div><h3>Failure stories</h3><p>Finish with the signed-but-bad release and destructive identity restore.</p><code>break → recover → prove</code></div>
+            <div><h3>Evidence and limits</h3><p>Inspect retained sanitized archives, verified cleanup and the boundary of two disposable-run measurements.</p><code>receipts · hashes · absence</code></div>
           </li>
         </ol>
       </div>
